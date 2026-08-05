@@ -9,7 +9,7 @@ import json
 import time
 import shutil
 from typing import Dict, Any, Optional, List
-from openscad_parser import parse_scad, format_parameters_table
+from blender_core.openscad.openscad_parser import parse_scad, format_parameters_table
 
 
 # --- Configuration ---

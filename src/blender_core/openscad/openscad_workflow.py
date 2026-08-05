@@ -9,13 +9,13 @@ import json
 import time
 from typing import Dict, Any, Optional, List
 
-from openscad_parser import parse_scad, format_parameters_table
-from openscad_renderer import (
+from blender_core.openscad.openscad_parser import parse_scad, format_parameters_table
+from blender_core.openscad.openscad_renderer import (
     render_stl, render_preview, render_batch,
     save_scad_from_code, check_openscad_installed, get_openscad_version,
     DEFAULT_OUTPUT_DIR,
 )
-from openscad_ai_bridge import (
+from blender_core.openscad.openscad_ai_bridge import (
     build_customization_prompt, validate_parameters,
     merge_with_defaults, parse_ai_response, generate_summary,
 )
@@ -196,7 +196,7 @@ class OpenSCADWorkflow:
         stl_path = self.render_result["output_path"]
 
         try:
-            from bambu_ai_slicer import slice_model, analyze_results
+            from blender_core.slicer.bambu_ai_slicer import slice_model, analyze_results
             if slice_model(stl_path, settings_path):
                 self.slice_result = analyze_results()
                 return self.slice_result or {"status": "error", "message": "Slicing completed but analysis failed."}

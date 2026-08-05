@@ -67,7 +67,7 @@ def _execute_openscad(spec: dict):
         result = wf.load_from_file(template_path)
     else:
         # Try to find in template library
-        from template_manager import get_template
+        from blender_core.openscad.template_manager import get_template
         tmpl = get_template(template_name)
         if tmpl:
             result = wf.load_from_file(tmpl["path"])

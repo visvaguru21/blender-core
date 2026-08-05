@@ -7,7 +7,7 @@ using the extracted parameter schema as context.
 import json
 import re
 from typing import Dict, Any, Optional, List
-from openscad_parser import parse_scad
+from blender_core.openscad.openscad_parser import parse_scad
 
 
 def build_customization_prompt(

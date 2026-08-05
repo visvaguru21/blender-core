@@ -22,7 +22,7 @@ templates/
 2. Copy the `.scad` code
 3. Save it using the template manager:
    ```python
-   from template_manager import save_template
+   from blender_core.openscad.template_manager import save_template
    save_template(code, "my_template", description="...", source_url="https://makerworld.com/...")
    ```
 
