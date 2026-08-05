@@ -1,0 +1,10 @@
+System prompt / template for generating a custom Cookie Cutter in Blender.
+
+Instructions for AI:
+Generate a Blender Python script to turn a 2D curve or outline into a 3D printable cookie cutter.
+Requirements:
+1. Import or create a closed 2D outline path (SVG or generated geometry).
+2. Create the main cutting blade: Extrude the outline curve vertically (e.g., 15mm) with a thin wall thickness (e.g., 0.8mm).
+3. Create the handle/rim: Extrude a wider base rim outward (e.g., 3-5mm wide, 2-3mm height) around the top of the outline to act as a hand press.
+4. Taper the cutting edge to facilitate easy dough cutting.
+5. Ensure the cutting blade and handle are properly fused (Boolean Union).

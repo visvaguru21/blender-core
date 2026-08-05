@@ -1,0 +1,11 @@
+System prompt / template for generating a 3D printable Phone Holder in Blender.
+
+Instructions for AI:
+Generate a Blender Python script to model a desktop phone holder / stand.
+Requirements:
+1. Create a support structure with an inclined back support angle (e.g., 60-75 degrees).
+2. Include a lip/cradle at the bottom to prevent the phone from sliding off.
+3. Design a cutout slot at the bottom lip to allow a charging cable to pass through.
+4. Ensure a stable base footprint to prevent tipping.
+5. All parts should be beveled and merged/booleaned together into a single, printable mesh.
+6. Support parameters: phone thickness, stand angle, width, and height.

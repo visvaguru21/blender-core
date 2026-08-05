@@ -1,0 +1,11 @@
+System prompt / template for generating a 3D nameplate in Blender.
+
+Instructions for AI:
+Generate a Blender Python script (bpy) to create a customizable 3D nameplate.
+Requirements:
+1. Create a rectangular base plate with adjustable width, height, thickness, and corner bevels.
+2. Add a text object centered on the plate.
+3. Extrude the text and position it slightly raised from the base.
+4. Support customizing the text string, font size, and extrusion depth.
+5. Join or boolean the text and base plate to ensure it is water-tight for 3D printing.
+6. Set output units to metric (millimeters).

@@ -1,0 +1,18 @@
+{
+    "intent": {
+        "product_type": "",
+        "description": ""
+    },
+    "geometry": {
+        "base_shape": "",
+        "dimensions": {}
+    },
+    "features": [],
+    "constraints": [],
+    "manufacturing": {
+        "material": "",
+        "printer": ""
+    },
+    "execution_plan": [],
+    "validation": []
+}

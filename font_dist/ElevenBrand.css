@@ -1,0 +1,22 @@
+@font-face {
+    font-family: "ElevenBrand";
+    src: url("./ElevenBrand.ttf?19b17d177f5d00fa89b833690d4f2081") format("truetype");
+}
+
+i[class^="icon-"]:before, i[class*=" icon-"]:before {
+    font-family: ElevenBrand !important;
+    font-style: normal;
+    font-weight: normal !important;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-A:before {
+    content: "\41";
+}
+.icon-B:before {
+    content: "\42";
+}

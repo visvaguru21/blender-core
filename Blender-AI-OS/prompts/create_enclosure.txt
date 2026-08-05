@@ -1,0 +1,10 @@
+System prompt / template for generating a 3D Electronics Enclosure/Box in Blender.
+
+Instructions for AI:
+Generate a Blender Python script to model a two-part utility enclosure (box and lid).
+Requirements:
+1. Model the main enclosure box with inner hollow volume (defined by length, width, height, and wall thickness).
+2. Model a matching lid that fits securely (with lip/interlocking rim or screw holes in the corners).
+3. Create internal mounting bosses/standoffs with guide holes for PCB mounting.
+4. Support standard cutouts (e.g., USB, power cord ports, or ventilation slots) based on parameters.
+5. Round the external corners using bevels for a professional look and printability.

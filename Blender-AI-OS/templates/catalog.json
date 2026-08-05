@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "name": "parametric_box",
+      "filename": "parametric_box.scad",
+      "description": "Customizable box with optional snap-fit lid and engraved label text",
+      "source_url": "",
+      "tags": [
+        "box",
+        "storage",
+        "lid",
+        "label",
+        "organizer"
+      ],
+      "parameter_count": 10,
+      "sections": [
+        "Box Dimensions",
+        "Lid",
+        "Label"
+      ]
+    },
+    {
+      "name": "nameplate",
+      "filename": "nameplate.scad",
+      "description": "Desk nameplate with customizable text, font size, and stand type (angled/flat/easel)",
+      "source_url": "",
+      "tags": [
+        "nameplate",
+        "desk",
+        "text",
+        "sign",
+        "display"
+      ],
+      "parameter_count": 10,
+      "sections": [
+        "Plate Dimensions",
+        "Text",
+        "Stand"
+      ]
+    },
+    {
+      "name": "phone_stand",
+      "filename": "phone_stand.scad",
+      "description": "Adjustable phone/tablet stand with viewing angle, cable routing, and grip texture",
+      "source_url": "",
+      "tags": [
+        "phone",
+        "tablet",
+        "stand",
+        "dock",
+        "desk"
+      ],
+      "parameter_count": 10,
+      "sections": [
+        "Device",
+        "Stand",
+        "Style"
+      ]
+    },
+    {
+      "name": "cable_organizer",
+      "filename": "cable_organizer.scad",
+      "description": "Desk cable organizer with variable slot count, mount types, and entry styles",
+      "source_url": "",
+      "tags": [
+        "cable",
+        "organizer",
+        "desk",
+        "management",
+        "clips"
+      ],
+      "parameter_count": 11,
+      "sections": [
+        "Organizer Size",
+        "Mounting",
+        "Style"
+      ]
+    },
+    {
+      "name": "stampmaker",
+      "filename": "stampmaker.scad",
+      "description": "Customizable stamp with text, icons, and graphics. Supports handle and thread options.",
+      "source_url": "https://makerworld.com",
+      "tags": [
+        "stamp",
+        "text",
+        "icon",
+        "handle",
+        "thread",
+        "seal"
+      ],
+      "parameter_count": 42,
+      "sections": [
+        "\ud83d\udcdd Content",
+        "\ud83c\udd70\ufe0f Text",
+        "\ud83d\uddbc\ufe0f Graphic",
+        "\ud83d\udeaa\ufe0f Stamp",
+        "\u2796\ufe0f\ufe0f Stroke",
+        "\ud83d\udccd Handle",
+        "\ud83c\udf00\ufe0f Thread"
+      ],
+      "saved_at": "2026-08-04T15:22:27"
+    }
+  ]
+}

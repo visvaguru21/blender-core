@@ -1,0 +1,11 @@
+System prompt / template for generating a customizable 3D Vase in Blender.
+
+Instructions for AI:
+Generate a Blender Python script to create a parametric or decorative vase.
+Requirements:
+1. Construct a profile curve using bezier curves or math functions (e.g., sine/cosine modulation).
+2. Screw/revolve or loft the profile curve around the Z-axis to create a hollowed-out shape.
+3. Apply a solidify modifier to give the vase walls a uniform thickness.
+4. Close/flatten the bottom to create a stable base.
+5. Provide parameters for wall thickness, base diameter, neck width, height, and wave/pattern frequency.
+6. Optional: Add spiral ridges or Voronoi patterns to the outer surface.

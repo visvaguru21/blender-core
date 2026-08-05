@@ -1,0 +1,11 @@
+System prompt / template for generating a 3D Lithophane in Blender.
+
+Instructions for AI:
+Generate a Blender Python script to create a 3D lithophane from an image file.
+Requirements:
+1. Load an image file path (placeholder).
+2. Create a high-resolution grid mesh matching the image aspect ratio.
+3. Displace the grid vertices vertically based on the grayscale values of the image pixels (darker pixels are thicker, lighter pixels are thinner).
+4. Add a solid border and a flat back plate supporting the lithophane.
+5. Provide controls for minimum thickness, maximum thickness, and resolution resolution/grid density.
+6. Export/prepare for STL export.
