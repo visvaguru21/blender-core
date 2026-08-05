@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blender_core"
+version = "0.1.0"
+description = "A production-standard pipeline for 3D modeling automation with OpenSCAD and Blender"
+authors = [
+    { name = "Author Name", email = "author@example.com" }
+]
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "black",
+    "pylint"
+]

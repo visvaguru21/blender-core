@@ -1,0 +1,18 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+
+# Blender specific
+*.blend1
+*.blend2
+
+# Virtual environments
+venv/
+env/
+.venv/
