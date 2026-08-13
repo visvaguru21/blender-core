@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model_qa"
+version = "1.0.0"
+description = "Standalone 3D model quality assurance and FDM printability validation package"
+readme = "README.md"
+authors = [{ name = "Antigravity Team" }]
+license = { text = "MIT" }
+dependencies = [
+    "trimesh>=4.0.0",
+    "numpy>=1.24.0",
+    "jsonschema>=4.17.0"
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest"
+]

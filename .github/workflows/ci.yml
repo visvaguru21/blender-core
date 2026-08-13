@@ -1,0 +1,45 @@
+name: CI - Blueprint to 3D Model & QA
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    name: Lint & Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-glx libglu1-mesa
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r .agents/skills/blueprint-to-3d-model/requirements.txt
+          pip install -e tools/model_qa
+
+      - name: Lint Skill Bundle
+        run: |
+          python .agents/skills/blueprint-to-3d-model/scripts/lint_skill.py
+
+      - name: Run Doctor Preflight
+        run: |
+          python .agents/skills/blueprint-to-3d-model/scripts/doctor.py
+
+      - name: Run model_qa Unit Tests
+        run: |
+          python -m unittest discover tools/model_qa/tests

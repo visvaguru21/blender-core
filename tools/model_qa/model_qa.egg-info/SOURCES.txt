@@ -1,0 +1,14 @@
+README.md
+pyproject.toml
+model_qa/__init__.py
+model_qa/primitive_detection.py
+model_qa/printability.py
+model_qa/reporter.py
+model_qa/topology.py
+model_qa.egg-info/PKG-INFO
+model_qa.egg-info/SOURCES.txt
+model_qa.egg-info/dependency_links.txt
+model_qa.egg-info/requires.txt
+model_qa.egg-info/top_level.txt
+tests/test_model_qa.py
+tests/test_primitive_detection.py

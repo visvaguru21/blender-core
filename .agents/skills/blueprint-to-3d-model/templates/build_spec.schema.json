@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BuildSpec",
+  "type": "object",
+  "required": [
+    "task_id",
+    "target",
+    "pipeline",
+    "tier",
+    "units",
+    "orientation",
+    "origin",
+    "dimensions",
+    "assumptions",
+    "deliverables",
+    "gates_required"
+  ],
+  "properties": {
+    "task_id": { "type": "string" },
+    "source": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["BLUEPRINT", "DRAWING", "SPEC", "PHOTO", "TASK_FILE"] },
+        "files": { "type": "array", "items": { "type": "string" } },
+        "hash": { "type": "string" }
+      }
+    },
+    "target": { "type": "string", "enum": ["fdm-p1s", "cad-step", "render-only"] },
+    "pipeline": { "type": "string", "enum": ["parametric", "mesh", "reconstruct-rebuild"] },
+    "tier": { "type": "integer", "enum": [0, 1, 2] },
+    "units": { "type": "string", "enum": ["mm"] },
+    "orientation": { "type": "string", "enum": ["z-up"] },
+    "origin": { "type": "string", "enum": ["base-center", "center", "custom"] },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "value", "unit", "confidence"],
+        "properties": {
+          "name": { "type": "string" },
+          "value": { "type": "number" },
+          "unit": { "type": "string", "enum": ["mm"] },
+          "confidence": { "type": "string", "enum": ["OBSERVED", "INFERRED", "ASSUMED"] },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "params": { "type": "object" },
+          "confidence": { "type": "string", "enum": ["OBSERVED", "INFERRED", "ASSUMED"] }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "statement", "impact", "approved_by_user"],
+        "properties": {
+          "id": { "type": "string" },
+          "statement": { "type": "string" },
+          "impact": { "type": "string" },
+          "approved_by_user": { "type": "boolean" }
+        }
+      }
+    },
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["format", "path"],
+        "properties": {
+          "format": { "type": "string", "enum": ["STEP", "STL", "3MF", "SVG", "DXF", "PNG", "GLB", "OBJ"] },
+          "path": { "type": "string" }
+        }
+      }
+    },
+    "gates_required": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["G1", "G2", "G3", "G4", "G5", "G6"] }
+    },
+    "provenance": { "type": "object" },
+    "licenses": { "type": "array", "items": { "type": "string" } }
+  }
+}

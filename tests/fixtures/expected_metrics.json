@@ -1,0 +1,26 @@
+{
+  "golden_cube_manifold.stl": {
+    "is_watertight": true,
+    "non_manifold_edges": 0,
+    "open_boundary_loops": 0,
+    "bbox_extents": [50.0, 50.0, 50.0],
+    "g3_status": "PASS",
+    "g4_status": "PASS"
+  },
+  "golden_oversized_box.stl": {
+    "is_watertight": true,
+    "non_manifold_edges": 0,
+    "open_boundary_loops": 0,
+    "bbox_extents": [300.0, 300.0, 50.0],
+    "g3_status": "PASS",
+    "g4_status": "FAIL"
+  },
+  "golden_open_surface.stl": {
+    "is_watertight": false,
+    "non_manifold_edges": 4,
+    "open_boundary_loops": 1,
+    "bbox_extents": [15.0, 10.0, 0.0],
+    "g3_status": "FAIL",
+    "g4_status": "PASS"
+  }
+}

@@ -8,11 +8,43 @@ __pycache__/
 .DS_Store?
 ._*
 
-# Blender specific
-*.blend1
-*.blend2
-
 # Virtual environments
 venv/
 env/
 .venv/
+
+# ==============================================================================
+# Temporary Local Session Assets & Task Output (Excluded from Source Control)
+# ==============================================================================
+
+# Blender binary files
+*.blend
+*.blend1
+*.blend2
+*.blend@*
+
+# Working 3D model exports, renders, and task inputs/outputs
+assets/models/
+assets/renders/
+export_bambu/
+blueprints/
+artifacts/
+
+# Temporary / task-specific Blender execution scripts & scratch files
+scripts/blender/
+scripts/fusion/
+scripts/generators/
+scripts/utils/
+scratch/
+*.tmp.py
+*_temp.py
+
+# Task logs & output results
+result.json
+*.log
+
+# Blender-AI-OS working directories
+Blender-AI-OS/logs/
+Blender-AI-OS/memory/
+Blender-AI-OS/products/
+Blender-AI-OS/projects/

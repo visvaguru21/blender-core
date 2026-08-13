@@ -1,0 +1,14 @@
+{
+  "hooks": [
+    {
+      "name": "auto-inspect-mesh-on-export",
+      "event": "post-tool-use",
+      "tool_patterns": [
+        "blender_export_gltf",
+        "blender_export_obj",
+        "blender_export_fbx"
+      ],
+      "command": "python3 .agents/skills/blueprint-to-3d-model/scripts/inspect_mesh.py ${tool_args.filepath}"
+    }
+  ]
+}

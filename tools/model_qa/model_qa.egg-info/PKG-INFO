@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: model_qa
+Version: 1.0.0
+Summary: Standalone 3D model quality assurance and FDM printability validation package
+Author: Antigravity Team
+License: MIT
+Description-Content-Type: text/markdown
+Requires-Dist: trimesh>=4.0.0
+Requires-Dist: numpy>=1.24.0
+Requires-Dist: jsonschema>=4.17.0
+Provides-Extra: test
+Requires-Dist: pytest; extra == "test"
+
+# model_qa — 3D Model Quality Assurance Package
+
+Standalone Python package for 3D mesh quality assurance, topology auditing, and Bambu Lab P1S FDM printability checking.

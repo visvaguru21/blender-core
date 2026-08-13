@@ -1,0 +1,6 @@
+build123d>=0.6.0
+trimesh>=4.0.0
+numpy>=1.24.0
+jsonschema>=4.17.0
+Pillow>=9.5.0
+gradio_client>=0.10.0
