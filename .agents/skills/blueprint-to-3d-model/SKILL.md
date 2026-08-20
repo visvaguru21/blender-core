@@ -30,7 +30,13 @@ python scripts/doctor.py
 Reports missing dependencies, Blender/build123d versions, and probes which `blender:*` tools
 actually exist. **Stop and report if it fails.** Never guess a tool name.
 
-## Step 1 — Triage (decision tree)
+## Step 1 — Triage & Scene Inventory (AI Object Decomposition)
+
+1. **Decompose Objects in Image**:
+   - Identify the **Target Primary Object** (e.g. bracket, stand, enclosure).
+   - Identify **Reference Props & Clutter** (e.g. pens, coins, calipers, hands, background tables, watermarks).
+2. **Interactive Confirmation with User**:
+   - Surface the detected object list and confirm with the user that reference props (pens/coins/hands) will be excluded.
 
 ```
 Is there an exact dimension source (blueprint, drawing, spec, CAD file)?
@@ -58,7 +64,7 @@ Copy this into your response and tick items as you go:
 
 ```
 - [ ] 0. doctor.py passed; tool names confirmed
-- [ ] 1. Triage complete; pipeline + tier declared
+- [ ] 1. Triage & Scene Inventory complete; confirm primary object vs excluded props with user
 - [ ] 2. Reference images embedded in implementation_plan.md (relative paths)
 - [ ] 3. Evidence ledger built; ASSUMED values surfaced to user
 - [ ] 4. implementation_plan.md written from templates/implementation_plan.md

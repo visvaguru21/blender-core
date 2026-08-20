@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParamaCraft Studio • MakerLab Parametric 3D Customizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Three.js and STLLoader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+</head>
+<body>
+  <!-- App Container -->
+  <div class="app-shell">
+    
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="brand-group">
+        <div class="logo-badge">
+          <div class="logo-cube"></div>
+          <span class="brand-title">ParamaCraft<span class="brand-sub">Studio</span></span>
+        </div>
+        <span class="makerlab-badge">MakerLab Core</span>
+      </div>
+
+      <!-- Template Switcher -->
+      <div class="template-selector-wrap">
+        <label for="templateSelect" class="selector-label">Template:</label>
+        <div class="custom-select-wrapper">
+          <select id="templateSelect" class="styled-select"></select>
+        </div>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="mode-switch-group">
+        <button id="btnCustomizerMode" class="mode-btn active" title="Visual Parametric Customizer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20v-6M6 20V10M18 20V4"/></svg>
+          Customizer
+        </button>
+        <button id="btnEditorMode" class="mode-btn" title="Code & Template Editor (/edit)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Editor (/edit)
+        </button>
+      </div>
+
+      <!-- Target Printer Badge -->
+      <div class="printer-target-badge" title="Default Machine: Bambu Lab P1S (256x256x256mm)">
+        <span class="status-dot"></span>
+        <span class="printer-name">Bambu Lab P1S</span>
+        <span class="nozzle-spec">0.4mm</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      
+      <!-- CUSTOMIZER VIEW -->
+      <div id="customizerView" class="view-panel active">
+        <!-- Left Sidebar: Parameter Controls -->
+        <aside class="sidebar-params">
+          <div class="sidebar-header">
+            <div class="template-info">
+              <h2 id="templateTitle">Loading Template...</h2>
+              <p id="templateDesc" class="template-description"></p>
+            </div>
+            <div class="engine-tag" id="engineTag">OpenSCAD</div>
+          </div>
+
+          <!-- Parameter Search & Filter Bar -->
+          <div class="param-filter-wrap">
+            <div class="search-input-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="paramSearchInput" placeholder="Filter parameters..." class="param-search-input" />
+              <button id="btnClearSearch" class="btn-clear-search hidden">✕</button>
+            </div>
+          </div>
+
+          <!-- Presets Quick Bar -->
+          <div id="presetsBar" class="presets-container hidden">
+            <span class="presets-label">Presets:</span>
+            <div id="presetsList" class="presets-chip-row"></div>
+          </div>
+
+          <!-- Dynamic Parameter Form Container -->
+          <div id="parameterContainer" class="params-form-scroll"></div>
+
+          <!-- Parameter Actions Footer -->
+          <div class="params-footer">
+            <div class="footer-btn-row">
+              <button id="btnResetParams" class="btn btn-secondary btn-sm" title="Reset all sliders to factory defaults">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Reset
+              </button>
+              <button id="btnCopyConfig" class="btn btn-secondary btn-sm" title="Copy parameters JSON to clipboard">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy JSON
+              </button>
+              <button id="btnImportConfig" class="btn btn-secondary btn-sm" title="Import parameters JSON">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Import
+              </button>
+            </div>
+            <button id="btnGenerateModel" class="btn btn-primary w-full">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Update 3D Mesh
+            </button>
+          </div>
+        </aside>
+
+        <!-- Center 3D Viewport -->
+        <section class="viewport-section">
+          <div id="viewportContainer" class="three-viewport">
+            <!-- 3D Loading Overlay -->
+            <div id="loadingOverlay" class="viewport-loader hidden">
+              <div class="spinner"></div>
+              <p id="loaderMessage">Generating 3D Geometry...</p>
+            </div>
+
+            <!-- Viewport Overlay HUD -->
+            <div class="viewport-hud-top">
+              <div class="hud-chip" id="hudDimensions">
+                <span class="label">Dim:</span>
+                <span class="val" id="hudDimVal">0.0 × 0.0 × 0.0 mm</span>
+              </div>
+              <div class="hud-chip" id="hudBedFit">
+                <span class="status-indicator pass"></span>
+                <span class="val" id="hudBedFitVal">Fits Bambu P1S Bed</span>
+              </div>
+            </div>
+
+            <!-- Viewport Controls Toolbar -->
+            <div class="viewport-toolbar">
+              <button id="btnToggleWireframe" class="tool-btn" title="Toggle Wireframe">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              </button>
+              <button id="btnToggleAutoRotate" class="tool-btn" title="Auto Rotate">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              </button>
+              <button id="btnResetCamera" class="tool-btn" title="Reset Camera View">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Sidebar: QA Metrics & Slicer Export -->
+        <aside class="sidebar-qa">
+          
+          <!-- QA & Geometry Card -->
+          <div class="card qa-card">
+            <h3 class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Geometry Quality Gate
+            </h3>
+            <div class="metrics-grid">
+              <div class="metric-item">
+                <span class="m-label">Volume:</span>
+                <span class="m-val" id="metricVolume">0.0 cm³</span>
+              </div>
+              <div class="metric-item">
+                <span class="m-label">Triangles:</span>
+                <span class="m-val" id="metricTriangles">0</span>
+              </div>
+              <div class="metric-item">
+                <span class="m-label">Watertight:</span>
+                <span class="m-val pass" id="metricWatertight">Verified</span>
+              </div>
+              <div class="metric-item">
+                <span class="m-label">Generation:</span>
+                <span class="m-val" id="metricGenTime">0 ms</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slicer Benchmark Card -->
+          <div class="card slicer-card">
+            <div class="card-header-action">
+              <h3 class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Headless Bambu Slicer
+              </h3>
+              <button id="btnRunSlicer" class="btn btn-sm btn-outline" title="Slice on Bambu Studio">
+                Slice Model
+              </button>
+            </div>
+
+            <div class="slicer-metrics-display">
+              <div class="slicer-highlight">
+                <div class="highlight-box">
+                  <span class="hl-label">Print Time</span>
+                  <span class="hl-val" id="slicePrintTime">--</span>
+                </div>
+                <div class="highlight-box">
+                  <span class="hl-label">Filament (PLA)</span>
+                  <span class="hl-val" id="sliceFilament">--</span>
+                </div>
+              </div>
+              <div class="slicer-sub-metrics">
+                <div class="sub-m"><span>Layers:</span> <strong id="sliceLayers">--</strong></div>
+                <div class="sub-m"><span>Est. Cost:</span> <strong id="sliceCost">--</strong></div>
+              </div>
+              <div id="slicerWarningBox" class="slicer-warning hidden"></div>
+            </div>
+          </div>
+
+          <!-- Export Toolbar -->
+          <div class="card export-card">
+            <h3 class="card-title">Manufacturing Export</h3>
+            <div class="export-buttons-stack">
+              <button id="btnExport3MF" class="btn btn-bambu-action" disabled>
+                <div class="btn-icon-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                  <span>Export Bambu Studio 3MF</span>
+                </div>
+                <span class="btn-badge">P1S Preset</span>
+              </button>
+              <div class="export-secondary-row">
+                <button id="btnExportSTL" class="btn btn-secondary flex-1" disabled>
+                  Download STL
+                </button>
+                <button id="btnExportSTEP" class="btn btn-secondary flex-1" disabled>
+                  Download STEP
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+
+      <!-- EDITOR VIEW (/edit) -->
+      <div id="editorView" class="view-panel">
+        <div class="editor-layout">
+          <!-- Editor Controls Sidebar -->
+          <aside class="editor-sidebar">
+            <h3 class="sidebar-heading">Template Metadata</h3>
+            
+            <div class="input-group">
+              <label for="editTmplId">Template Identifier (ID):</label>
+              <input type="text" id="editTmplId" class="styled-input" placeholder="e.g. custom_organizer" />
+            </div>
+
+            <div class="input-group">
+              <label for="editTmplName">Display Name:</label>
+              <input type="text" id="editTmplName" class="styled-input" placeholder="e.g. Hexagonal Pen Stand" />
+            </div>
+
+            <div class="input-group">
+              <label for="editTmplEngine">CAD Engine:</label>
+              <select id="editTmplEngine" class="styled-select">
+                <option value="openscad">OpenSCAD (.scad)</option>
+                <option value="build123d">build123d Python (.py)</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="editTmplCategory">Category:</label>
+              <input type="text" id="editTmplCategory" class="styled-input" placeholder="Organizers, Toys, Mechanical..." />
+            </div>
+
+            <div class="input-group">
+              <label for="editTmplDesc">Description:</label>
+              <textarea id="editTmplDesc" class="styled-textarea" rows="3" placeholder="Explain what this parametric model does..."></textarea>
+            </div>
+
+            <div class="editor-actions">
+              <button id="btnSaveTemplate" class="btn btn-primary w-full">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save to User Catalog
+              </button>
+            </div>
+          </aside>
+
+          <!-- Code Editor Body -->
+          <div class="editor-code-container">
+            <div class="code-header">
+              <span class="file-tab" id="editorFilenameTab">model.scad</span>
+              <div class="code-actions">
+                <button id="btnTestRender" class="btn btn-sm btn-outline">
+                  Test & Preview
+                </button>
+              </div>
+            </div>
+            <textarea id="codeEditorArea" class="code-editor-textarea" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toastNotification" class="toast hidden"></div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

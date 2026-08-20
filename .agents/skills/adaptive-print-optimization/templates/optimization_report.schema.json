@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OptimizationReport",
+  "type": "object",
+  "required": [
+    "status",
+    "baseline",
+    "optimized",
+    "delta",
+    "disclaimer"
+  ],
+  "properties": {
+    "status": { "type": "string", "enum": ["PASS", "FAIL"] },
+    "task_id": { "type": "string" },
+    "input_model": { "type": "string" },
+    "classification": { "type": "object" },
+    "profile_applied": { "type": "string" },
+    "orientation": { "type": "object" },
+    "zones_count": { "type": "integer" },
+    "modifiers_count": { "type": "integer" },
+    "baseline": { "type": "object" },
+    "optimized": { "type": "object" },
+    "delta": { "type": "object" },
+    "budget": { "type": "object" },
+    "gates": { "type": "array" },
+    "warnings": { "type": "array" },
+    "rationales": { "type": "array", "items": { "type": "string" } },
+    "artifacts": { "type": "object" },
+    "disclaimer": { "type": "string" }
+  }
+}

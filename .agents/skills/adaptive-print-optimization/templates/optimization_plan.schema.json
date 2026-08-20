@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OptimizationPlan",
+  "type": "object",
+  "required": [
+    "profile",
+    "modifiers",
+    "global_overrides"
+  ],
+  "properties": {
+    "task_id": { "type": "string" },
+    "source": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "units": { "type": "string" }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "properties": {
+        "class": { "type": "string", "enum": ["functional", "decorative", "mixed"] },
+        "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "requires_confirmation": { "type": "boolean" },
+        "evidence": { "type": "array" }
+      }
+    },
+    "profile": { "type": "string" },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_time_s": { "type": "number" },
+        "max_filament_g": { "type": "number" }
+      }
+    },
+    "orientation": { "type": "object" },
+    "global_overrides": { "type": "object" },
+    "modifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "shape", "params", "rationale"],
+        "properties": {
+          "id": { "type": "string" },
+          "zone_id": { "type": "string" },
+          "zone_type": { "type": "string" },
+          "shape": { "type": "string" },
+          "center": { "type": "array", "items": { "type": "number" } },
+          "params": { "type": "object" },
+          "type": { "type": "string" },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "height_ranges": { "type": "array" },
+    "validation_gates": { "type": "object" }
+  }
+}

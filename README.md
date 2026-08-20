@@ -1,6 +1,9 @@
 # Blender Core Automation Pipeline
 
+> 📖 **Looking for the complete beginner-to-expert guide?** Read the [**Master Playbook**](docs/MASTER_PLAYBOOK.md) for full end-to-end workflows, 7 core engines, copy-paste prompts, and use cases!
+
 This repository contains tools for automating 3D modeling pipelines using Python, OpenSCAD, and Blender, complete with Fusion 360 MCP capabilities.
+
 
 ## Repository Structure
 
