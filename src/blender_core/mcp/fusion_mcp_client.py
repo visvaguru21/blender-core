@@ -6,8 +6,7 @@ HTTP API endpoint (default: http://localhost:8080).
 
 import json
 import urllib.request
-import urllib.error
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 FUSION_DEFAULT_URL = "http://localhost:8080"
 
@@ -52,7 +51,7 @@ class FusionMCPClient:
         except Exception as e:
             return {
                 "status": "error",
-                "message": f"Unexpected error executing {tool_name}: {str(e)}"
+                "message": f"Unexpected error executing {tool_name}: {e!s}"
             }
 
     def create_rectangle(self, length: float, width: float, x: float = 0.0, z: float = 0.0) -> Dict[str, Any]:
