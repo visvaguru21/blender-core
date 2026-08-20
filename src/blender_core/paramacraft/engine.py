@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import json
 import importlib.util
+import ast
 from typing import Any, Dict, Optional, Tuple
 import numpy as np
 import trimesh
@@ -165,6 +166,51 @@ class ParamacraftEngine:
         if not os.path.exists(output_stl_path) or os.path.getsize(output_stl_path) == 0:
             raise RuntimeError("OpenSCAD finished but produced an empty STL file.")
 
+    def _validate_python_script(self, code: str):
+        """Validates python scripts to prevent execution of malicious code."""
+        try:
+            tree = ast.parse(code)
+        except SyntaxError as e:
+            raise RuntimeError(f"Script syntax error: {e}")
+
+        class SecurityValidator(ast.NodeVisitor):
+            def visit_Import(self, node):
+                for alias in node.names:
+                    if alias.name not in ["math", "build123d"]:
+                        raise ValueError(f"Importing '{alias.name}' is not allowed for security reasons.")
+                self.generic_visit(node)
+
+            def visit_ImportFrom(self, node):
+                if node.module not in ["math", "build123d"]:
+                    raise ValueError(f"Importing from '{node.module}' is not allowed for security reasons.")
+                self.generic_visit(node)
+
+            def visit_Attribute(self, node):
+                if node.attr.startswith("__"):
+                    raise ValueError(f"Access to dunder attribute '{node.attr}' is not allowed for security reasons.")
+                if node.attr in ["sys", "os", "modules"]:
+                    raise ValueError(f"Access to restricted attribute '{node.attr}' is not allowed for security reasons.")
+                self.generic_visit(node)
+
+            def visit_Name(self, node):
+                if node.id.startswith("__"):
+                    raise ValueError(f"Access to dunder name '{node.id}' is not allowed for security reasons.")
+                if node.id in [
+                    "eval", "exec", "open", "globals", "locals", "getattr", "setattr", "delattr",
+                    "hasattr", "compile", "type", "dir", "vars", "breakpoint", "memoryview",
+                    "importlib", "__import__", "sys", "os", "subprocess", "shutil"
+                ]:
+                    raise ValueError(f"Access to restricted name '{node.id}' is not allowed for security reasons.")
+                self.generic_visit(node)
+
+            def visit_Call(self, node):
+                if isinstance(node.func, ast.Name) and node.func.id == "__import__":
+                    raise ValueError("Direct call to __import__ is not allowed.")
+                self.generic_visit(node)
+
+        validator = SecurityValidator()
+        validator.visit(tree)
+
     def _execute_build123d(
         self,
         script_path: str,
@@ -182,8 +228,22 @@ class ParamacraftEngine:
         with open(script_path, "r") as f:
             code = f.read()
 
+        self._validate_python_script(code)
+
+        # Safe builtins
+        safe_builtins = {
+            "abs": abs, "min": min, "max": max, "float": float, "int": int, "str": str,
+            "bool": bool, "round": round, "len": len, "range": range, "sum": sum,
+            "any": any, "all": all, "enumerate": enumerate, "zip": zip, "print": print,
+            "list": list, "dict": dict, "set": set, "tuple": tuple, "isinstance": isinstance,
+            "Exception": Exception, "ValueError": ValueError, "TypeError": TypeError,
+            "__build_class__": __build_class__,
+            "__import__": __import__,
+        }
+
         # Build isolated execution scope
         scope = {
+            "__builtins__": safe_builtins,
             "params": params,
             "bd": bd,
             "build123d": bd,
