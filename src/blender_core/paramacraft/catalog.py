@@ -6,6 +6,7 @@ Maintains built-in and user-defined parametric templates and their parameter sch
 import os
 import json
 import re
+import ast
 from typing import Dict, List, Optional, Any
 from blender_core.paramacraft.models import (
     TemplateMetadata,
@@ -1059,7 +1060,7 @@ class TemplateCatalog:
             raw_val = match.group(2).strip()
 
             try:
-                default_val = eval(raw_val)
+                default_val = ast.literal_eval(raw_val)
             except Exception:
                 default_val = raw_val.strip("\"'")
 
