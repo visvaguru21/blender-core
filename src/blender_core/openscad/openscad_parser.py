@@ -42,35 +42,24 @@ def parse_scad(source: str, *, is_file: bool = False) -> Dict[str, Any]:
     while i < len(lines):
         line = lines[i].strip()
 
-        # --- Section header: /* [Section Name] */ ---
-        section_match = re.match(r'/\*\s*\[(.+?)\]\s*\*/', line)
-        if section_match:
-            current_section = section_match.group(1).strip()
+        section_name = _match_section_header(line)
+        if section_name:
+            current_section = section_name
             if current_section not in sections_seen and current_section != "Hidden":
                 sections_seen.append(current_section)
             pending_description = None
             i += 1
             continue
 
-        # --- Single-line description comment: // Description text ---
-        desc_match = re.match(r'^//\s*(.+)$', line)
-        if desc_match and not re.match(r'^//\s*\[', line):
-            # This is a description comment for the next variable
-            pending_description = desc_match.group(1).strip()
+        description = _match_description_comment(line)
+        if description:
+            pending_description = description
             i += 1
             continue
 
-        # --- Variable assignment: name = value; // [annotation] ---
-        var_match = re.match(
-            r'^(\w+)\s*=\s*(.+?)\s*;\s*(?://\s*(.*))?$',
-            line
-        )
-        if var_match:
-            name = var_match.group(1)
-            raw_value = var_match.group(2).strip()
-            annotation = var_match.group(3)
-
-            # Skip if in Hidden section
+        var_assignment = _match_variable_assignment(line)
+        if var_assignment:
+            name, raw_value, annotation = var_assignment
             if current_section == "Hidden":
                 pending_description = None
                 i += 1
@@ -95,6 +84,28 @@ def parse_scad(source: str, *, is_file: bool = False) -> Dict[str, Any]:
         "sections": sections_seen if sections_seen else [DEFAULT_SECTION],
         "total_parameters": len(parameters),
     }
+
+
+def _match_section_header(line: str) -> Optional[str]:
+    """Match an OpenSCAD section header: /* [Section Name] */"""
+    match = re.match(r'/\*\s*\[(.+?)\]\s*\*/', line)
+    return match.group(1).strip() if match else None
+
+
+def _match_description_comment(line: str) -> Optional[str]:
+    """Match a single-line description comment: // Description text"""
+    match = re.match(r'^//\s*(.+)$', line)
+    if match and not re.match(r'^//\s*\[', line):
+        return match.group(1).strip()
+    return None
+
+
+def _match_variable_assignment(line: str) -> Optional[Tuple[str, str, Optional[str]]]:
+    """Match a variable assignment: name = value; // [annotation]"""
+    match = re.match(r'^(\w+)\s*=\s*(.+?)\s*;\s*(?://\s*(.*))?$', line)
+    if match:
+        return match.group(1), match.group(2).strip(), match.group(3)
+    return None
 
 
 def _parse_variable(
@@ -186,28 +197,46 @@ def _parse_annotation(annotation: str, value_type: str) -> Dict[str, Any]:
     if extra_text:
         result["description"] = extra_text
 
-    # --- Range: [min:max] or [min:step:max] ---
+    range_info = _parse_range_annotation(bracket_content)
+    if range_info:
+        result.update(range_info)
+        return result
+
+    dropdown_info = _parse_dropdown_annotation(bracket_content)
+    if dropdown_info:
+        result.update(dropdown_info)
+        return result
+
+    return result
+
+
+def _parse_range_annotation(bracket_content: str) -> Optional[Dict[str, Any]]:
+    """Parse range annotations like [min:max] or [min:step:max]."""
     range_match = re.match(
         r'^(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)$',
         bracket_content
     )
     if range_match:
-        result["range"] = [_to_number(range_match.group(1)), _to_number(range_match.group(2))]
-        result["input_type"] = "slider"
-        return result
+        return {
+            "range": [_to_number(range_match.group(1)), _to_number(range_match.group(2))],
+            "input_type": "slider"
+        }
 
     stepped_match = re.match(
         r'^(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)$',
         bracket_content
     )
     if stepped_match:
-        result["range"] = [_to_number(stepped_match.group(1)), _to_number(stepped_match.group(3))]
-        result["step"] = _to_number(stepped_match.group(2))
-        result["input_type"] = "slider"
-        return result
+        return {
+            "range": [_to_number(stepped_match.group(1)), _to_number(stepped_match.group(3))],
+            "step": _to_number(stepped_match.group(2)),
+            "input_type": "slider"
+        }
+    return None
 
-    # --- Dropdown with labels: [val:Label, val:Label, ...] ---
-    # Check if at least one item has a colon label
+
+def _parse_dropdown_annotation(bracket_content: str) -> Optional[Dict[str, Any]]:
+    """Parse dropdown annotations like [val1, val2] or [val1:Label1, ...]."""
     items = [item.strip() for item in bracket_content.split(',')]
 
     has_labels = any(':' in item for item in items)
@@ -222,21 +251,21 @@ def _parse_annotation(annotation: str, value_type: str) -> Dict[str, Any]:
             else:
                 val = item.strip()
                 options.append({"value": _auto_cast(val), "label": val})
-        result["options"] = options
-        result["input_type"] = "dropdown"
-        return result
+        return {
+            "options": options,
+            "input_type": "dropdown"
+        }
 
-    # --- Plain dropdown: [val1, val2, val3] ---
     if len(items) > 1:
         options = []
         for item in items:
             val = item.strip().strip('"')
             options.append({"value": _auto_cast(val), "label": str(val)})
-        result["options"] = options
-        result["input_type"] = "dropdown"
-        return result
-
-    return result
+        return {
+            "options": options,
+            "input_type": "dropdown"
+        }
+    return None
 
 
 def _to_number(s: str) -> float:
