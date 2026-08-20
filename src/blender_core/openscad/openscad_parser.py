@@ -187,27 +187,47 @@ def _parse_annotation(annotation: str, value_type: str) -> Dict[str, Any]:
         result["description"] = extra_text
 
     # --- Range: [min:max] or [min:step:max] ---
+    range_result = _parse_range_annotation(bracket_content)
+    if range_result:
+        result.update(range_result)
+        return result
+
+    # --- Dropdown ---
+    dropdown_result = _parse_dropdown_annotation(bracket_content)
+    if dropdown_result:
+        result.update(dropdown_result)
+        return result
+
+    return result
+
+
+def _parse_range_annotation(bracket_content: str) -> Optional[Dict[str, Any]]:
+    """Parse range or stepped range annotation."""
     range_match = re.match(
         r'^(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)$',
         bracket_content
     )
     if range_match:
-        result["range"] = [_to_number(range_match.group(1)), _to_number(range_match.group(2))]
-        result["input_type"] = "slider"
-        return result
+        return {
+            "range": [_to_number(range_match.group(1)), _to_number(range_match.group(2))],
+            "input_type": "slider"
+        }
 
     stepped_match = re.match(
         r'^(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)$',
         bracket_content
     )
     if stepped_match:
-        result["range"] = [_to_number(stepped_match.group(1)), _to_number(stepped_match.group(3))]
-        result["step"] = _to_number(stepped_match.group(2))
-        result["input_type"] = "slider"
-        return result
+        return {
+            "range": [_to_number(stepped_match.group(1)), _to_number(stepped_match.group(3))],
+            "step": _to_number(stepped_match.group(2)),
+            "input_type": "slider"
+        }
+    return None
 
-    # --- Dropdown with labels: [val:Label, val:Label, ...] ---
-    # Check if at least one item has a colon label
+
+def _parse_dropdown_annotation(bracket_content: str) -> Optional[Dict[str, Any]]:
+    """Parse dropdown annotation with or without labels."""
     items = [item.strip() for item in bracket_content.split(',')]
 
     has_labels = any(':' in item for item in items)
@@ -222,21 +242,22 @@ def _parse_annotation(annotation: str, value_type: str) -> Dict[str, Any]:
             else:
                 val = item.strip()
                 options.append({"value": _auto_cast(val), "label": val})
-        result["options"] = options
-        result["input_type"] = "dropdown"
-        return result
+        return {
+            "options": options,
+            "input_type": "dropdown"
+        }
 
-    # --- Plain dropdown: [val1, val2, val3] ---
     if len(items) > 1:
         options = []
         for item in items:
             val = item.strip().strip('"')
             options.append({"value": _auto_cast(val), "label": str(val)})
-        result["options"] = options
-        result["input_type"] = "dropdown"
-        return result
+        return {
+            "options": options,
+            "input_type": "dropdown"
+        }
 
-    return result
+    return None
 
 
 def _to_number(s: str) -> float:
