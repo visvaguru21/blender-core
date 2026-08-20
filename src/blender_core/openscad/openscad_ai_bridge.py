@@ -10,6 +10,80 @@ from typing import Dict, Any, Optional, List
 from blender_core.openscad.openscad_parser import parse_scad
 
 
+def _build_prompt_header(template_name: Optional[str]) -> List[str]:
+    parts = ["# OpenSCAD Parametric Model Customization\n"]
+    if template_name:
+        parts.append(f"**Template**: {template_name}\n")
+    return parts
+
+
+def _format_parameter_line(p: Dict[str, Any]) -> str:
+    line = f"- **`{p['name']}`** ({p.get('type', 'unknown')})"
+    line += f" — Default: `{p.get('default', 'N/A')}`"
+
+    if p.get("description"):
+        line += f" — {p['description']}"
+
+    if p.get("range"):
+        r = p["range"]
+        step = p.get("step", "")
+        step_str = f", step: {step}" if step else ""
+        line += f" [Range: {r[0]} to {r[1]}{step_str}]"
+
+    if p.get("options"):
+        opts = ", ".join(
+            f"{o['value']} ({o['label']})" if o.get('label') != str(o.get('value'))
+            else str(o['value'])
+            for o in p["options"]
+        )
+        line += f" [Options: {opts}]"
+
+    return line
+
+
+def _build_prompt_parameters(params: List[Dict[str, Any]]) -> List[str]:
+    parts = []
+    parts.append("## Available Parameters\n")
+    parts.append("The following parameters can be customized. Each has a type, default value, and constraints.\n")
+
+    # Group by section
+    sections: Dict[str, list] = {}
+    for p in params:
+        sec = p.get("section", "Parameters")
+        sections.setdefault(sec, []).append(p)
+
+    for section_name, section_params in sections.items():
+        parts.append(f"\n### {section_name}\n")
+        for p in section_params:
+            parts.append(_format_parameter_line(p))
+
+    return parts
+
+
+def _build_prompt_instructions(user_request: str) -> List[str]:
+    parts = []
+    parts.append(f"\n## User's Customization Request\n")
+    parts.append(f"> {user_request}\n")
+
+    parts.append("## Instructions\n")
+    parts.append(
+        "Based on the user's request above, determine which parameters should be changed "
+        "from their defaults. Output ONLY a valid JSON object mapping parameter names to "
+        "their new values. Rules:\n"
+        "1. Only include parameters that need to change from their defaults.\n"
+        "2. Respect type constraints (numbers for number params, strings for string params, etc.).\n"
+        "3. Respect range constraints — values must be within [min, max].\n"
+        "4. For dropdown parameters, use one of the listed option values.\n"
+        "5. If the user's request doesn't clearly map to a parameter, use your best judgment.\n"
+        "6. Output valid JSON only — no markdown, no explanation, just the JSON object.\n"
+    )
+
+    parts.append("## Expected Output Format\n")
+    parts.append("```json\n{\n  \"param_name\": value,\n  \"another_param\": \"string_value\"\n}\n```\n")
+
+    return parts
+
+
 def build_customization_prompt(
     schema: Dict[str, Any],
     user_request: str,
@@ -27,66 +101,10 @@ def build_customization_prompt(
     Returns:
         A formatted prompt string for the AI agent.
     """
-    params = schema.get("parameters", [])
-
     prompt_parts = []
-    prompt_parts.append("# OpenSCAD Parametric Model Customization\n")
-
-    if template_name:
-        prompt_parts.append(f"**Template**: {template_name}\n")
-
-    prompt_parts.append("## Available Parameters\n")
-    prompt_parts.append("The following parameters can be customized. Each has a type, default value, and constraints.\n")
-
-    # Group by section
-    sections: Dict[str, list] = {}
-    for p in params:
-        sec = p.get("section", "Parameters")
-        sections.setdefault(sec, []).append(p)
-
-    for section_name, section_params in sections.items():
-        prompt_parts.append(f"\n### {section_name}\n")
-        for p in section_params:
-            line = f"- **`{p['name']}`** ({p.get('type', 'unknown')})"
-            line += f" — Default: `{p.get('default', 'N/A')}`"
-
-            if p.get("description"):
-                line += f" — {p['description']}"
-
-            if p.get("range"):
-                r = p["range"]
-                step = p.get("step", "")
-                step_str = f", step: {step}" if step else ""
-                line += f" [Range: {r[0]} to {r[1]}{step_str}]"
-
-            if p.get("options"):
-                opts = ", ".join(
-                    f"{o['value']} ({o['label']})" if o.get('label') != str(o.get('value'))
-                    else str(o['value'])
-                    for o in p["options"]
-                )
-                line += f" [Options: {opts}]"
-
-            prompt_parts.append(line)
-
-    prompt_parts.append(f"\n## User's Customization Request\n")
-    prompt_parts.append(f"> {user_request}\n")
-
-    prompt_parts.append("## Instructions\n")
-    prompt_parts.append(
-        "Based on the user's request above, determine which parameters should be changed "
-        "from their defaults. Output ONLY a valid JSON object mapping parameter names to "
-        "their new values. Rules:\n"
-        "1. Only include parameters that need to change from their defaults.\n"
-        "2. Respect type constraints (numbers for number params, strings for string params, etc.).\n"
-        "3. Respect range constraints — values must be within [min, max].\n"
-        "4. For dropdown parameters, use one of the listed option values.\n"
-        "5. If the user's request doesn't clearly map to a parameter, use your best judgment.\n"
-        "6. Output valid JSON only — no markdown, no explanation, just the JSON object.\n"
-    )
-
-    prompt_parts.append("## Expected Output Format\n")
-    prompt_parts.append("```json\n{\n  \"param_name\": value,\n  \"another_param\": \"string_value\"\n}\n```\n")
+    prompt_parts.extend(_build_prompt_header(template_name))
+    prompt_parts.extend(_build_prompt_parameters(schema.get("parameters", [])))
+    prompt_parts.extend(_build_prompt_instructions(user_request))
 
     return "\n".join(prompt_parts)
 
