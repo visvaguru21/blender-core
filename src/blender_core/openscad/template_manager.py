@@ -40,6 +40,31 @@ def _save_catalog(catalog: Dict[str, Any]):
         json.dump(catalog, f, indent=2)
 
 
+def _get_template_metadata(catalog: Dict[str, Any], filename: str) -> Dict[str, Any]:
+    """Extract metadata for a specific template from the catalog."""
+    for entry in catalog.get("templates", []):
+        if entry.get("filename") == filename:
+            return {
+                "description": entry.get("description", ""),
+                "source_url": entry.get("source_url", ""),
+                "tags": entry.get("tags", []),
+            }
+    return {}
+
+
+def _parse_template_parameters(filepath: str) -> Dict[str, Any]:
+    """Parse template parameters and format them."""
+    info = {}
+    try:
+        schema = parse_scad(filepath, is_file=True)
+        info["parameter_count"] = schema.get("total_parameters", 0)
+        info["sections"] = schema.get("sections", [])
+        info["parameters_table"] = format_parameters_table(schema)
+    except Exception as e:
+        info["parse_error"] = str(e)
+    return info
+
+
 def list_templates(include_params: bool = False) -> List[Dict[str, Any]]:
     """
     List all available templates (examples + user-saved).
@@ -52,6 +77,9 @@ def list_templates(include_params: bool = False) -> List[Dict[str, Any]]:
     """
     _ensure_dirs()
     templates = []
+
+    # Load catalog once instead of for every template
+    catalog = _load_catalog()
 
     # Scan example templates
     for scad_dir in [EXAMPLES_DIR, USER_TEMPLATES_DIR]:
@@ -73,24 +101,12 @@ def list_templates(include_params: bool = False) -> List[Dict[str, Any]]:
             }
 
             # Check catalog for metadata
-            catalog = _load_catalog()
-            for entry in catalog.get("templates", []):
-                if entry.get("filename") == filename:
-                    info.update({
-                        "description": entry.get("description", ""),
-                        "source_url": entry.get("source_url", ""),
-                        "tags": entry.get("tags", []),
-                    })
-                    break
+            metadata = _get_template_metadata(catalog, filename)
+            info.update(metadata)
 
             if include_params:
-                try:
-                    schema = parse_scad(filepath, is_file=True)
-                    info["parameter_count"] = schema.get("total_parameters", 0)
-                    info["sections"] = schema.get("sections", [])
-                    info["parameters_table"] = format_parameters_table(schema)
-                except Exception as e:
-                    info["parse_error"] = str(e)
+                params_info = _parse_template_parameters(filepath)
+                info.update(params_info)
 
             templates.append(info)
 
