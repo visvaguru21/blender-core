@@ -171,7 +171,26 @@ def get_template(name: str) -> Optional[Dict[str, Any]]:
     Returns:
         Dict with path, code, and schema, or None if not found.
     """
+    exact_filename = f"{name}.scad"
+
     for scad_dir in [EXAMPLES_DIR, USER_TEMPLATES_DIR]:
+        # Fast path: Check if the exact filename exists
+        exact_filepath = os.path.join(scad_dir, exact_filename)
+        if os.path.exists(exact_filepath):
+            with open(exact_filepath, 'r') as f:
+                code = f.read()
+            schema = parse_scad(code)
+            return {
+                "name": name,
+                "path": exact_filepath,
+                "code": code,
+                "schema": schema,
+            }
+
+        # Slow path: Fallback to case-insensitive search if directory exists
+        if not os.path.isdir(scad_dir):
+            continue
+
         for filename in os.listdir(scad_dir):
             basename = os.path.splitext(filename)[0]
             if basename.lower() == name.lower() and filename.endswith('.scad'):
