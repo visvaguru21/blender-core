@@ -13,7 +13,7 @@ from blender_core.openscad.openscad_parser import parse_scad, format_parameters_
 from blender_core.openscad.openscad_renderer import (
     render_stl, render_preview, render_batch,
     save_scad_from_code, check_openscad_installed, get_openscad_version,
-    DEFAULT_OUTPUT_DIR,
+    DEFAULT_OUTPUT_DIR, RenderConfig
 )
 from blender_core.openscad.openscad_ai_bridge import (
     build_customization_prompt, validate_parameters,
@@ -147,11 +147,14 @@ class OpenSCADWorkflow:
         base_name = os.path.splitext(os.path.basename(self.scad_path))[0]
         output_stl = os.path.join(self.output_dir, f"{base_name}_custom.stl")
 
-        self.render_result = render_stl(
-            scad_path=self.scad_path,
+        config = RenderConfig(
             output_path=output_stl,
             params=self.overrides,
             timeout=timeout,
+        )
+        self.render_result = render_stl(
+            scad_path=self.scad_path,
+            config=config,
         )
 
         return self.render_result
@@ -161,9 +164,10 @@ class OpenSCADWorkflow:
         if not self.scad_path:
             return {"status": "error", "message": "No .scad file loaded."}
 
+        config = RenderConfig(params=self.overrides)
         return render_preview(
             scad_path=self.scad_path,
-            params=self.overrides,
+            config=config,
         )
 
     def render_variations(self, variations: List[Dict[str, Any]], timeout: int = 120) -> List[Dict[str, Any]]:
@@ -176,11 +180,12 @@ class OpenSCADWorkflow:
         if not self.scad_path:
             return [{"status": "error", "message": "No .scad file loaded."}]
 
+        config = RenderConfig(timeout=timeout)
         return render_batch(
             scad_path=self.scad_path,
             variations=variations,
             output_dir=self.output_dir,
-            timeout=timeout,
+            config=config,
         )
 
     # --- Step 4: Slice with Bambu ---

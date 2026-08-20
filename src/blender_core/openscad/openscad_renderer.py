@@ -11,6 +11,7 @@ import json
 import tempfile
 import shutil
 from typing import Dict, Any, Optional, List
+from dataclasses import dataclass, field
 
 
 # --- Configuration ---
@@ -24,6 +25,16 @@ _OPENSCAD_PATHS = [
 OPENSCAD_CLI = next((p for p in _OPENSCAD_PATHS if os.path.isfile(p)), _OPENSCAD_PATHS[0])
 DEFAULT_OUTPUT_DIR = "/tmp/openscad_renders"
 DEFAULT_TIMEOUT = 120  # seconds
+
+@dataclass
+class RenderConfig:
+    output_path: Optional[str] = None
+    params: Optional[Dict[str, Any]] = None
+    timeout: int = DEFAULT_TIMEOUT
+    export_format: str = "binstl"
+    backend: Optional[str] = None
+    enable_experiments: Optional[str] = "all"
+    image_size: str = "800,600"
 
 
 def check_openscad_installed() -> bool:
@@ -49,40 +60,39 @@ def get_openscad_version() -> Optional[str]:
 
 def build_cli_args(
     scad_path: str,
-    output_path: str,
-    params: Optional[Dict[str, Any]] = None,
-    export_format: str = "binstl",
-    backend: Optional[str] = None,
-    enable_experiments: Optional[str] = "all",
+    config: Optional[RenderConfig] = None,
 ) -> List[str]:
     """
     Build the OpenSCAD CLI command arguments.
 
     Args:
         scad_path: Path to the .scad input file.
-        output_path: Path for the output file (.stl, .3mf, .png, etc.).
-        params: Dictionary of parameter overrides.
-        export_format: Export format (binstl, asciistl, 3mf, etc.).
-        backend: Render backend (manifold, cgal, etc.).
-        enable_experiments: Enable experimental features ('all', or specific name).
+        config: RenderConfig object.
 
     Returns:
         List of command-line arguments.
     """
+    config = config or RenderConfig()
+
+    # We must have an output path for build_cli_args to be meaningful,
+    # but render_stl / render_preview handle generating it if missing.
+    # Fallback to an empty string to avoid crash, though it should be set by caller.
+    output_path = config.output_path or ""
+
     cmd = [OPENSCAD_CLI, "-o", output_path]
 
-    if export_format:
-        cmd.extend(["--export-format", export_format])
+    if config.export_format:
+        cmd.extend(["--export-format", config.export_format])
 
-    if backend:
-        cmd.extend(["--backend", backend])
+    if config.backend:
+        cmd.extend(["--backend", config.backend])
 
-    if enable_experiments:
-        cmd.extend(["--enable", enable_experiments])
+    if config.enable_experiments:
+        cmd.extend(["--enable", config.enable_experiments])
 
     # Add parameter overrides via -D flags
-    if params:
-        for key, value in params.items():
+    if config.params:
+        for key, value in config.params.items():
             if isinstance(value, str):
                 # Strings need escaped quotes for OpenSCAD
                 cmd.extend(["-D", f'{key}="{value}"'])
@@ -97,26 +107,19 @@ def build_cli_args(
 
 def render_stl(
     scad_path: str,
-    output_path: Optional[str] = None,
-    params: Optional[Dict[str, Any]] = None,
-    timeout: int = DEFAULT_TIMEOUT,
-    export_format: str = "binstl",
-    backend: Optional[str] = None,
+    config: Optional[RenderConfig] = None,
 ) -> Dict[str, Any]:
     """
     Render a .scad file to STL using OpenSCAD CLI.
 
     Args:
         scad_path: Path to the .scad file.
-        output_path: Where to write the STL. Auto-generated if None.
-        params: Parameter overrides dictionary.
-        timeout: Max render time in seconds.
-        export_format: STL export format.
-        backend: Render backend.
+        config: RenderConfig object.
 
     Returns:
         Dict with status, output_path, render_time, file_size, warnings, errors.
     """
+    config = config or RenderConfig()
     result = {
         "status": "error",
         "output_path": None,
@@ -142,16 +145,16 @@ def render_stl(
         return result
 
     # Generate output path if not specified
-    if output_path is None:
+    if config.output_path is None:
         os.makedirs(DEFAULT_OUTPUT_DIR, exist_ok=True)
         base_name = os.path.splitext(os.path.basename(scad_path))[0]
-        output_path = os.path.join(DEFAULT_OUTPUT_DIR, f"{base_name}.stl")
+        config.output_path = os.path.join(DEFAULT_OUTPUT_DIR, f"{base_name}.stl")
 
     # Ensure output directory exists
-    os.makedirs(os.path.dirname(output_path) or '.', exist_ok=True)
+    os.makedirs(os.path.dirname(config.output_path) or '.', exist_ok=True)
 
     # Build command
-    cmd = build_cli_args(scad_path, output_path, params, export_format, backend)
+    cmd = build_cli_args(scad_path, config)
     result["command"] = " ".join(cmd)
 
     # Execute
@@ -161,7 +164,7 @@ def render_stl(
             cmd,
             capture_output=True,
             text=True,
-            timeout=timeout
+            timeout=config.timeout
         )
         elapsed = time.time() - start_time
         result["render_time_s"] = round(elapsed, 2)
@@ -188,10 +191,10 @@ def render_stl(
             return result
 
         # Verify output file was created
-        if os.path.isfile(output_path):
-            file_size = os.path.getsize(output_path)
+        if os.path.isfile(config.output_path):
+            file_size = os.path.getsize(config.output_path)
             result["status"] = "success"
-            result["output_path"] = output_path
+            result["output_path"] = config.output_path
             result["file_size_bytes"] = file_size
             result["file_size_mb"] = round(file_size / (1024 * 1024), 3)
 
@@ -206,7 +209,7 @@ def render_stl(
         elapsed = time.time() - start_time
         result["render_time_s"] = round(elapsed, 2)
         result["errors"].append(
-            f"Render timed out after {timeout}s. "
+            f"Render timed out after {config.timeout}s. "
             "Try simplifying the model or increasing the timeout."
         )
 
@@ -218,33 +221,31 @@ def render_stl(
 
 def render_preview(
     scad_path: str,
-    output_path: Optional[str] = None,
-    params: Optional[Dict[str, Any]] = None,
-    image_size: str = "800,600",
-    timeout: int = 60,
+    config: Optional[RenderConfig] = None,
 ) -> Dict[str, Any]:
     """
     Render a .scad file to a PNG preview image.
 
     Args:
         scad_path: Path to the .scad file.
-        output_path: Where to write the PNG. Auto-generated if None.
-        params: Parameter overrides.
-        image_size: Image dimensions as 'width,height'.
-        timeout: Max render time in seconds.
+        config: RenderConfig object.
 
     Returns:
         Dict with status and output_path.
     """
-    if output_path is None:
+    config = config or RenderConfig()
+    if config.timeout == DEFAULT_TIMEOUT:
+        config.timeout = 60 # Keep the original preview timeout default
+
+    if config.output_path is None:
         os.makedirs(DEFAULT_OUTPUT_DIR, exist_ok=True)
         base_name = os.path.splitext(os.path.basename(scad_path))[0]
-        output_path = os.path.join(DEFAULT_OUTPUT_DIR, f"{base_name}_preview.png")
+        config.output_path = os.path.join(DEFAULT_OUTPUT_DIR, f"{base_name}_preview.png")
 
-    cmd = [OPENSCAD_CLI, "-o", output_path, "--imgsize", image_size]
+    cmd = [OPENSCAD_CLI, "-o", config.output_path, "--imgsize", config.image_size]
 
-    if params:
-        for key, value in params.items():
+    if config.params:
+        for key, value in config.params.items():
             if isinstance(value, str):
                 cmd.extend(["-D", f'{key}="{value}"'])
             elif isinstance(value, bool):
@@ -255,13 +256,13 @@ def render_preview(
     cmd.append(scad_path)
 
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        if os.path.isfile(output_path):
-            return {"status": "success", "output_path": output_path}
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=config.timeout)
+        if os.path.isfile(config.output_path):
+            return {"status": "success", "output_path": config.output_path}
         else:
             return {"status": "error", "errors": [proc.stderr.strip()]}
     except subprocess.TimeoutExpired:
-        return {"status": "error", "errors": [f"Preview render timed out after {timeout}s"]}
+        return {"status": "error", "errors": [f"Preview render timed out after {config.timeout}s"]}
     except Exception as e:
         return {"status": "error", "errors": [str(e)]}
 
@@ -270,7 +271,7 @@ def render_batch(
     scad_path: str,
     variations: List[Dict[str, Any]],
     output_dir: Optional[str] = None,
-    timeout: int = DEFAULT_TIMEOUT,
+    config: Optional[RenderConfig] = None,
 ) -> List[Dict[str, Any]]:
     """
     Render multiple parameter variations of the same .scad file.
@@ -279,7 +280,7 @@ def render_batch(
         scad_path: Path to the .scad template.
         variations: List of dicts, each containing 'name' and 'params'.
         output_dir: Directory for output files.
-        timeout: Max render time per variation.
+        config: Base RenderConfig object (params, output_path will be overridden per variation).
 
     Returns:
         List of render results.
@@ -288,17 +289,28 @@ def render_batch(
         output_dir = DEFAULT_OUTPUT_DIR
     os.makedirs(output_dir, exist_ok=True)
 
+    base_config = config or RenderConfig()
+
     results = []
     for var in variations:
         var_name = var.get("name", f"variation_{len(results)}")
         var_params = var.get("params", {})
         output_path = os.path.join(output_dir, f"{var_name}.stl")
 
-        result = render_stl(
-            scad_path=scad_path,
+        # Create a new config for this variation based on the base config
+        var_config = RenderConfig(
             output_path=output_path,
             params=var_params,
-            timeout=timeout,
+            timeout=base_config.timeout,
+            export_format=base_config.export_format,
+            backend=base_config.backend,
+            enable_experiments=base_config.enable_experiments,
+            image_size=base_config.image_size
+        )
+
+        result = render_stl(
+            scad_path=scad_path,
+            config=var_config,
         )
         result["variation_name"] = var_name
         result["variation_params"] = var_params
@@ -360,5 +372,6 @@ if __name__ == "__main__":
         else:
             i += 1
 
-    result = render_stl(scad_file, output_path=output, params=params)
+    config = RenderConfig(output_path=output, params=params)
+    result = render_stl(scad_file, config=config)
     print(json.dumps(result, indent=2))
