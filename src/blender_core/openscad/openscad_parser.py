@@ -175,10 +175,13 @@ def _parse_annotation(annotation: str, value_type: str) -> Dict[str, Any]:
 
     # Extract bracket content
     bracket_match = re.match(r'^\[(.+)\](.*)$', annotation)
+
+    # No bracket annotation — treat entire annotation as description
+    if not bracket_match and annotation and not annotation.startswith('['):
+        result["description"] = annotation
+        return result
+
     if not bracket_match:
-        # No bracket annotation — treat entire annotation as description
-        if annotation and not annotation.startswith('['):
-            result["description"] = annotation
         return result
 
     bracket_content = bracket_match.group(1).strip()
