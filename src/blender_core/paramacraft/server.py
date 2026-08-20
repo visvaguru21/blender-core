@@ -52,7 +52,9 @@ class ParamacraftHandler(SimpleHTTPRequestHandler):
     def _set_headers(self, content_type: str = "application/json", status: int = 200):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        cors_origin = os.environ.get("PARAMACRAFT_CORS_ORIGIN")
+        if cors_origin:
+            self.send_header("Access-Control-Allow-Origin", cors_origin)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
@@ -106,7 +108,9 @@ class ParamacraftHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", mime or "application/octet-stream")
             self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
-            self.send_header("Access-Control-Allow-Origin", "*")
+            cors_origin = os.environ.get("PARAMACRAFT_CORS_ORIGIN")
+            if cors_origin:
+                self.send_header("Access-Control-Allow-Origin", cors_origin)
             self.end_headers()
 
             with open(file_path, "rb") as f:
