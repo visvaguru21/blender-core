@@ -157,7 +157,7 @@ async function loadTemplates() {
     templates = data.templates || [];
 
     const select = document.getElementById("templateSelect");
-    select.innerHTML = "";
+    select.textContent = "";
 
     // Group by category
     const categories = {};
@@ -262,7 +262,7 @@ function selectTemplate(templateId) {
 function renderPresets(templateId) {
   const container = document.getElementById("presetsBar");
   const list = document.getElementById("presetsList");
-  list.innerHTML = "";
+  list.textContent = "";
 
   const presets = TEMPLATE_PRESETS[templateId];
   if (!presets || presets.length === 0) {
@@ -292,7 +292,7 @@ function renderPresets(templateId) {
 
 function renderParametersForm(template) {
   const container = document.getElementById("parameterContainer");
-  container.innerHTML = "";
+  container.textContent = "";
 
   const sections = {};
   const sectionList = template.sections && template.sections.length > 0 ? template.sections : ["Parameters"];
