@@ -19,15 +19,23 @@ BLUEPRINTS_DIR = "/Users/visva/blender-core/blueprints"
 def send_system_notification(task_data):
     """Sends native macOS notification when a new snip arrives."""
     try:
-        obj_name = task_data.get('mainObject', '3D Model').replace('"', '').replace("'", "")
-        target = task_data.get('targetSoftware', 'CAD Model')
-        views_count = len(task_data.get('savedViews', []))
+        obj_name = str(task_data.get('mainObject', '3D Model'))
+        target = str(task_data.get('targetSoftware', 'CAD Model'))
+        views_count = str(len(task_data.get('savedViews', [])))
         
-        applescript = (
-            f'display notification "Received {views_count} snip(s) for \'{obj_name}\' ({target})! '
-            f'Ready in Antigravity." with title "⚡ Antigravity 3D Bridge" sound name "Glass"'
+        applescript = """on run argv
+    set views_count to item 1 of argv
+    set obj_name to item 2 of argv
+    set target to item 3 of argv
+    set msg to "Received " & views_count & " snip(s) for '" & obj_name & "' (" & target & ")! Ready in Antigravity."
+    display notification msg with title "⚡ Antigravity 3D Bridge" sound name "Glass"
+end run"""
+        subprocess.run(
+            ["osascript", "-", views_count, obj_name, target],
+            input=applescript,
+            capture_output=True,
+            text=True
         )
-        subprocess.run(["osascript", "-e", applescript], capture_output=True, text=True)
         print(f"[🚀 NOTIFICATION] Alerted user: '{obj_name}' ({views_count} views)")
     except Exception as e:
         print(f"[⚠️ NOTIFICATION ERROR] {e}")
