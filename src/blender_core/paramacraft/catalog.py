@@ -4,15 +4,13 @@ Maintains built-in and user-defined parametric templates and their parameter sch
 """
 
 import os
-import json
 import re
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional
 from blender_core.paramacraft.models import (
     TemplateMetadata,
     TemplateEngine,
     ParameterDefinition,
     ParameterType,
-    ParameterSection,
 )
 from blender_core.openscad.openscad_parser import parse_scad
 
@@ -87,9 +85,13 @@ class TemplateCatalog:
 
         # Parse parameters
         if engine.lower() == "openscad":
-            meta = self._parse_scad_template(template_id, name, filename, code, description, category, tags)
+            meta = self._parse_scad_template(
+                template_id, name, filename, code, description, category, tags
+            )
         else:
-            meta = self._parse_python_template(template_id, name, filename, code, description, category, tags)
+            meta = self._parse_python_template(
+                template_id, name, filename, code, description, category, tags
+            )
 
         self._cache[template_id] = meta
         return meta
@@ -490,7 +492,14 @@ class TemplateCatalog:
                 name="Parametric Involute Spur Gear & Pinion",
                 description="Precision mechanical gear with customizable tooth count, module pitch, bore, keyway, and spokes.",
                 category="Functional & Mechanical",
-                tags=["gear", "pinion", "spur", "mechanical", "transmission", "robotics"],
+                tags=[
+                    "gear",
+                    "pinion",
+                    "spur",
+                    "mechanical",
+                    "transmission",
+                    "robotics",
+                ],
                 author="Paramacraft Studio",
                 engine=TemplateEngine.BUILD123D,
                 filename="spur_gear.py",
@@ -862,7 +871,16 @@ class TemplateCatalog:
                 code=code,
                 description="Heavy-duty organizer box with snap latches, hinge pins, gasket seal channel, and internal grid dividers.",
                 category="Organizers & Storage",
-                tags=["rugged", "box", "case", "latch", "hinge", "storage", "waterproof", "tool"],
+                tags=[
+                    "rugged",
+                    "box",
+                    "case",
+                    "latch",
+                    "hinge",
+                    "storage",
+                    "waterproof",
+                    "tool",
+                ],
             )
 
         # 17. Hex Bit Holder Tray (OpenSCAD)
@@ -872,12 +890,20 @@ class TemplateCatalog:
                 code = f.read()
             self._cache["hex_bit_holder"] = self._parse_scad_template(
                 template_id="hex_bit_holder",
-                name="Modular 1/4\" Hex Bit Holder Tray",
+                name='Modular 1/4" Hex Bit Holder Tray',
                 filename="hex_bit_holder.scad",
                 code=code,
                 description="Desktop screwdriver bit caddy with customizable rows, tilt angle, and base magnet pockets.",
                 category="Tools & Utilities",
-                tags=["hex", "bit", "holder", "screwdriver", "tool", "workshop", "magnet"],
+                tags=[
+                    "hex",
+                    "bit",
+                    "holder",
+                    "screwdriver",
+                    "tool",
+                    "workshop",
+                    "magnet",
+                ],
             )
 
         # 18. Digital Caliper Stand (OpenSCAD)
@@ -937,7 +963,15 @@ class TemplateCatalog:
                 code=code,
                 description="Desk and electronics cable management channel with cable breakout fingers and snap-fit cover.",
                 category="Gadgets & Accessories",
-                tags=["cable", "wire", "duct", "raceway", "management", "desk", "electronics"],
+                tags=[
+                    "cable",
+                    "wire",
+                    "duct",
+                    "raceway",
+                    "management",
+                    "desk",
+                    "electronics",
+                ],
             )
 
     def _load_user_templates(self):
@@ -999,7 +1033,10 @@ class TemplateCatalog:
 
         for p_raw in schema.get("parameters", []):
             ptype_str = p_raw.get("type", "number")
-            if ptype_str == "slider" or (ptype_str in ["number", "float", "int"] and p_raw.get("min_value") is not None):
+            if ptype_str == "slider" or (
+                ptype_str in ["number", "float", "int"]
+                and p_raw.get("min_value") is not None
+            ):
                 ptype = ParameterType.SLIDER
             elif ptype_str in ["bool", "boolean"]:
                 ptype = ParameterType.BOOLEAN
@@ -1038,21 +1075,10 @@ class TemplateCatalog:
             parameters=params,
         )
 
-    def _parse_python_template(
-        self,
-        template_id: str,
-        name: str,
-        filename: str,
-        code: str,
-        description: str,
-        category: str,
-        tags: List[str],
-    ) -> TemplateMetadata:
+    def _extract_python_parameters(self, code: str) -> List[ParameterDefinition]:
         """Extracts parameters from python `params.get('key', default)` lines."""
         params = []
-        pattern = re.compile(
-            r'params\.get\(\s*["\'](\w+)["\']\s*,\s*([^\)]+)\)'
-        )
+        pattern = re.compile(r'params\.get\(\s*["\'](\w+)["\']\s*,\s*([^\)]+)\)')
 
         for match in pattern.finditer(code):
             pname = match.group(1)
@@ -1078,9 +1104,25 @@ class TemplateCatalog:
                 )
             else:
                 ptype = ParameterType.STRING
-                pdef = ParameterDefinition(name=pname, type=ptype, default=str(default_val))
+                pdef = ParameterDefinition(
+                    name=pname, type=ptype, default=str(default_val)
+                )
 
             params.append(pdef)
+        return params
+
+    def _parse_python_template(
+        self,
+        template_id: str,
+        name: str,
+        filename: str,
+        code: str,
+        description: str,
+        category: str,
+        tags: List[str],
+    ) -> TemplateMetadata:
+        """Parses a Python template to extract parameters and return TemplateMetadata."""
+        params = self._extract_python_parameters(code)
 
         return TemplateMetadata(
             id=template_id,
