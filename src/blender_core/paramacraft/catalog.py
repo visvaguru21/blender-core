@@ -94,28 +94,45 @@ class TemplateCatalog:
         self._cache[template_id] = meta
         return meta
 
+    def _register_builtin_scad(
+        self,
+        template_id: str,
+        name: str,
+        filename: str,
+        description: str,
+        category: str,
+        tags: List[str],
+    ) -> None:
+        """Helper to load and register a built-in OpenSCAD template."""
+        path = os.path.join(self.builtin_dir, filename)
+        if os.path.exists(path):
+            with open(path, "r") as f:
+                code = f.read()
+            self._cache[template_id] = self._parse_scad_template(
+                template_id=template_id,
+                name=name,
+                filename=filename,
+                code=code,
+                description=description,
+                category=category,
+                tags=tags,
+            )
+
     def _load_builtins(self):
         """Registers built-in templates."""
         # 1. Desk Organizer (OpenSCAD)
-        org_path = os.path.join(self.builtin_dir, "desk_organizer.scad")
-        if os.path.exists(org_path):
-            with open(org_path, "r") as f:
-                code = f.read()
-            self._cache["desk_organizer"] = self._parse_scad_template(
-                template_id="desk_organizer",
-                name="Modular Grid Desk Organizer",
-                filename="desk_organizer.scad",
-                code=code,
-                description="Customizable modular drawer & desk organizer tray with stackable rim.",
-                category="Organizers & Storage",
-                tags=["desk", "organizer", "grid", "storage", "stackable"],
-            )
+        self._register_builtin_scad(
+            template_id="desk_organizer",
+            name="Modular Grid Desk Organizer",
+            filename="desk_organizer.scad",
+            description="Customizable modular drawer & desk organizer tray with stackable rim.",
+            category="Organizers & Storage",
+            tags=["desk", "organizer", "grid", "storage", "stackable"],
+        )
 
         # 2. Parametric Vase (build123d)
         vase_path = os.path.join(self.builtin_dir, "parametric_vase.py")
         if os.path.exists(vase_path):
-            with open(vase_path, "r") as f:
-                code = f.read()
             self._cache["parametric_vase"] = TemplateMetadata(
                 id="parametric_vase",
                 name="Parametric Twist Vase & Planter",
@@ -219,19 +236,14 @@ class TemplateCatalog:
             )
 
         # 3. Phone Stand (OpenSCAD)
-        stand_path = os.path.join(self.builtin_dir, "phone_stand.scad")
-        if os.path.exists(stand_path):
-            with open(stand_path, "r") as f:
-                code = f.read()
-            self._cache["phone_stand"] = self._parse_scad_template(
-                template_id="phone_stand",
-                name="Ergonomic Phone & Tablet Stand",
-                filename="phone_stand.scad",
-                code=code,
-                description="Desk stand with adjustable viewing angle and charging cable pass-through.",
-                category="Gadgets & Accessories",
-                tags=["phone", "stand", "tablet", "desk", "charging"],
-            )
+        self._register_builtin_scad(
+            template_id="phone_stand",
+            name="Ergonomic Phone & Tablet Stand",
+            filename="phone_stand.scad",
+            description="Desk stand with adjustable viewing angle and charging cable pass-through.",
+            category="Gadgets & Accessories",
+            tags=["phone", "stand", "tablet", "desk", "charging"],
+        )
 
         # 4. Snap Box (build123d)
         box_path = os.path.join(self.builtin_dir, "snap_box.py")
@@ -317,19 +329,14 @@ class TemplateCatalog:
             )
 
         # 5. Custom Keychain (OpenSCAD)
-        kc_path = os.path.join(self.builtin_dir, "custom_keychain.scad")
-        if os.path.exists(kc_path):
-            with open(kc_path, "r") as f:
-                code = f.read()
-            self._cache["custom_keychain"] = self._parse_scad_template(
-                template_id="custom_keychain",
-                name="Personalized Name Keychain & Bag Tag",
-                filename="custom_keychain.scad",
-                code=code,
-                description="Custom name tag with 3D embossed typography and keyring attachment.",
-                category="Personalized & Gifts",
-                tags=["keychain", "tag", "name", "text", "gift"],
-            )
+        self._register_builtin_scad(
+            template_id="custom_keychain",
+            name="Personalized Name Keychain & Bag Tag",
+            filename="custom_keychain.scad",
+            description="Custom name tag with 3D embossed typography and keyring attachment.",
+            category="Personalized & Gifts",
+            tags=["keychain", "tag", "name", "text", "gift"],
+        )
 
         # 6. Threaded Container (build123d)
         tc_path = os.path.join(self.builtin_dir, "threaded_container.py")
@@ -468,19 +475,14 @@ class TemplateCatalog:
             )
 
         # 8. Gridfinity Modular Storage Bin (OpenSCAD)
-        gf_path = os.path.join(self.builtin_dir, "gridfinity_bin.scad")
-        if os.path.exists(gf_path):
-            with open(gf_path, "r") as f:
-                code = f.read()
-            self._cache["gridfinity_bin"] = self._parse_scad_template(
-                template_id="gridfinity_bin",
-                name="Gridfinity Modular Storage Bin",
-                filename="gridfinity_bin.scad",
-                code=code,
-                description="Standard 42mm modular grid storage system with stacking lip, compartments, and magnet holes.",
-                category="Organizers & Storage",
-                tags=["gridfinity", "storage", "modular", "bin", "tray", "magnets"],
-            )
+        self._register_builtin_scad(
+            template_id="gridfinity_bin",
+            name="Gridfinity Modular Storage Bin",
+            filename="gridfinity_bin.scad",
+            description="Standard 42mm modular grid storage system with stacking lip, compartments, and magnet holes.",
+            category="Organizers & Storage",
+            tags=["gridfinity", "storage", "modular", "bin", "tray", "magnets"],
+        )
 
         # 9. Involute Spur Gear (build123d)
         gear_path = os.path.join(self.builtin_dir, "spur_gear.py")
@@ -558,34 +560,24 @@ class TemplateCatalog:
             )
 
         # 10. Cable Clip & Organizer (OpenSCAD)
-        cc_path = os.path.join(self.builtin_dir, "cable_clip.scad")
-        if os.path.exists(cc_path):
-            with open(cc_path, "r") as f:
-                code = f.read()
-            self._cache["cable_clip"] = self._parse_scad_template(
-                template_id="cable_clip",
-                name="Desk Cable Clip & Wire Organizer",
-                filename="cable_clip.scad",
-                code=code,
-                description="Flexible snap-fit desk cable organizer with multiple slots and screw/adhesive mounting options.",
-                category="Gadgets & Accessories",
-                tags=["cable", "clip", "wire", "desk", "cord", "management"],
-            )
+        self._register_builtin_scad(
+            template_id="cable_clip",
+            name="Desk Cable Clip & Wire Organizer",
+            filename="cable_clip.scad",
+            description="Flexible snap-fit desk cable organizer with multiple slots and screw/adhesive mounting options.",
+            category="Gadgets & Accessories",
+            tags=["cable", "clip", "wire", "desk", "cord", "management"],
+        )
 
         # 11. Battery Storage Caddy (OpenSCAD)
-        bat_path = os.path.join(self.builtin_dir, "battery_dispenser.scad")
-        if os.path.exists(bat_path):
-            with open(bat_path, "r") as f:
-                code = f.read()
-            self._cache["battery_dispenser"] = self._parse_scad_template(
-                template_id="battery_dispenser",
-                name="Parametric Battery Caddy (AA / AAA / 18650)",
-                filename="battery_dispenser.scad",
-                code=code,
-                description="Compact battery organizer tray with finger extraction notches for AA, AAA, 18650, or coin cells.",
-                category="Organizers & Storage",
-                tags=["battery", "caddy", "dispenser", "storage", "18650", "aa"],
-            )
+        self._register_builtin_scad(
+            template_id="battery_dispenser",
+            name="Parametric Battery Caddy (AA / AAA / 18650)",
+            filename="battery_dispenser.scad",
+            description="Compact battery organizer tray with finger extraction notches for AA, AAA, 18650, or coin cells.",
+            category="Organizers & Storage",
+            tags=["battery", "caddy", "dispenser", "storage", "18650", "aa"],
+        )
 
         # 12. Parametric Precision Funnel (build123d)
         fun_path = os.path.join(self.builtin_dir, "parametric_funnel.py")
@@ -753,19 +745,14 @@ class TemplateCatalog:
             )
 
         # 14. Geometric Coaster with Spill Rim (OpenSCAD)
-        coast_path = os.path.join(self.builtin_dir, "geometric_coaster.scad")
-        if os.path.exists(coast_path):
-            with open(coast_path, "r") as f:
-                code = f.read()
-            self._cache["geometric_coaster"] = self._parse_scad_template(
-                template_id="geometric_coaster",
-                name="Geometric Drink Coaster & Spill Trap",
-                filename="geometric_coaster.scad",
-                code=code,
-                description="Elegant condensation coaster with raised perimeter spill rim and drainage groove patterns.",
-                category="Home & Decor",
-                tags=["coaster", "drink", "decor", "geometric", "hex", "spill"],
-            )
+        self._register_builtin_scad(
+            template_id="geometric_coaster",
+            name="Geometric Drink Coaster & Spill Trap",
+            filename="geometric_coaster.scad",
+            description="Elegant condensation coaster with raised perimeter spill rim and drainage groove patterns.",
+            category="Home & Decor",
+            tags=["coaster", "drink", "decor", "geometric", "hex", "spill"],
+        )
 
         # 15. Filament Spool Hub Adapter (build123d)
         spool_path = os.path.join(self.builtin_dir, "spool_adapter.py")
@@ -851,94 +838,64 @@ class TemplateCatalog:
             )
 
         # 16. Rugged Storage Box with Latches (OpenSCAD)
-        rug_path = os.path.join(self.builtin_dir, "rugged_box.scad")
-        if os.path.exists(rug_path):
-            with open(rug_path, "r") as f:
-                code = f.read()
-            self._cache["rugged_box"] = self._parse_scad_template(
-                template_id="rugged_box",
-                name="Parametric Rugged Storage Box & Latch Case",
-                filename="rugged_box.scad",
-                code=code,
-                description="Heavy-duty organizer box with snap latches, hinge pins, gasket seal channel, and internal grid dividers.",
-                category="Organizers & Storage",
-                tags=["rugged", "box", "case", "latch", "hinge", "storage", "waterproof", "tool"],
-            )
+        self._register_builtin_scad(
+            template_id="rugged_box",
+            name="Parametric Rugged Storage Box & Latch Case",
+            filename="rugged_box.scad",
+            description="Heavy-duty organizer box with snap latches, hinge pins, gasket seal channel, and internal grid dividers.",
+            category="Organizers & Storage",
+            tags=["rugged", "box", "case", "latch", "hinge", "storage", "waterproof", "tool"],
+        )
 
         # 17. Hex Bit Holder Tray (OpenSCAD)
-        bit_path = os.path.join(self.builtin_dir, "hex_bit_holder.scad")
-        if os.path.exists(bit_path):
-            with open(bit_path, "r") as f:
-                code = f.read()
-            self._cache["hex_bit_holder"] = self._parse_scad_template(
-                template_id="hex_bit_holder",
-                name="Modular 1/4\" Hex Bit Holder Tray",
-                filename="hex_bit_holder.scad",
-                code=code,
-                description="Desktop screwdriver bit caddy with customizable rows, tilt angle, and base magnet pockets.",
-                category="Tools & Utilities",
-                tags=["hex", "bit", "holder", "screwdriver", "tool", "workshop", "magnet"],
-            )
+        self._register_builtin_scad(
+            template_id="hex_bit_holder",
+            name="Modular 1/4\" Hex Bit Holder Tray",
+            filename="hex_bit_holder.scad",
+            description="Desktop screwdriver bit caddy with customizable rows, tilt angle, and base magnet pockets.",
+            category="Tools & Utilities",
+            tags=["hex", "bit", "holder", "screwdriver", "tool", "workshop", "magnet"],
+        )
 
         # 18. Digital Caliper Stand (OpenSCAD)
-        cal_path = os.path.join(self.builtin_dir, "caliper_stand.scad")
-        if os.path.exists(cal_path):
-            with open(cal_path, "r") as f:
-                code = f.read()
-            self._cache["caliper_stand"] = self._parse_scad_template(
-                template_id="caliper_stand",
-                name="Precision Digital Caliper Desk Stand",
-                filename="caliper_stand.scad",
-                code=code,
-                description="Ergonomic caliper caddy with angled slot, thumbwheel clearance, and spare battery/ruler holders.",
-                category="Tools & Utilities",
-                tags=["caliper", "stand", "measurement", "metrology", "desk", "tool"],
-            )
+        self._register_builtin_scad(
+            template_id="caliper_stand",
+            name="Precision Digital Caliper Desk Stand",
+            filename="caliper_stand.scad",
+            description="Ergonomic caliper caddy with angled slot, thumbwheel clearance, and spare battery/ruler holders.",
+            category="Tools & Utilities",
+            tags=["caliper", "stand", "measurement", "metrology", "desk", "tool"],
+        )
 
         # 19. Calibrated Measuring Scoop (OpenSCAD)
-        scoop_path = os.path.join(self.builtin_dir, "measuring_scoop.scad")
-        if os.path.exists(scoop_path):
-            with open(scoop_path, "r") as f:
-                code = f.read()
-            self._cache["measuring_scoop"] = self._parse_scad_template(
-                template_id="measuring_scoop",
-                name="Calibrated Kitchen & Coffee Measuring Scoop",
-                filename="measuring_scoop.scad",
-                code=code,
-                description="Volume-calibrated measuring scoop (in ml/tablespoons) with ergonomic angled handle and pour spout.",
-                category="Home & Decor",
-                tags=["scoop", "measuring", "kitchen", "coffee", "baking", "volume"],
-            )
+        self._register_builtin_scad(
+            template_id="measuring_scoop",
+            name="Calibrated Kitchen & Coffee Measuring Scoop",
+            filename="measuring_scoop.scad",
+            description="Volume-calibrated measuring scoop (in ml/tablespoons) with ergonomic angled handle and pour spout.",
+            category="Home & Decor",
+            tags=["scoop", "measuring", "kitchen", "coffee", "baking", "volume"],
+        )
 
         # 20. Pocket SD & MicroSD Card Case (OpenSCAD)
-        sd_path = os.path.join(self.builtin_dir, "sd_card_case.scad")
-        if os.path.exists(sd_path):
-            with open(sd_path, "r") as f:
-                code = f.read()
-            self._cache["sd_card_case"] = self._parse_scad_template(
-                template_id="sd_card_case",
-                name="Pocket SD & MicroSD Memory Card Wallet",
-                filename="sd_card_case.scad",
-                code=code,
-                description="Credit-card size organizer for camera SD and drone MicroSD cards with push-out notches and lanyard hole.",
-                category="Gadgets & Accessories",
-                tags=["sd", "microsd", "memory", "card", "wallet", "camera", "drone"],
-            )
+        self._register_builtin_scad(
+            template_id="sd_card_case",
+            name="Pocket SD & MicroSD Memory Card Wallet",
+            filename="sd_card_case.scad",
+            description="Credit-card size organizer for camera SD and drone MicroSD cards with push-out notches and lanyard hole.",
+            category="Gadgets & Accessories",
+            tags=["sd", "microsd", "memory", "card", "wallet", "camera", "drone"],
+        )
 
         # 21. Slotted Cable Duct & Wire Raceway (OpenSCAD)
-        duct_path = os.path.join(self.builtin_dir, "wire_duct.scad")
-        if os.path.exists(duct_path):
-            with open(duct_path, "r") as f:
-                code = f.read()
-            self._cache["wire_duct"] = self._parse_scad_template(
-                template_id="wire_duct",
-                name="Slotted Cable Duct & Wire Raceway with Snap Lid",
-                filename="wire_duct.scad",
-                code=code,
-                description="Desk and electronics cable management channel with cable breakout fingers and snap-fit cover.",
-                category="Gadgets & Accessories",
-                tags=["cable", "wire", "duct", "raceway", "management", "desk", "electronics"],
-            )
+        self._register_builtin_scad(
+            template_id="wire_duct",
+            name="Slotted Cable Duct & Wire Raceway with Snap Lid",
+            filename="wire_duct.scad",
+            description="Desk and electronics cable management channel with cable breakout fingers and snap-fit cover.",
+            category="Gadgets & Accessories",
+            tags=["cable", "wire", "duct", "raceway", "management", "desk", "electronics"],
+        )
 
     def _load_user_templates(self):
         """Loads custom user-saved templates."""
