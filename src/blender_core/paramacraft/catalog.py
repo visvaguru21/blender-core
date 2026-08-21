@@ -27,6 +27,10 @@ USER_TEMPLATES_DIR = os.path.join(
 class TemplateCatalog:
     """Catalog of all built-in and custom parametric templates."""
 
+    _PYTHON_PARAM_PATTERN = re.compile(
+        r'params\.get\(\s*["\'](\w+)["\']\s*,\s*([^\)]+)\)'
+    )
+
     def __init__(self, user_dir: Optional[str] = None):
         self.builtin_dir = BUILTIN_TEMPLATES_DIR
         self.user_dir = user_dir or USER_TEMPLATES_DIR
@@ -1050,11 +1054,8 @@ class TemplateCatalog:
     ) -> TemplateMetadata:
         """Extracts parameters from python `params.get('key', default)` lines."""
         params = []
-        pattern = re.compile(
-            r'params\.get\(\s*["\'](\w+)["\']\s*,\s*([^\)]+)\)'
-        )
 
-        for match in pattern.finditer(code):
+        for match in self._PYTHON_PARAM_PATTERN.finditer(code):
             pname = match.group(1)
             raw_val = match.group(2).strip()
 
