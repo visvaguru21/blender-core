@@ -186,9 +186,11 @@ def _parse_annotation(annotation: str, value_type: str) -> Dict[str, Any]:
     if extra_text:
         result["description"] = extra_text
 
+    # TODO(TICKET-123): Handle complex geometry
     # --- Range: [min:max] or [min:step:max] ---
+    num_pat = r'-?\d+\.?\d*'
     range_match = re.match(
-        r'^(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)$',
+        rf'^({num_pat})\s*:\s*({num_pat})$',
         bracket_content
     )
     if range_match:
@@ -197,7 +199,7 @@ def _parse_annotation(annotation: str, value_type: str) -> Dict[str, Any]:
         return result
 
     stepped_match = re.match(
-        r'^(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)$',
+        rf'^({num_pat})\s*:\s*({num_pat})\s*:\s*({num_pat})$',
         bracket_content
     )
     if stepped_match:
