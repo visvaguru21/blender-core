@@ -4,9 +4,10 @@ Translates natural language prompts into OpenSCAD parameter values
 using the extracted parameter schema as context.
 """
 
+import argparse
 import json
 import re
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional
 from blender_core.openscad.openscad_parser import parse_scad
 
 
@@ -287,15 +288,20 @@ def generate_summary(
 
 # --- CLI Entry Point ---
 if __name__ == "__main__":
-    import sys
+    parser = argparse.ArgumentParser(
+        description="Generates the AI customization prompt for the given template."
+    )
+    parser.add_argument("scad_file", help="Path to the OpenSCAD file")
+    parser.add_argument(
+        "user_request",
+        nargs="+",
+        help="The user's natural language customization request"
+    )
 
-    if len(sys.argv) < 3:
-        print("Usage: python openscad_ai_bridge.py <scad_file> <user_request>")
-        print("       Generates the AI customization prompt for the given template.")
-        sys.exit(1)
+    args = parser.parse_args()
 
-    scad_file = sys.argv[1]
-    user_request = " ".join(sys.argv[2:])
+    scad_file = args.scad_file
+    user_request = " ".join(args.user_request)
 
     schema = parse_scad(scad_file, is_file=True)
     prompt = build_customization_prompt(schema, user_request)
