@@ -5,7 +5,7 @@ Detects cylindrical fastener holes (M2-M10), planar mating faces,
 stress risers (sharp internal corners), necks, and bosses from 3D mesh geometry.
 """
 
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
