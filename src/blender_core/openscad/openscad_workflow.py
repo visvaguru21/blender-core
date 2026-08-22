@@ -210,6 +210,27 @@ class OpenSCADWorkflow:
 
     # --- Full Pipeline ---
 
+    def _execute_load_stage(self, source: str, is_file: bool, name: str) -> Dict[str, Any]:
+        """Helper to execute the load stage."""
+        if is_file:
+            return self.load_from_file(source)
+        return self.load_from_code(source, name)
+
+    def _execute_customize_stage(self, user_request: str) -> Dict[str, Any]:
+        """Helper to execute the customize stage."""
+        try:
+            overrides = json.loads(user_request)
+            if isinstance(overrides, dict):
+                return self.apply_parameters(overrides)
+        except (json.JSONDecodeError, TypeError):
+            pass
+
+        return {
+            "status": "skipped",
+            "message": "User request is natural language. Use AI bridge for parameter extraction.",
+            "prompt": self.get_customization_prompt(user_request),
+        }
+
     def run_pipeline(
         self,
         source: str,
@@ -244,29 +265,14 @@ class OpenSCADWorkflow:
         }
 
         # Stage 1: Load
-        if is_file:
-            load_result = self.load_from_file(source)
-        else:
-            load_result = self.load_from_code(source, name)
+        load_result = self._execute_load_stage(source, is_file, name)
         pipeline_result["pipeline_stages"]["load"] = load_result
         if load_result.get("status") != "success":
             pipeline_result["overall_status"] = "error"
             return pipeline_result
 
-        # Stage 2: Apply parameters (try parsing user_request as JSON)
-        try:
-            overrides = json.loads(user_request)
-            if isinstance(overrides, dict):
-                apply_result = self.apply_parameters(overrides)
-                pipeline_result["pipeline_stages"]["customize"] = apply_result
-        except (json.JSONDecodeError, TypeError):
-            # Not JSON — this is a natural language request
-            # The AI agent should use get_customization_prompt() instead
-            pipeline_result["pipeline_stages"]["customize"] = {
-                "status": "skipped",
-                "message": "User request is natural language. Use AI bridge for parameter extraction.",
-                "prompt": self.get_customization_prompt(user_request),
-            }
+        # Stage 2: Apply parameters
+        pipeline_result["pipeline_stages"]["customize"] = self._execute_customize_stage(user_request)
 
         # Stage 3: Render
         render_result = self.render(timeout=timeout)
