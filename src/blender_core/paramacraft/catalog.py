@@ -950,6 +950,33 @@ class TemplateCatalog:
             except Exception as e:
                 print(f"[Paramacraft] Failed to parse user template {fname}: {e}")
 
+    def _extract_scad_parameter(self, p_raw: Dict[str, Any]) -> ParameterDefinition:
+        """Extracts a single OpenSCAD parameter from raw schema data."""
+        ptype_str = p_raw.get("type", "number")
+        if ptype_str == "slider" or (ptype_str in ["number", "float", "int"] and p_raw.get("min_value") is not None):
+            ptype = ParameterType.SLIDER
+        elif ptype_str in ["bool", "boolean"]:
+            ptype = ParameterType.BOOLEAN
+        elif ptype_str in ["choice", "select", "enum"]:
+            ptype = ParameterType.CHOICE
+        elif ptype_str in ["string", "str"]:
+            ptype = ParameterType.STRING
+        else:
+            ptype = ParameterType.SLIDER
+
+        return ParameterDefinition(
+            name=p_raw.get("name"),
+            type=ptype,
+            default=p_raw.get("default"),
+            min_value=p_raw.get("min_value"),
+            max_value=p_raw.get("max_value"),
+            step=p_raw.get("step") or 1.0,
+            unit=p_raw.get("unit"),
+            description=p_raw.get("description", ""),
+            choices=p_raw.get("options") or p_raw.get("choices"),
+            section=p_raw.get("section", "General"),
+        )
+
     def _parse_scad_template(
         self,
         template_id: str,
@@ -962,35 +989,7 @@ class TemplateCatalog:
     ) -> TemplateMetadata:
         """Parses OpenSCAD customizer annotations into TemplateMetadata."""
         schema = parse_scad(code, is_file=False)
-        params = []
-
-        for p_raw in schema.get("parameters", []):
-            ptype_str = p_raw.get("type", "number")
-            if ptype_str == "slider" or (ptype_str in ["number", "float", "int"] and p_raw.get("min_value") is not None):
-                ptype = ParameterType.SLIDER
-            elif ptype_str in ["bool", "boolean"]:
-                ptype = ParameterType.BOOLEAN
-            elif ptype_str in ["choice", "select", "enum"]:
-                ptype = ParameterType.CHOICE
-            elif ptype_str in ["string", "str"]:
-                ptype = ParameterType.STRING
-            else:
-                ptype = ParameterType.SLIDER
-
-            params.append(
-                ParameterDefinition(
-                    name=p_raw.get("name"),
-                    type=ptype,
-                    default=p_raw.get("default"),
-                    min_value=p_raw.get("min_value"),
-                    max_value=p_raw.get("max_value"),
-                    step=p_raw.get("step") or 1.0,
-                    unit=p_raw.get("unit"),
-                    description=p_raw.get("description", ""),
-                    choices=p_raw.get("options") or p_raw.get("choices"),
-                    section=p_raw.get("section", "General"),
-                )
-            )
+        params = [self._extract_scad_parameter(p) for p in schema.get("parameters", [])]
 
         return TemplateMetadata(
             id=template_id,
