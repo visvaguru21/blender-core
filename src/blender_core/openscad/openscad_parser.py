@@ -12,6 +12,7 @@ from typing import Dict, List, Any, Optional, Tuple
 # --- Constants ---
 HIDDEN_SECTION = "[Hidden]"
 DEFAULT_SECTION = "Parameters"
+FLOAT_RE = r'-?\d+\.?\d*'
 
 
 def parse_scad(source: str, *, is_file: bool = False) -> Dict[str, Any]:
@@ -204,7 +205,7 @@ def _parse_annotation(annotation: str, value_type: str) -> Dict[str, Any]:
 def _parse_range_annotation(bracket_content: str) -> Optional[Dict[str, Any]]:
     """Parse range or stepped range annotation."""
     range_match = re.match(
-        r'^(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)$',
+        f'^({FLOAT_RE})\\s*:\\s*({FLOAT_RE})$',
         bracket_content
     )
     if range_match:
@@ -214,7 +215,7 @@ def _parse_range_annotation(bracket_content: str) -> Optional[Dict[str, Any]]:
         }
 
     stepped_match = re.match(
-        r'^(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)\s*:\s*(-?\d+\.?\d*)$',
+        f'^({FLOAT_RE})\\s*:\\s*({FLOAT_RE})\\s*:\\s*({FLOAT_RE})$',
         bracket_content
     )
     if stepped_match:
