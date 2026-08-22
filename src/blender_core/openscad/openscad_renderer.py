@@ -8,8 +8,6 @@ import os
 import subprocess
 import time
 import json
-import tempfile
-import shutil
 from typing import Dict, Any, Optional, List
 
 
@@ -95,6 +93,82 @@ def build_cli_args(
     return cmd
 
 
+def _prepare_output_path(scad_path: str, output_path: Optional[str]) -> str:
+    """Generate default output path and ensure directory exists."""
+    if output_path is None:
+        os.makedirs(DEFAULT_OUTPUT_DIR, exist_ok=True)
+        base_name = os.path.splitext(os.path.basename(scad_path))[0]
+        output_path = os.path.join(DEFAULT_OUTPUT_DIR, f"{base_name}.stl")
+
+    # Ensure output directory exists
+    os.makedirs(os.path.dirname(output_path) or '.', exist_ok=True)
+    return output_path
+
+
+def _verify_output_file(output_path: str, result: Dict[str, Any]) -> None:
+    """Verify output file was created and populate result dict."""
+    if os.path.isfile(output_path):
+        file_size = os.path.getsize(output_path)
+        result["status"] = "success"
+        result["output_path"] = output_path
+        result["file_size_bytes"] = file_size
+        result["file_size_mb"] = round(file_size / (1024 * 1024), 3)
+
+        if file_size < 100:
+            result["warnings"].append(
+                "Output file is very small — the model may be empty or degenerate."
+            )
+    else:
+        result["errors"].append("OpenSCAD completed but output file was not created.")
+
+
+def _execute_render_subprocess(cmd: List[str], timeout: int, result: Dict[str, Any], output_path: str) -> None:
+    """Execute OpenSCAD subprocess, handle output/errors, and populate result dict."""
+    start_time = time.time()
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout
+        )
+        elapsed = time.time() - start_time
+        result["render_time_s"] = round(elapsed, 2)
+
+        # Parse output
+        stderr = proc.stderr.strip()
+
+        # Check for warnings in stderr (OpenSCAD logs to stderr)
+        if stderr:
+            for line in stderr.split('\n'):
+                line = line.strip()
+                if not line:
+                    continue
+                if 'WARNING' in line.upper():
+                    result["warnings"].append(line)
+                elif 'ERROR' in line.upper() or 'TRACE' in line.upper():
+                    result["errors"].append(line)
+
+        if proc.returncode != 0:
+            result["errors"].append(f"OpenSCAD exited with code {proc.returncode}")
+            if stderr:
+                result["errors"].append(stderr)
+            return
+
+        _verify_output_file(output_path, result)
+
+    except subprocess.TimeoutExpired:
+        elapsed = time.time() - start_time
+        result["render_time_s"] = round(elapsed, 2)
+        result["errors"].append(
+            f"Render timed out after {timeout}s. "
+            "Try simplifying the model or increasing the timeout."
+        )
+
+    except Exception as e:
+        result["errors"].append(f"Unexpected error: {str(e)}")
+
+
 def render_stl(
     scad_path: str,
     output_path: Optional[str] = None,
@@ -141,77 +215,13 @@ def render_stl(
         result["errors"].append(f"Input file not found: {scad_path}")
         return result
 
-    # Generate output path if not specified
-    if output_path is None:
-        os.makedirs(DEFAULT_OUTPUT_DIR, exist_ok=True)
-        base_name = os.path.splitext(os.path.basename(scad_path))[0]
-        output_path = os.path.join(DEFAULT_OUTPUT_DIR, f"{base_name}.stl")
-
-    # Ensure output directory exists
-    os.makedirs(os.path.dirname(output_path) or '.', exist_ok=True)
+    output_path = _prepare_output_path(scad_path, output_path)
 
     # Build command
     cmd = build_cli_args(scad_path, output_path, params, export_format, backend)
     result["command"] = " ".join(cmd)
 
-    # Execute
-    start_time = time.time()
-    try:
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=timeout
-        )
-        elapsed = time.time() - start_time
-        result["render_time_s"] = round(elapsed, 2)
-
-        # Parse output
-        stderr = proc.stderr.strip()
-        stdout = proc.stdout.strip()
-
-        # Check for warnings in stderr (OpenSCAD logs to stderr)
-        if stderr:
-            for line in stderr.split('\n'):
-                line = line.strip()
-                if not line:
-                    continue
-                if 'WARNING' in line.upper():
-                    result["warnings"].append(line)
-                elif 'ERROR' in line.upper() or 'TRACE' in line.upper():
-                    result["errors"].append(line)
-
-        if proc.returncode != 0:
-            result["errors"].append(f"OpenSCAD exited with code {proc.returncode}")
-            if stderr:
-                result["errors"].append(stderr)
-            return result
-
-        # Verify output file was created
-        if os.path.isfile(output_path):
-            file_size = os.path.getsize(output_path)
-            result["status"] = "success"
-            result["output_path"] = output_path
-            result["file_size_bytes"] = file_size
-            result["file_size_mb"] = round(file_size / (1024 * 1024), 3)
-
-            if file_size < 100:
-                result["warnings"].append(
-                    "Output file is very small — the model may be empty or degenerate."
-                )
-        else:
-            result["errors"].append("OpenSCAD completed but output file was not created.")
-
-    except subprocess.TimeoutExpired:
-        elapsed = time.time() - start_time
-        result["render_time_s"] = round(elapsed, 2)
-        result["errors"].append(
-            f"Render timed out after {timeout}s. "
-            "Try simplifying the model or increasing the timeout."
-        )
-
-    except Exception as e:
-        result["errors"].append(f"Unexpected error: {str(e)}")
+    _execute_render_subprocess(cmd, timeout, result, output_path)
 
     return result
 
