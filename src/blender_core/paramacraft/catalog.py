@@ -26,6 +26,13 @@ USER_TEMPLATES_DIR = os.path.join(
     "paramacraft_templates",
 )
 
+# Constants for default slider parameter extraction
+DEFAULT_SLIDER_MIN_ABS = 1.0
+DEFAULT_SLIDER_MIN_SCALE = 0.2
+DEFAULT_SLIDER_MAX_SCALE = 3.0
+DEFAULT_SLIDER_STEP_INT = 1.0
+DEFAULT_SLIDER_STEP_FLOAT = 0.5
+
 
 class TemplateCatalog:
     """Catalog of all built-in and custom parametric templates."""
@@ -1072,9 +1079,9 @@ class TemplateCatalog:
                     name=pname,
                     type=ptype,
                     default=default_val,
-                    min_value=max(1.0, float(default_val) * 0.2),
-                    max_value=float(default_val) * 3.0,
-                    step=1.0 if isinstance(default_val, int) else 0.5,
+                    min_value=max(DEFAULT_SLIDER_MIN_ABS, float(default_val) * DEFAULT_SLIDER_MIN_SCALE),
+                    max_value=float(default_val) * DEFAULT_SLIDER_MAX_SCALE,
+                    step=DEFAULT_SLIDER_STEP_INT if isinstance(default_val, int) else DEFAULT_SLIDER_STEP_FLOAT,
                 )
             else:
                 ptype = ParameterType.STRING
