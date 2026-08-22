@@ -37,11 +37,103 @@ BAMBU_P1S_MAX_Y = 256.0
 BAMBU_P1S_MAX_Z = 256.0
 
 
+
+class BaseExecutor:
+    def execute(self, script_path: str, params: Dict[str, Any], output_stl_path: str, output_step_path: Optional[str] = None):
+        raise NotImplementedError("Subclasses must implement execute")
+
+class OpenSCADExecutor(BaseExecutor):
+    def __init__(self, openscad_path: Optional[str] = None):
+        self.openscad_path = openscad_path
+
+    def execute(
+        self, script_path: str, params: Dict[str, Any], output_stl_path: str, output_step_path: Optional[str] = None
+    ):
+        """Executes OpenSCAD with -D parameter overrides and full BOSL2 support."""
+        if not self.openscad_path:
+            raise RuntimeError(
+                "OpenSCAD binary not found. Please install OpenSCAD or specify its path."
+            )
+
+        cmd = [self.openscad_path, "--enable=textmetrics", "-o", output_stl_path]
+
+        for k, v in params.items():
+            if isinstance(v, bool):
+                val_str = "true" if v else "false"
+            elif isinstance(v, str):
+                val_str = f'"{v}"'
+            elif isinstance(v, (int, float)):
+                val_str = str(v)
+            elif isinstance(v, (list, tuple)):
+                val_str = json.dumps(v)
+            else:
+                val_str = str(v)
+            cmd.extend(["-D", f"{k}={val_str}"])
+
+        cmd.append(script_path)
+
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"OpenSCAD render failed:\n{res.stderr.strip()}")
+
+        if not os.path.exists(output_stl_path) or os.path.getsize(output_stl_path) == 0:
+            raise RuntimeError("OpenSCAD finished but produced an empty STL file.")
+
+class Build123dExecutor(BaseExecutor):
+    def execute(
+        self,
+        script_path: str,
+        params: Dict[str, Any],
+        output_stl_path: str,
+        output_step_path: Optional[str] = None,
+    ):
+        """Executes a build123d Python script with injected params."""
+        try:
+            import build123d as bd
+        except ImportError:
+            raise RuntimeError("build123d library is not installed in Python environment.")
+
+        # Read script
+        with open(script_path, "r") as f:
+            code = f.read()
+
+        # Build isolated execution scope
+        scope = {
+            "params": params,
+            "bd": bd,
+            "build123d": bd,
+            "output_stl_path": output_stl_path,
+            "output_step_path": output_step_path,
+        }
+
+        # Also inject individual params as globals for convenience
+        for k, v in params.items():
+            scope[k] = v
+
+        exec(compile(code, script_path, "exec"), scope)
+
+        # The script may export directly, or define a `part` or `result` variable
+        part = scope.get("part") or scope.get("result") or scope.get("model")
+
+        if part is not None:
+            # Export STL and STEP
+            bd.export_stl(part, output_stl_path)
+            if output_step_path:
+                bd.export_step(part, output_step_path)
+        elif not os.path.exists(output_stl_path) or os.path.getsize(output_stl_path) == 0:
+            raise RuntimeError(
+                "build123d script did not export an STL file or define a `part` / `result` variable."
+            )
+
 class ParamacraftEngine:
     """Core CAD execution and geometry analysis engine."""
 
     def __init__(self, openscad_path: Optional[str] = None):
         self.openscad_path = openscad_path or self._detect_openscad()
+        self.executors = {
+            TemplateEngine.OPENSCAD: OpenSCADExecutor(self.openscad_path),
+            TemplateEngine.BUILD123D: Build123dExecutor()
+        }
 
     def _detect_openscad(self) -> Optional[str]:
         for p in OPENSCAD_PATHS:
@@ -79,14 +171,11 @@ class ParamacraftEngine:
         errors = []
 
         try:
-            if template.engine == TemplateEngine.OPENSCAD:
-                self._execute_openscad(script_path, merged_params, output_stl_path)
-            elif template.engine == TemplateEngine.BUILD123D:
-                self._execute_build123d(
-                    script_path, merged_params, output_stl_path, output_step_path
-                )
-            else:
+            executor = self.executors.get(template.engine)
+            if not executor:
                 raise ValueError(f"Unsupported template engine: {template.engine}")
+
+            executor.execute(script_path, merged_params, output_stl_path, output_step_path)
 
             # Inspect and validate generated mesh
             qa_metrics = self._inspect_mesh(output_stl_path)
@@ -133,84 +222,6 @@ class ParamacraftEngine:
                 errors=[str(e)],
                 warnings=warnings,
                 generation_time_ms=round(generation_time, 2),
-            )
-
-    def _execute_openscad(
-        self, script_path: str, params: Dict[str, Any], output_stl_path: str
-    ):
-        """Executes OpenSCAD with -D parameter overrides and full BOSL2 support."""
-        if not self.openscad_path:
-            raise RuntimeError(
-                "OpenSCAD binary not found. Please install OpenSCAD or specify its path."
-            )
-
-        cmd = [self.openscad_path, "--enable=textmetrics", "-o", output_stl_path]
-
-        for k, v in params.items():
-            if isinstance(v, bool):
-                val_str = "true" if v else "false"
-            elif isinstance(v, str):
-                val_str = f'"{v}"'
-            elif isinstance(v, (int, float)):
-                val_str = str(v)
-            elif isinstance(v, (list, tuple)):
-                val_str = json.dumps(v)
-            else:
-                val_str = str(v)
-            cmd.extend(["-D", f"{k}={val_str}"])
-
-        cmd.append(script_path)
-
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:
-            raise RuntimeError(f"OpenSCAD render failed:\n{res.stderr.strip()}")
-
-        if not os.path.exists(output_stl_path) or os.path.getsize(output_stl_path) == 0:
-            raise RuntimeError("OpenSCAD finished but produced an empty STL file.")
-
-    def _execute_build123d(
-        self,
-        script_path: str,
-        params: Dict[str, Any],
-        output_stl_path: str,
-        output_step_path: Optional[str] = None,
-    ):
-        """Executes a build123d Python script with injected params."""
-        try:
-            import build123d as bd
-        except ImportError:
-            raise RuntimeError("build123d library is not installed in Python environment.")
-
-        # Read script
-        with open(script_path, "r") as f:
-            code = f.read()
-
-        # Build isolated execution scope
-        scope = {
-            "params": params,
-            "bd": bd,
-            "build123d": bd,
-            "output_stl_path": output_stl_path,
-            "output_step_path": output_step_path,
-        }
-
-        # Also inject individual params as globals for convenience
-        for k, v in params.items():
-            scope[k] = v
-
-        exec(compile(code, script_path, "exec"), scope)
-
-        # The script may export directly, or define a `part` or `result` variable
-        part = scope.get("part") or scope.get("result") or scope.get("model")
-
-        if part is not None:
-            # Export STL and STEP
-            bd.export_stl(part, output_stl_path)
-            if output_step_path:
-                bd.export_step(part, output_step_path)
-        elif not os.path.exists(output_stl_path) or os.path.getsize(output_stl_path) == 0:
-            raise RuntimeError(
-                "build123d script did not export an STL file or define a `part` / `result` variable."
             )
 
     def _inspect_mesh(self, stl_path: str) -> Dict[str, Any]:
