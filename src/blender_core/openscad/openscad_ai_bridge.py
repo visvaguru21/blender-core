@@ -110,6 +110,55 @@ def build_customization_prompt(
     return "\n".join(prompt_parts)
 
 
+
+def _coerce_type(key: str, value: Any, expected_type: str) -> Any:
+    """Coerce value to expected type."""
+    if expected_type == "number":
+        value = float(value) if isinstance(value, str) else value
+        if isinstance(value, float) and value == int(value):
+            value = int(value)
+    elif expected_type == "bool":
+        if isinstance(value, str):
+            value = value.lower() in ("true", "1", "yes")
+        else:
+            value = bool(value)
+    elif expected_type == "string":
+        value = str(value)
+    return value
+
+def _validate_range(key: str, value: Any, spec: Dict[str, Any], adjusted: Dict[str, Any], expected_type: str) -> Any:
+    """Validate numerical value against range constraints."""
+    if "range" in spec and expected_type == "number":
+        min_val, max_val = spec["range"]
+        if value < min_val:
+            adjusted[key] = {"from": value, "to": min_val, "reason": f"Below minimum {min_val}"}
+            value = min_val
+        elif value > max_val:
+            adjusted[key] = {"from": value, "to": max_val, "reason": f"Above maximum {max_val}"}
+            value = max_val
+    return value
+
+def _validate_options(key: str, value: Any, spec: Dict[str, Any], warnings: list) -> Any:
+    """Validate value against allowed options."""
+    if "options" in spec:
+        allowed_values = [o["value"] for o in spec["options"]]
+        if value not in allowed_values:
+            # Try case-insensitive match for strings
+            matched = False
+            if isinstance(value, str):
+                for av in allowed_values:
+                    if isinstance(av, str) and av.lower() == value.lower():
+                        value = av
+                        matched = True
+                        break
+            if not matched:
+                warnings.append(
+                    f"Value '{value}' for '{key}' not in allowed options "
+                    f"{allowed_values} — using default."
+                )
+                raise ValueError("Value not in options")
+    return value
+
 def validate_parameters(
     overrides: Dict[str, Any],
     schema: Dict[str, Any],
@@ -140,17 +189,7 @@ def validate_parameters(
 
         # Type coercion
         try:
-            if expected_type == "number":
-                value = float(value) if isinstance(value, str) else value
-                if isinstance(value, float) and value == int(value):
-                    value = int(value)
-            elif expected_type == "bool":
-                if isinstance(value, str):
-                    value = value.lower() in ("true", "1", "yes")
-                else:
-                    value = bool(value)
-            elif expected_type == "string":
-                value = str(value)
+            value = _coerce_type(key, value, expected_type)
         except (ValueError, TypeError):
             warnings.append(
                 f"Could not convert '{key}' value '{value}' to {expected_type} — using default."
@@ -158,33 +197,13 @@ def validate_parameters(
             continue
 
         # Range validation
-        if "range" in spec and expected_type == "number":
-            min_val, max_val = spec["range"]
-            if value < min_val:
-                adjusted[key] = {"from": value, "to": min_val, "reason": f"Below minimum {min_val}"}
-                value = min_val
-            elif value > max_val:
-                adjusted[key] = {"from": value, "to": max_val, "reason": f"Above maximum {max_val}"}
-                value = max_val
+        value = _validate_range(key, value, spec, adjusted, expected_type)
 
         # Options validation
-        if "options" in spec:
-            allowed_values = [o["value"] for o in spec["options"]]
-            if value not in allowed_values:
-                # Try case-insensitive match for strings
-                matched = False
-                if isinstance(value, str):
-                    for av in allowed_values:
-                        if isinstance(av, str) and av.lower() == value.lower():
-                            value = av
-                            matched = True
-                            break
-                if not matched:
-                    warnings.append(
-                        f"Value '{value}' for '{key}' not in allowed options "
-                        f"{allowed_values} — using default."
-                    )
-                    continue
+        try:
+            value = _validate_options(key, value, spec, warnings)
+        except ValueError:
+            continue
 
         valid[key] = value
 
