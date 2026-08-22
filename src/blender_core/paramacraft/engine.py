@@ -10,9 +10,12 @@ import subprocess
 import tempfile
 import json
 import importlib.util
+import logging
 from typing import Any, Dict, Optional, Tuple
 import numpy as np
 import trimesh
+
+logger = logging.getLogger(__name__)
 
 from blender_core.paramacraft.models import (
     BuildResult,
@@ -49,8 +52,8 @@ class ParamacraftEngine:
             res = subprocess.run(["which", "openscad"], capture_output=True, text=True)
             if res.returncode == 0 and res.stdout.strip():
                 return res.stdout.strip()
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("Failed to detect OpenSCAD via which: %s", e)
         return None
 
     def build_model(
@@ -225,8 +228,8 @@ class ParamacraftEngine:
                 volume_cm3 = abs(float(mesh.volume)) / 1000.0
             else:
                 volume_cm3 = abs(float(mesh.convex_hull.volume)) / 1000.0
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Failed to compute mesh volume: %s", e)
 
         return {
             "dimensions_mm": {
