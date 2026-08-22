@@ -17,6 +17,8 @@ from blender_core.paramacraft.models import (
 )
 from blender_core.openscad.openscad_parser import parse_scad
 
+PYTHON_PARAM_PATTERN = re.compile(r'params\.get\(\s*["\'](\w+)["\']\s*,\s*([^\)]+)\)')
+
 BUILTIN_TEMPLATES_DIR = os.path.join(os.path.dirname(__file__), "templates")
 USER_TEMPLATES_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))),
@@ -1051,11 +1053,8 @@ class TemplateCatalog:
     ) -> TemplateMetadata:
         """Extracts parameters from python `params.get('key', default)` lines."""
         params = []
-        pattern = re.compile(
-            r'params\.get\(\s*["\'](\w+)["\']\s*,\s*([^\)]+)\)'
-        )
 
-        for match in pattern.finditer(code):
+        for match in PYTHON_PARAM_PATTERN.finditer(code):
             pname = match.group(1)
             raw_val = match.group(2).strip()
 
