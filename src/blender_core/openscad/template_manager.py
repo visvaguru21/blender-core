@@ -4,13 +4,14 @@ Handles saving, loading, listing, and managing .scad templates
 with metadata and version tracking.
 """
 
-import os
-import json
-import time
-import shutil
-from typing import Dict, Any, Optional, List
-from blender_core.openscad.openscad_parser import parse_scad, format_parameters_table
+from __future__ import annotations
 
+import json
+import os
+import time
+from typing import Any
+
+from blender_core.openscad.openscad_parser import format_parameters_table, parse_scad
 
 # --- Configuration ---
 TEMPLATES_DIR = os.path.join(os.path.dirname(__file__), "Blender-AI-OS", "templates")
@@ -25,22 +26,22 @@ def _ensure_dirs():
     os.makedirs(EXAMPLES_DIR, exist_ok=True)
 
 
-def _load_catalog() -> Dict[str, Any]:
+def _load_catalog() -> dict[str, Any]:
     """Load the template catalog registry."""
     if os.path.isfile(CATALOG_FILE):
-        with open(CATALOG_FILE, 'r') as f:
+        with open(CATALOG_FILE, "r") as f:
             return json.load(f)
     return {"templates": [], "version": 1}
 
 
-def _save_catalog(catalog: Dict[str, Any]):
+def _save_catalog(catalog: dict[str, Any]):
     """Save the template catalog registry."""
     _ensure_dirs()
-    with open(CATALOG_FILE, 'w') as f:
+    with open(CATALOG_FILE, "w") as f:
         json.dump(catalog, f, indent=2)
 
 
-def list_templates(include_params: bool = False) -> List[Dict[str, Any]]:
+def list_templates(include_params: bool = False) -> list[dict[str, Any]]:
     """
     List all available templates (examples + user-saved).
 
@@ -53,6 +54,13 @@ def list_templates(include_params: bool = False) -> List[Dict[str, Any]]:
     _ensure_dirs()
     templates = []
 
+    catalog = _load_catalog()
+    catalog_map = {
+        entry.get("filename"): entry
+        for entry in catalog.get("templates", [])
+        if entry.get("filename")
+    }
+
     # Scan example templates
     for scad_dir in [EXAMPLES_DIR, USER_TEMPLATES_DIR]:
         category = "example" if scad_dir == EXAMPLES_DIR else "user"
@@ -60,7 +68,7 @@ def list_templates(include_params: bool = False) -> List[Dict[str, Any]]:
             continue
 
         for filename in sorted(os.listdir(scad_dir)):
-            if not filename.endswith('.scad'):
+            if not filename.endswith(".scad"):
                 continue
 
             filepath = os.path.join(scad_dir, filename)
@@ -73,15 +81,15 @@ def list_templates(include_params: bool = False) -> List[Dict[str, Any]]:
             }
 
             # Check catalog for metadata
-            catalog = _load_catalog()
-            for entry in catalog.get("templates", []):
-                if entry.get("filename") == filename:
-                    info.update({
+            entry = catalog_map.get(filename)
+            if entry:
+                info.update(
+                    {
                         "description": entry.get("description", ""),
                         "source_url": entry.get("source_url", ""),
                         "tags": entry.get("tags", []),
-                    })
-                    break
+                    }
+                )
 
             if include_params:
                 try:
@@ -102,9 +110,9 @@ def save_template(
     name: str,
     description: str = "",
     source_url: str = "",
-    tags: Optional[List[str]] = None,
+    tags: list[str] | None = None,
     overwrite: bool = False,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Save a .scad template to the user templates directory.
 
@@ -122,7 +130,7 @@ def save_template(
     _ensure_dirs()
 
     # Sanitize name for filename
-    safe_name = "".join(c if c.isalnum() or c in ('_', '-') else '_' for c in name)
+    safe_name = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in name)
     filename = f"{safe_name}.scad"
     filepath = os.path.join(USER_TEMPLATES_DIR, filename)
 
@@ -133,7 +141,7 @@ def save_template(
         }
 
     # Write the .scad file
-    with open(filepath, 'w') as f:
+    with open(filepath, "w") as f:
         f.write(code)
 
     # Parse to get parameter info
@@ -142,18 +150,22 @@ def save_template(
     # Update catalog
     catalog = _load_catalog()
     # Remove existing entry if overwriting
-    catalog["templates"] = [t for t in catalog.get("templates", []) if t.get("filename") != filename]
+    catalog["templates"] = [
+        t for t in catalog.get("templates", []) if t.get("filename") != filename
+    ]
 
-    catalog["templates"].append({
-        "name": name,
-        "filename": filename,
-        "description": description,
-        "source_url": source_url,
-        "tags": tags or [],
-        "parameter_count": schema.get("total_parameters", 0),
-        "sections": schema.get("sections", []),
-        "saved_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-    })
+    catalog["templates"].append(
+        {
+            "name": name,
+            "filename": filename,
+            "description": description,
+            "source_url": source_url,
+            "tags": tags or [],
+            "parameter_count": schema.get("total_parameters", 0),
+            "sections": schema.get("sections", []),
+            "saved_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        }
+    )
     _save_catalog(catalog)
 
     return {
@@ -164,7 +176,7 @@ def save_template(
     }
 
 
-def get_template(name: str) -> Optional[Dict[str, Any]]:
+def get_template(name: str) -> dict[str, Any] | None:
     """
     Get a template by name. Searches examples first, then user templates.
 
@@ -193,9 +205,9 @@ def get_template(name: str) -> Optional[Dict[str, Any]]:
 
         for filename in os.listdir(scad_dir):
             basename = os.path.splitext(filename)[0]
-            if basename.lower() == name.lower() and filename.endswith('.scad'):
+            if basename.lower() == name.lower() and filename.endswith(".scad"):
                 filepath = os.path.join(scad_dir, filename)
-                with open(filepath, 'r') as f:
+                with open(filepath, "r") as f:
                     code = f.read()
                 schema = parse_scad(code)
                 return {
@@ -208,9 +220,9 @@ def get_template(name: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def delete_template(name: str) -> Dict[str, Any]:
+def delete_template(name: str) -> dict[str, Any]:
     """Delete a user template by name. Cannot delete example templates."""
-    safe_name = "".join(c if c.isalnum() or c in ('_', '-') else '_' for c in name)
+    safe_name = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in name)
     filename = f"{safe_name}.scad"
     filepath = os.path.join(USER_TEMPLATES_DIR, filename)
 
@@ -221,7 +233,9 @@ def delete_template(name: str) -> Dict[str, Any]:
 
     # Remove from catalog
     catalog = _load_catalog()
-    catalog["templates"] = [t for t in catalog.get("templates", []) if t.get("filename") != filename]
+    catalog["templates"] = [
+        t for t in catalog.get("templates", []) if t.get("filename") != filename
+    ]
     _save_catalog(catalog)
 
     return {"status": "success", "message": f"Deleted template '{name}'."}
@@ -229,12 +243,12 @@ def delete_template(name: str) -> Dict[str, Any]:
 
 def export_customized_scad(
     scad_path: str,
-    overrides: Dict[str, Any],
-    output_path: Optional[str] = None,
-) -> Dict[str, Any]:
+    overrides: dict[str, Any],
+    output_path: str | None = None,
+) -> dict[str, Any]:
     """
     Export a .scad file with modified default values, ready for MakerWorld upload.
-    
+
     This rewrites the variable defaults in the .scad source to match the overrides,
     so when someone opens the file, they see the customized values as defaults.
 
@@ -248,12 +262,12 @@ def export_customized_scad(
     """
     import re
 
-    with open(scad_path, 'r') as f:
+    with open(scad_path, "r") as f:
         code = f.read()
 
     for param_name, new_value in overrides.items():
         # Match: param_name = old_value; // optional comment
-        pattern = rf'^({re.escape(param_name)}\s*=\s*)(.+?)(\s*;.*)$'
+        pattern = rf"^({re.escape(param_name)}\s*=\s*)(.+?)(\s*;.*)$"
 
         def replacer(match):
             prefix = match.group(1)
@@ -272,13 +286,13 @@ def export_customized_scad(
         base = os.path.splitext(scad_path)[0]
         output_path = f"{base}_customized.scad"
 
-    with open(output_path, 'w') as f:
+    with open(output_path, "w") as f:
         f.write(code)
 
     return {"status": "success", "output_path": output_path}
 
 
-def format_template_list(templates: List[Dict[str, Any]]) -> str:
+def format_template_list(templates: list[dict[str, Any]]) -> str:
     """Format template list as a markdown table."""
     lines = []
     lines.append("| # | Name | Category | Params | Description |")
@@ -304,7 +318,9 @@ if __name__ == "__main__":
         print("Usage:")
         print("  python template_manager.py list          — List all templates")
         print("  python template_manager.py get <name>    — Get template details")
-        print("  python template_manager.py save <file>   — Save a .scad file as user template")
+        print(
+            "  python template_manager.py save <file>   — Save a .scad file as user template"
+        )
         sys.exit(0)
 
     cmd = sys.argv[1]
@@ -314,7 +330,9 @@ if __name__ == "__main__":
         if templates:
             print(format_template_list(templates))
         else:
-            print("No templates found. Add .scad files to templates/examples/ or templates/user/")
+            print(
+                "No templates found. Add .scad files to templates/examples/ or templates/user/"
+            )
 
     elif cmd == "get" and len(sys.argv) > 2:
         name = sys.argv[2]
@@ -323,13 +341,13 @@ if __name__ == "__main__":
             print(f"Template: {t['name']}")
             print(f"Path: {t['path']}")
             print(f"Parameters: {t['schema'].get('total_parameters', 0)}")
-            print("\n" + format_parameters_table(t['schema']))
+            print("\n" + format_parameters_table(t["schema"]))
         else:
             print(f"Template '{name}' not found.")
 
     elif cmd == "save" and len(sys.argv) > 2:
         filepath = sys.argv[2]
-        with open(filepath, 'r') as f:
+        with open(filepath, "r") as f:
             code = f.read()
         name = os.path.splitext(os.path.basename(filepath))[0]
         result = save_template(code, name)
