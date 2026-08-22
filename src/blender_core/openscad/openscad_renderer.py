@@ -26,7 +26,7 @@ DEFAULT_TIMEOUT = 120  # seconds
 
 def check_openscad_installed() -> bool:
     """Check if OpenSCAD CLI is available."""
-    return os.path.isfile(OPENSCAD_CLI)
+    return shutil.which(OPENSCAD_CLI) is not None
 
 
 def get_openscad_version() -> Optional[str]:
