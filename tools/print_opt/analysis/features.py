@@ -1,3 +1,4 @@
+from typing import Tuple
 """Geometric Feature Detection Engine.
 
 Detects cylindrical fastener holes (M2-M10), planar mating faces,

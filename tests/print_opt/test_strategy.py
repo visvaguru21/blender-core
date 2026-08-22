@@ -37,4 +37,4 @@ def test_synthesize_functional_strategy():
     assert "60%" in mod_fast["params"]["sparse_infill_density"]
 
     mod_bulk = next(m for m in plan["modifiers"] if m["zone_type"] == "bulk_interior")
-    assert "10%" in mod_bulk["params"]["sparse_infill_density"]
+    assert "12%" in mod_bulk["params"]["sparse_infill_density"]

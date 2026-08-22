@@ -142,6 +142,33 @@ def test_bambu_3mf_export():
     assert os.path.getsize(exported_3mf) > 1000  # Non-empty 3MF archive
 
 
+from unittest.mock import patch
+
+def test_slicer_bridge_is_available():
+    slicer = ParamacraftSlicerBridge(slicer_bin="/dummy/path")
+
+    with patch("os.path.isfile") as mock_isfile, patch("os.access") as mock_access:
+        # Both true
+        mock_isfile.return_value = True
+        mock_access.return_value = True
+        assert slicer.is_available() is True
+
+        # isfile true, access false
+        mock_isfile.return_value = True
+        mock_access.return_value = False
+        assert slicer.is_available() is False
+
+        # isfile false, access true
+        mock_isfile.return_value = False
+        mock_access.return_value = True
+        assert slicer.is_available() is False
+
+        # Both false
+        mock_isfile.return_value = False
+        mock_access.return_value = False
+        assert slicer.is_available() is False
+
+
 def test_slicer_bridge():
     slicer = ParamacraftSlicerBridge()
     if not slicer.is_available():
@@ -172,6 +199,8 @@ if __name__ == "__main__":
     print("  ✅ test_build123d_generation passed")
     test_bambu_3mf_export()
     print("  ✅ test_bambu_3mf_export passed")
+    test_slicer_bridge_is_available()
+    print("  ✅ test_slicer_bridge_is_available passed")
     test_slicer_bridge()
     print("  ✅ test_slicer_bridge passed")
     print("\n🎉 ALL 5 PARAMACRAFT TESTS PASSED!")
