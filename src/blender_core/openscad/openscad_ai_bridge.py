@@ -7,7 +7,7 @@ using the extracted parameter schema as context.
 import argparse
 import json
 import re
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from blender_core.openscad.openscad_parser import parse_scad
 
 
