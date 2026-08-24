@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PartSpec",
+  "description": "Shared spec for parametric parts (used by blueprint skill, paramacraft, and cad CLI).",
+  "type": "object",
+  "required": ["id", "backend"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique part identifier, e.g. 'desk-bin-001'."
+    },
+    "backend": {
+      "type": "string",
+      "enum": ["openscad", "build123d", "blender", "fusion"],
+      "description": "CAD backend to use for this part."
+    },
+    "template_id": {
+      "type": ["string", "null"],
+      "description": "Optional catalog template ID (e.g. 'desk_organizer')."
+    },
+    "dimensions": {
+      "type": "object",
+      "description": "Key numeric dimensions in mm.",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "features": {
+      "type": "array",
+      "description": "List of features (holes, bosses, slots, etc.).",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["hole", "boss", "slot", "rib", "gusset", "thread", "snap_fit", "other"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "clearances": {
+      "type": "object",
+      "description": "FDM clearances in mm.",
+      "properties": {
+        "screw_clearance_mm": {"type": "number"},
+        "press_fit_mm": {"type": "number"},
+        "sliding_fit_mm": {"type": "number"}
+      }
+    },
+    "printer": {
+      "type": "object",
+      "description": "Target printer constraints.",
+      "properties": {
+        "model": {"type": "string"},
+        "nozzle_mm": {"type": "number"},
+        "bed_mm": {
+          "type": "array",
+          "items": {"type": "integer"},
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-form notes for the part."
+    }
+  },
+  "additionalProperties": true
+}
