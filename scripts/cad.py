@@ -28,6 +28,7 @@ for p in [os.path.dirname(root_dir), src_dir]:
         sys.path.insert(0, p)
 
 from blender_core.config import JobLedger, get_artifacts_dir
+from blender_core.spec import validate_spec
 
 
 def run_cmd(cmd, check=False):
@@ -55,7 +56,30 @@ def cmd_spec(args):
         print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
         sys.exit(1)
 
-    # Placeholder: just ensure artifacts dir exists and mark stage=spec
+    # If --spec-json provided, validate it; otherwise just mark stage=spec
+    if args.spec_json:
+        if os.path.exists(args.spec_json):
+            with open(args.spec_json, "r", encoding="utf-8") as f:
+                spec = json.load(f)
+        else:
+            try:
+                spec = json.loads(args.spec_json)
+            except json.JSONDecodeError as e:
+                print(f"[cad] Invalid JSON for --spec-json: {e}", file=sys.stderr)
+                sys.exit(1)
+
+        ok, errors = validate_spec(spec)
+        if not ok:
+            print(f"[cad] Spec validation failed for '{task_id}':", file=sys.stderr)
+            for err in errors:
+                print(f"  - {err}", file=sys.stderr)
+            sys.exit(1)
+
+        spec_path = os.path.join(ledger.dir, "part_spec.json")
+        with open(spec_path, "w", encoding="utf-8") as f:
+            json.dump(spec, f, indent=2)
+        print(f"[cad] Spec validated and saved to {spec_path}")
+
     ledger.ensure_dir()
     ledger.update(stage="spec")
     print(f"[cad] Spec stage ready for '{task_id}': {ledger.dir}")
@@ -195,7 +219,7 @@ def main():
     # spec
     p_spec = subparsers.add_parser("spec", help="Validate/create spec (SPEC)")
     p_spec.add_argument("name", help="Task name / ID")
-    p_spec.add_argument("--spec-json", help="(future) spec JSON file or string")
+    p_spec.add_argument("--spec-json", help="Spec JSON file or string")
 
     # plan
     p_plan = subparsers.add_parser("plan", help="Run print-opt planning (PLAN)")
