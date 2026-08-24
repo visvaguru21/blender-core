@@ -7,6 +7,8 @@ Wraps existing paramacraft.py and skill CLIs to enforce:
 
 Usage:
   cad new <name>
+  cad wizard           # interactive spec wizard
+  cad route <text>     # NL router: suggest backend/skills
   cad spec <name> [--spec-json ...]
   cad plan <name> [--profile functional-structural|decorative]
   cad build <name> [--params '{...}'] [--print-opt]
@@ -29,6 +31,8 @@ for p in [os.path.dirname(root_dir), src_dir]:
 
 from blender_core.config import JobLedger, get_artifacts_dir
 from blender_core.spec import validate_spec
+from blender_core.nl_router import route_request
+from blender_core.wizard import run_wizard
 
 
 def run_cmd(cmd, check=False):
@@ -46,6 +50,22 @@ def cmd_new(args):
     ledger = JobLedger(task_id=task_id, stage="define")
     ledger.update(note="Task created via cad new")
     print(f"[cad] Created task '{task_id}' in DEFINE stage: {ledger.dir}")
+
+
+def cmd_wizard(args):
+    """Run the interactive spec wizard."""
+    spec = run_wizard()
+    if args.save:
+        with open(args.save, "w", encoding="utf-8") as f:
+            json.dump(spec, f, indent=2)
+        print(f"[cad] Spec saved to {args.save}")
+
+
+def cmd_route(args):
+    """Run NL router on a text request."""
+    result = route_request(args.text)
+    print("[cad] NL Router result:")
+    print(json.dumps(result, indent=2))
 
 
 def cmd_spec(args):
@@ -216,6 +236,14 @@ def main():
     p_new = subparsers.add_parser("new", help="Create a new task (DEFINE)")
     p_new.add_argument("name", help="Task name / ID")
 
+    # wizard
+    p_wizard = subparsers.add_parser("wizard", help="Interactive spec wizard (O3)")
+    p_wizard.add_argument("--save", help="Save generated spec to this JSON file")
+
+    # route
+    p_route = subparsers.add_parser("route", help="NL router: suggest backend/skills (O9)")
+    p_route.add_argument("text", help="Natural language request")
+
     # spec
     p_spec = subparsers.add_parser("spec", help="Validate/create spec (SPEC)")
     p_spec.add_argument("name", help="Task name / ID")
@@ -254,6 +282,10 @@ def main():
 
     if args.stage == "new":
         cmd_new(args)
+    elif args.stage == "wizard":
+        cmd_wizard(args)
+    elif args.stage == "route":
+        cmd_route(args)
     elif args.stage == "spec":
         cmd_spec(args)
     elif args.stage == "plan":
