@@ -17,6 +17,7 @@ for p in [root_dir, src_dir]:
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from blender_core.config import JobLedger, get_artifacts_dir, get_scratch_dir
 from blender_core.paramacraft.catalog import TemplateCatalog
 from blender_core.paramacraft.engine import ParamacraftEngine
 from blender_core.paramacraft.exporter import ParamacraftExporter
@@ -54,6 +55,14 @@ def cmd_build(args):
         print(f"❌ Error: Template '{args.template}' not found.", file=sys.stderr)
         sys.exit(1)
 
+    task_id = args.task_id or f"build-{tmpl.id}"
+    ledger = JobLedger(task_id=task_id, stage="build")
+    ledger.update(
+        template_id=tmpl.id,
+        parameters=args.params_dict or {},
+        backend=tmpl.engine.value,
+    )
+
     script_path = catalog.get_template_source_path(args.template)
     params = {}
     if args.params:
@@ -63,8 +72,11 @@ def cmd_build(args):
             print(f"❌ Error parsing --params JSON: {e}", file=sys.stderr)
             sys.exit(1)
 
-    out_stl = args.export_stl or f"artifacts/{args.template}.stl"
-    out_step = args.export_step
+    # Use artifacts/<task-id>/ for outputs
+    out_dir = get_artifacts_dir(task_id)
+    out_stl = args.export_stl or os.path.join(out_dir, "model.stl")
+    out_step = args.export_step or os.path.join(out_dir, "model.step")
+    out_3mf = args.export_3mf or os.path.join(out_dir, "model.3mf")
 
     print(f"🛠️  Building template '{tmpl.name}' ({tmpl.engine.value})...")
     engine = ParamacraftEngine()
@@ -77,25 +89,45 @@ def cmd_build(args):
     )
 
     if not result.success:
+        ledger.update(stage="build_failed", errors=result.errors)
         print(f"❌ Build failed:\n" + "\n".join(result.errors), file=sys.stderr)
         sys.exit(1)
+
+    ledger.update(
+        outputs={"stl": out_stl, "step": out_step},
+        qa={"is_watertight": result.is_watertight, "fits_bambu_p1s": result.fits_bambu_p1s},
+    )
 
     print(f"✅ Model generated successfully in {result.generation_time_ms} ms!")
     print(f"   STL Output: {result.stl_path}")
     print(f"   Dimensions: {result.dimensions_mm['x']} x {result.dimensions_mm['y']} x {result.dimensions_mm['z']} mm")
-    print(f"   Volume:     {result.volume_cm3} cm³")
+    print(f"   Volume:     {result.volume_cm3} cmⁿ")
     print(f"   Triangles:  {result.triangle_count:,}")
     print(f"   Watertight: {'YES (Manifold)' if result.is_watertight else 'NO'}")
     print(f"   Fits P1S:   {'YES' if result.fits_bambu_p1s else 'EXCEEDS BED'}")
 
-    if args.export_3mf:
+    if args.export_3mf or args.print_opt:
         exporter = ParamacraftExporter()
-        out_3mf = exporter.export_bambu_3mf(
-            source_stl=result.stl_path,
-            output_3mf_path=args.export_3mf,
-            object_name=args.template,
-        )
-        print(f"📦 Bambu Studio 3MF Exported: {out_3mf}")
+        try:
+            exporter.export_bambu_3mf(
+                source_stl=result.stl_path,
+                output_3mf_path=out_3mf,
+                object_name=args.template,
+                allow_nonmanifold=args.allow_nonmanifold,
+            )
+            print(f"📦 Bambu Studio 3MF Exported: {out_3mf}")
+            ledger.update(outputs={"stl": out_stl, "step": out_step, "3mf": out_3mf})
+        except ValueError as e:
+            print(f"❌ 3MF export failed: {e}", file=sys.stderr)
+            ledger.update(warnings=[str(e)])
+            if not args.allow_nonmanifold:
+                sys.exit(1)
+
+    if args.print_opt:
+        print("[print-opt] Stub: adaptive optimization not yet wired in this commit.")
+        ledger.update(stage="build_with_print_opt_stub", warnings=["print-opt stub"])
+
+    ledger.update(stage="built")
 
 
 def cmd_slice(args):
@@ -106,10 +138,16 @@ def cmd_slice(args):
         print(f"❌ Error: Template '{args.template}' not found.", file=sys.stderr)
         sys.exit(1)
 
+    task_id = args.task_id or f"slice-{tmpl.id}"
+    ledger = JobLedger(task_id=task_id, stage="slice")
+    ledger.update(template_id=tmpl.id, parameters=args.params_dict or {}, backend=tmpl.engine.value)
+
     script_path = catalog.get_template_source_path(args.template)
     params = json.loads(args.params) if args.params else {}
 
-    temp_stl = f"/tmp/paramacraft_{args.template}_slice.stl"
+    out_dir = get_artifacts_dir(task_id)
+    temp_stl = os.path.join(out_dir, "model_for_slice.stl")
+
     engine = ParamacraftEngine()
     result = engine.build_model(
         template=tmpl,
@@ -119,12 +157,19 @@ def cmd_slice(args):
     )
 
     if not result.success:
+        ledger.update(stage="slice_failed", errors=result.errors)
         print(f"❌ Build failed: {result.errors}", file=sys.stderr)
         sys.exit(1)
 
     print(f"🖨️  Slicing on Bambu Studio (Bambu Lab P1S 0.4 nozzle)...")
     slicer = ParamacraftSlicerBridge()
+    if not slicer.is_available():
+        print("[slicer] Bambu Studio CLI unavailable; metrics will be unavailable.")
+        ledger.update(stage="sliced", slicer_metrics={"status": "unavailable"})
+        return
+
     metrics = slicer.slice(temp_stl)
+    ledger.update(stage="sliced", slicer_metrics=metrics.to_dict())
 
     print("\n" + "=" * 45)
     print("📊 BAMBU LAB P1S SLICING BENCHMARK")
@@ -154,7 +199,7 @@ def cmd_qa(args):
             sys.exit(1)
 
     print("\n" + "=" * 88)
-    print(f"{'STATUS':<8} | {'TEMPLATE ID':<20} | {'ENGINE':<9} | {'VOL (cm³)':<9} | {'TRIS':<7} | {'MANIFOLD':<8} | TIME")
+    print(f"{'STATUS':<8} | {'TEMPLATE ID':<20} | {'ENGINE':<9} | {'VOL (cmⁿ)':<9} | {'TRIS':<7} | {'MANIFOLD':<8} | TIME")
     print("=" * 88)
 
     passed = 0
@@ -194,6 +239,17 @@ def cmd_bridge(args):
     run_server(port=args.port)
 
 
+def cmd_doctor(args):
+    """Run environment doctor (alias)."""
+    import subprocess
+    doctor_path = os.path.join(root_dir, "scripts", "doctor.py")
+    if os.path.exists(doctor_path):
+        subprocess.run([sys.executable, doctor_path] + (sys.argv[3:] if len(sys.argv) > 3 else []))
+    else:
+        print("[doctor] scripts/doctor.py not found.", file=sys.stderr)
+        sys.exit(1)
+
+
 def main():
     parser = argparse.ArgumentParser(description="ParamaCraft Parametric Modeling Pipeline")
     subparsers = parser.add_subparsers(dest="command", help="Command to run")
@@ -207,6 +263,11 @@ def main():
     p_bridge = subparsers.add_parser("bridge", help="Start the Antigravity 3D Snip Bridge daemon")
     p_bridge.add_argument("--port", type=int, default=8765, help="Port to listen on (default 8765)")
 
+    # doctor
+    p_doctor = subparsers.add_parser("doctor", help="Run environment doctor")
+    p_doctor.add_argument("--json", action="store_true", help="Output JSON")
+    p_doctor.add_argument("--ports", type=int, nargs="*", default=[8765, 8766], help="Ports to check")
+
     # list
     p_list = subparsers.add_parser("list", help="List all parametric templates")
 
@@ -217,11 +278,15 @@ def main():
     p_build.add_argument("--export-stl", help="Path to export STL")
     p_build.add_argument("--export-step", help="Path to export STEP")
     p_build.add_argument("--export-3mf", help="Path to export Bambu Studio 3MF")
+    p_build.add_argument("--task-id", help="Task ID for artifacts/<task-id>/ and job.json")
+    p_build.add_argument("--print-opt", action="store_true", help="Stub for adaptive print optimization")
+    p_build.add_argument("--allow-nonmanifold", action="store_true", help="Allow 3MF export even if mesh is non-manifold")
 
     # slice
     p_slice = subparsers.add_parser("slice", help="Build and slice on Bambu Studio")
     p_slice.add_argument("--template", required=True, help="Template ID (e.g. desk_organizer)")
     p_slice.add_argument("--params", help="JSON dictionary of parameter overrides")
+    p_slice.add_argument("--task-id", help="Task ID for artifacts/<task-id>/")
 
     # qa
     p_qa = subparsers.add_parser("qa", help="Run automated 3D manifold QA gate on models")
@@ -232,13 +297,25 @@ def main():
     p_audit = subparsers.add_parser("audit", help="Run manufacturing performance audit on Bambu P1S")
     p_audit.add_argument("--template", required=True, help="Template ID to audit")
     p_audit.add_argument("--params", help="JSON parameter overrides")
+    p_audit.add_argument("--task-id", help="Task ID for artifacts/<task-id>/")
 
     args = parser.parse_args()
+
+    # Pre-parse params into dict for ledger convenience
+    if hasattr(args, "params") and args.params:
+        try:
+            args.params_dict = json.loads(args.params)
+        except json.JSONDecodeError:
+            args.params_dict = {}
+    else:
+        args.params_dict = getattr(args, "params_dict", None)
 
     if args.command == "serve":
         cmd_serve(args)
     elif args.command == "bridge":
         cmd_bridge(args)
+    elif args.command == "doctor":
+        cmd_doctor(args)
     elif args.command == "list":
         cmd_list(args)
     elif args.command == "build":
