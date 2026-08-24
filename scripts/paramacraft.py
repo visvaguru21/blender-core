@@ -24,6 +24,9 @@ from blender_core.paramacraft.exporter import ParamacraftExporter
 from blender_core.paramacraft.slicer_bridge import ParamacraftSlicerBridge
 from blender_core.paramacraft.server import start_server
 
+# Import print optimizer pipeline (used by --print-opt)
+from tools.print_opt.pipeline import PrintOptimizerPipeline
+
 
 def cmd_serve(args):
     """Launch the ParamaCraft Web Studio."""
@@ -123,9 +126,44 @@ def cmd_build(args):
             if not args.allow_nonmanifold:
                 sys.exit(1)
 
+    # ---- Adaptive print optimization (Phase B) ----
     if args.print_opt:
-        print("[print-opt] Stub: adaptive optimization not yet wired in this commit.")
-        ledger.update(stage="build_with_print_opt_stub", warnings=["print-opt stub"])
+        print("\n[print-opt] Running adaptive print optimization...")
+        profile = args.print_profile or "functional-structural"
+
+        pipeline = PrintOptimizerPipeline()
+        report_path = os.path.join(out_dir, "optimization_report.json")
+
+        try:
+            # Run full pipeline: analyze → plan → build_3mf → verify
+            report = pipeline.run(
+                mesh_path=out_stl,
+                profile=profile,
+                outdir=out_dir,
+            )
+            # report is a dict with baseline_3mf, optimized_3mf, metrics, etc.
+            ledger.update(
+                stage="optimized",
+                optimization_report=report_path,
+                outputs={
+                    "stl": out_stl,
+                    "step": out_step,
+                    "uniform_3mf": out_3mf,
+                    "baseline_3mf": report.get("baseline_3mf"),
+                    "optimized_3mf": report.get("optimized_3mf"),
+                },
+                slicer_metrics=report.get("slicer_metrics"),
+            )
+            print(f"[print-opt] Optimization complete. Report: {report_path}")
+            if report.get("slicer_metrics"):
+                m = report["slicer_metrics"]
+                print(f"   Baseline time: {m.get('baseline_print_time_str', 'n/a')}")
+                print(f"   Optimized time: {m.get('optimized_print_time_str', 'n/a')}")
+                print(f"   Filament saved: {m.get('filament_saved_g', 'n/a')} g")
+        except Exception as e:
+            print(f"[print-opt] Optimization failed: {e}", file=sys.stderr)
+            ledger.update(stage="build_with_print_opt_failed", warnings=[f"print-opt error: {e}"])
+            # Do not fail the whole command; user can inspect artifacts
 
     ledger.update(stage="built")
 
@@ -279,7 +317,8 @@ def main():
     p_build.add_argument("--export-step", help="Path to export STEP")
     p_build.add_argument("--export-3mf", help="Path to export Bambu Studio 3MF")
     p_build.add_argument("--task-id", help="Task ID for artifacts/<task-id>/ and job.json")
-    p_build.add_argument("--print-opt", action="store_true", help="Stub for adaptive print optimization")
+    p_build.add_argument("--print-opt", action="store_true", help="Run adaptive print optimization")
+    p_build.add_argument("--print-profile", help="Optimization profile (e.g. functional-structural, decorative)")
     p_build.add_argument("--allow-nonmanifold", action="store_true", help="Allow 3MF export even if mesh is non-manifold")
 
     # slice
