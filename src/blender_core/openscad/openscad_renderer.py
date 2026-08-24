@@ -1,3 +1,4 @@
+import shutil
 """
 OpenSCAD CLI Renderer
 Wraps the OpenSCAD command-line interface for headless STL generation

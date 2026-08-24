@@ -110,7 +110,10 @@ class Build123dExecutor(BaseExecutor):
         for k, v in params.items():
             scope[k] = v
 
-        exec(compile(code, script_path, "exec"), scope)
+        try:
+            exec(compile(code, script_path, "exec"), scope)
+        except Exception as e:
+            raise RuntimeError(f"build123d script execution failed: {e}")
 
         # The script may export directly, or define a `part` or `result` variable
         part = scope.get("part") or scope.get("result") or scope.get("model")
@@ -226,7 +229,12 @@ class ParamacraftEngine:
 
     def _inspect_mesh(self, stl_path: str) -> Dict[str, Any]:
         """Loads STL and computes geometric metrics."""
-        mesh = trimesh.load(stl_path, force="mesh")
+        try:
+            mesh = trimesh.load(stl_path, force="mesh")
+        except Exception as e:
+            logger.warning(f"Failed to load mesh for inspection: {e}")
+            raise ValueError(f"Invalid or empty mesh file: {e}")
+
         if not isinstance(mesh, trimesh.Trimesh):
             mesh = mesh.dump().sum()
 

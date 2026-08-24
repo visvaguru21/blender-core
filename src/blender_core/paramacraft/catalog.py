@@ -964,10 +964,14 @@ class TemplateCatalog:
         else:
             ptype = ParameterType.SLIDER
 
+        default_val = p_raw.get("default")
+        if ptype == ParameterType.BOOLEAN and isinstance(default_val, str):
+            default_val = default_val.lower() in ("true", "1", "yes")
+
         return ParameterDefinition(
             name=p_raw.get("name"),
             type=ptype,
-            default=p_raw.get("default"),
+            default=default_val,
             min_value=p_raw.get("min_value"),
             max_value=p_raw.get("max_value"),
             step=p_raw.get("step") or 1.0,

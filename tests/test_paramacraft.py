@@ -70,6 +70,7 @@ def test_catalog_discovery():
     assert len(vase.parameters) >= 5
 
 
+@pytest.mark.skipif(not __import__("shutil").which("openscad"), reason="OpenSCAD not installed")
 def test_openscad_generation():
     catalog = TemplateCatalog()
     engine = ParamacraftEngine()
@@ -114,6 +115,7 @@ def test_build123d_generation():
     assert result.triangle_count > 0
 
 
+@pytest.mark.skipif(not __import__("shutil").which("openscad"), reason="OpenSCAD not installed")
 def test_bambu_3mf_export():
     catalog = TemplateCatalog()
     engine = ParamacraftEngine()
