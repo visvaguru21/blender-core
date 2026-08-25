@@ -11,6 +11,7 @@ Usage:
   cad route <text>     # NL router: suggest backend/skills
   cad spec <name> [--spec-json ...]
   cad generate <name> [--backend openscad|build123d|blender|fusion] [--out out/]
+  cad export-stl <name> [--backend ...] [--out out/]
   cad plan <name> [--profile functional-structural|decorative]
   cad build <name> [--params '{...}'] [--print-opt]
   cad test <name>
@@ -47,7 +48,6 @@ def run_cmd(cmd, check=False):
 
 
 def cmd_new(args):
-    """Create a new task folder and job.json in DEFINE stage."""
     task_id = args.name
     ledger = JobLedger(task_id=task_id, stage="define")
     ledger.update(note="Task created via cad new")
@@ -55,7 +55,6 @@ def cmd_new(args):
 
 
 def cmd_wizard(args):
-    """Run the interactive spec wizard."""
     spec = run_wizard()
     if args.save:
         with open(args.save, "w", encoding="utf-8") as f:
@@ -64,14 +63,12 @@ def cmd_wizard(args):
 
 
 def cmd_route(args):
-    """Run NL router on a text request."""
     result = route_request(args.text)
     print("[cad] NL Router result:")
     print(json.dumps(result, indent=2))
 
 
 def cmd_spec(args):
-    """Validate or create a spec JSON for the task."""
     task_id = args.name
     ledger = JobLedger(task_id=task_id)
     if not ledger.load_existing():
@@ -107,7 +104,6 @@ def cmd_spec(args):
 
 
 def cmd_generate(args):
-    """Generate CAD source from the task's spec using Phase D."""
     task_id = args.name
     ledger = JobLedger(task_id=task_id)
     if not ledger.load_existing():
@@ -129,8 +125,50 @@ def cmd_generate(args):
         print(f"  - {path}")
 
 
+def cmd_export_stl(args):
+    task_id = args.name
+    ledger = JobLedger(task_id=task_id)
+    if not ledger.load_existing():
+        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
+        sys.exit(1)
+
+    spec_path = os.path.join(ledger.dir, "part_spec.json")
+    if not os.path.exists(spec_path):
+        print(f"[cad] No part_spec.json in {ledger.dir}. Run 'cad spec {task_id} --spec-json ...' first.", file=sys.stderr)
+        sys.exit(1)
+
+    with open(spec_path, "r", encoding="utf-8") as f:
+        spec = json.load(f)
+
+    backend = (args.backend or spec.get("backend") or "openscad").lower()
+    out_dir = args.out or os.path.join(ledger.dir, "src")
+    paths = generate_to_dir(spec, out_dir, backend=backend, all_backends=False, validate=True)
+    print(f"[cad] Generated {len(paths)} files to {out_dir}:")
+    for path in paths:
+        print(f"  - {path}")
+
+    # Find generated source
+    src_file = next((p for p in paths if p.endswith({"openscad": ".scad", "build123d": "_build123d.py", "blender": "_blender.py"}[backend])), None)
+    if not src_file:
+        print(f"[cad] No {backend} source found to compile.", file=sys.stderr)
+        sys.exit(1)
+
+    stl_out = os.path.join(ledger.dir, args.stl_name or "model.stl")
+
+    if backend == "openscad":
+        run_cmd([sys.executable, os.path.join(root_dir, "compile_scad_to_stl.py"), "--scad", src_file, "--out", stl_out], check=True)
+    elif backend == "build123d":
+        run_cmd([sys.executable, os.path.join(root_dir, "run_build123d.py"), "--script", src_file, "--out", stl_out], check=True)
+    elif backend == "blender":
+        run_cmd([sys.executable, os.path.join(root_dir, "run_blender_to_stl.py"), "--script", src_file, "--out", stl_out], check=True)
+    else:
+        print(f"[cad] STL export not implemented for backend '{backend}'.", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"[cad] Exported STL to {stl_out}")
+
+
 def cmd_plan(args):
-    """Run print-opt planning (analyze + plan) for the task."""
     task_id = args.name
     ledger = JobLedger(task_id=task_id)
     if not ledger.load_existing():
@@ -153,7 +191,6 @@ def cmd_plan(args):
 
 
 def cmd_build(args):
-    """Build the model using paramacraft.py build."""
     task_id = args.name
     ledger = JobLedger(task_id=task_id)
     if not ledger.load_existing():
@@ -180,7 +217,6 @@ def cmd_build(args):
 
 
 def cmd_test(args):
-    """Run QA tests on the task model."""
     task_id = args.name
     ledger = JobLedger(task_id=task_id)
     if not ledger.load_existing():
@@ -199,7 +235,6 @@ def cmd_test(args):
 
 
 def cmd_review(args):
-    """Review slice metrics and optimization report."""
     task_id = args.name
     ledger = JobLedger(task_id=task_id)
     if not ledger.load_existing():
@@ -225,7 +260,6 @@ def cmd_review(args):
 
 
 def cmd_ship(args):
-    """Mark task as SHIP if QA passed and (optionally) optimization succeeded."""
     task_id = args.name
     ledger = JobLedger(task_id=task_id)
     if not ledger.load_existing():
@@ -268,6 +302,12 @@ def main():
     p_generate.add_argument("--all", action="store_true", help="Generate all backends")
     p_generate.add_argument("--out", help="Output directory (default: <task>/src)")
 
+    p_export = subparsers.add_parser("export-stl", help="Generate + compile STL (Phase D)")
+    p_export.add_argument("name", help="Task name / ID")
+    p_export.add_argument("--backend", choices=["openscad", "build123d", "blender", "fusion"], help="Override backend")
+    p_export.add_argument("--out", help="Source output directory (default: <task>/src)")
+    p_export.add_argument("--stl-name", default="model.stl", help="STL output name (default: model.stl)")
+
     p_plan = subparsers.add_parser("plan", help="Run print-opt planning (PLAN)")
     p_plan.add_argument("name", help="Task name / ID")
     p_plan.add_argument("--profile", help="Optimization profile")
@@ -304,6 +344,8 @@ def main():
         cmd_spec(args)
     elif args.stage == "generate":
         cmd_generate(args)
+    elif args.stage == "export-stl":
+        cmd_export_stl(args)
     elif args.stage == "plan":
         cmd_plan(args)
     elif args.stage == "build":
