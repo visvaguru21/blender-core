@@ -10,6 +10,7 @@ Usage:
   cad wizard           # interactive spec wizard
   cad route <text>     # NL router: suggest backend/skills
   cad spec <name> [--spec-json ...]
+  cad generate <name> [--backend openscad|build123d|blender|fusion] [--out out/]
   cad plan <name> [--profile functional-structural|decorative]
   cad build <name> [--params '{...}'] [--print-opt]
   cad test <name>
@@ -33,6 +34,7 @@ from blender_core.config import JobLedger, get_artifacts_dir
 from blender_core.spec import validate_spec
 from blender_core.nl_router import route_request
 from blender_core.wizard import run_wizard
+from blender_core.codegen import generate_to_dir
 
 
 def run_cmd(cmd, check=False):
@@ -76,7 +78,6 @@ def cmd_spec(args):
         print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
         sys.exit(1)
 
-    # If --spec-json provided, validate it; otherwise just mark stage=spec
     if args.spec_json:
         if os.path.exists(args.spec_json):
             with open(args.spec_json, "r", encoding="utf-8") as f:
@@ -105,6 +106,29 @@ def cmd_spec(args):
     print(f"[cad] Spec stage ready for '{task_id}': {ledger.dir}")
 
 
+def cmd_generate(args):
+    """Generate CAD source from the task's spec using Phase D."""
+    task_id = args.name
+    ledger = JobLedger(task_id=task_id)
+    if not ledger.load_existing():
+        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
+        sys.exit(1)
+
+    spec_path = os.path.join(ledger.dir, "part_spec.json")
+    if not os.path.exists(spec_path):
+        print(f"[cad] No part_spec.json in {ledger.dir}. Run 'cad spec {task_id} --spec-json ...' first.", file=sys.stderr)
+        sys.exit(1)
+
+    with open(spec_path, "r", encoding="utf-8") as f:
+        spec = json.load(f)
+
+    out_dir = args.out or os.path.join(ledger.dir, "src")
+    paths = generate_to_dir(spec, out_dir, backend=args.backend, all_backends=args.all, validate=True)
+    print(f"[cad] Generated {len(paths)} files to {out_dir}:")
+    for path in paths:
+        print(f"  - {path}")
+
+
 def cmd_plan(args):
     """Run print-opt planning (analyze + plan) for the task."""
     task_id = args.name
@@ -116,7 +140,6 @@ def cmd_plan(args):
     profile = args.profile or "functional-structural"
     out_dir = ledger.dir
 
-    # If there is already an STL in the task dir, run analyze/plan on it
     stl_path = os.path.join(out_dir, "model.stl")
     if not os.path.exists(stl_path):
         print(f"[cad] No model.stl found in {out_dir}. Run 'cad build {task_id}' first or provide --stl.")
@@ -125,8 +148,6 @@ def cmd_plan(args):
         else:
             sys.exit(1)
 
-    # Call print-opt analyze + plan via skill scripts (or pipeline dry-run)
-    # For now, just mark stage=plan and note the profile
     ledger.update(stage="plan", print_profile=profile)
     print(f"[cad] Plan stage ready for '{task_id}' with profile '{profile}': {out_dir}")
 
@@ -139,7 +160,6 @@ def cmd_build(args):
         print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
         sys.exit(1)
 
-    # Delegate to paramacraft.py build
     cmd = [
         sys.executable,
         os.path.join(root_dir, "paramacraft.py"),
@@ -167,8 +187,6 @@ def cmd_test(args):
         print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
         sys.exit(1)
 
-    # Delegate to paramacraft.py qa for the built template
-    # If template is unknown, just run a generic watertight check via model_qa
     cmd = [
         sys.executable,
         os.path.join(root_dir, "paramacraft.py"),
@@ -188,7 +206,6 @@ def cmd_review(args):
         print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
         sys.exit(1)
 
-    # If user wants print-opt review, ensure optimization_report.json exists
     if args.print_opt:
         report_path = os.path.join(ledger.dir, "optimization_report.json")
         if not os.path.exists(report_path):
@@ -232,30 +249,30 @@ def main():
     parser = argparse.ArgumentParser(description="6-Stage CAD Lifecycle CLI")
     subparsers = parser.add_subparsers(dest="stage", required=True)
 
-    # new
     p_new = subparsers.add_parser("new", help="Create a new task (DEFINE)")
     p_new.add_argument("name", help="Task name / ID")
 
-    # wizard
     p_wizard = subparsers.add_parser("wizard", help="Interactive spec wizard (O3)")
     p_wizard.add_argument("--save", help="Save generated spec to this JSON file")
 
-    # route
     p_route = subparsers.add_parser("route", help="NL router: suggest backend/skills (O9)")
     p_route.add_argument("text", help="Natural language request")
 
-    # spec
     p_spec = subparsers.add_parser("spec", help="Validate/create spec (SPEC)")
     p_spec.add_argument("name", help="Task name / ID")
     p_spec.add_argument("--spec-json", help="Spec JSON file or string")
 
-    # plan
+    p_generate = subparsers.add_parser("generate", help="Generate CAD source from spec (Phase D)")
+    p_generate.add_argument("name", help="Task name / ID")
+    p_generate.add_argument("--backend", choices=["openscad", "build123d", "blender", "fusion"], help="Override backend")
+    p_generate.add_argument("--all", action="store_true", help="Generate all backends")
+    p_generate.add_argument("--out", help="Output directory (default: <task>/src)")
+
     p_plan = subparsers.add_parser("plan", help="Run print-opt planning (PLAN)")
     p_plan.add_argument("name", help="Task name / ID")
     p_plan.add_argument("--profile", help="Optimization profile")
     p_plan.add_argument("--stl", help="Optional STL path if not in task dir")
 
-    # build
     p_build = subparsers.add_parser("build", help="Build model (BUILD)")
     p_build.add_argument("name", help="Task name / ID")
     p_build.add_argument("--template", help="Template ID (default: cable_clip)")
@@ -263,17 +280,14 @@ def main():
     p_build.add_argument("--print-opt", action="store_true", help="Run adaptive optimization")
     p_build.add_argument("--print-profile", help="Optimization profile")
 
-    # test
     p_test = subparsers.add_parser("test", help="Run QA tests (VERIFY)")
     p_test.add_argument("name", help="Task name / ID")
     p_test.add_argument("--template", help="Template ID for QA")
 
-    # review
     p_review = subparsers.add_parser("review", help="Review metrics (REVIEW)")
     p_review.add_argument("name", help="Task name / ID")
     p_review.add_argument("--print-opt", action="store_true", help="Show optimization summary")
 
-    # ship
     p_ship = subparsers.add_parser("ship", help="Mark task as SHIP (SHIP)")
     p_ship.add_argument("name", help="Task name / ID")
     p_ship.add_argument("--require-opt", action="store_true", help="Require optimization_report.json")
@@ -288,6 +302,8 @@ def main():
         cmd_route(args)
     elif args.stage == "spec":
         cmd_spec(args)
+    elif args.stage == "generate":
+        cmd_generate(args)
     elif args.stage == "plan":
         cmd_plan(args)
     elif args.stage == "build":
