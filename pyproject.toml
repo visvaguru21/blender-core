@@ -21,3 +21,13 @@ dev = [
     "black",
     "pylint"
 ]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    ".",
+    "src",
+    "tools"
+]
+testpaths = ["tests"]
+norecursedirs = ["scratch", "artifacts", "tools/model_qa/tests", "tests/print_opt"]
+
