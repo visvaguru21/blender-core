@@ -1,0 +1,28 @@
+{
+  "id": "desk-bin-001",
+  "backend": "openscad",
+  "template_id": "desk_organizer",
+  "dimensions": {
+    "length_mm": 120,
+    "width_mm": 80,
+    "height_mm": 40,
+    "wall_mm": 2.4
+  },
+  "features": [
+    {"type": "hole", "name": "mount_a", "params": {"x": 10, "y": 10, "diameter": 3.2}},
+    {"type": "hole", "name": "mount_b", "params": {"x": 110, "y": 10, "diameter": 3.2}},
+    {"type": "boss", "name": "post", "params": {"x": 60, "y": 40, "diameter": 8, "height": 6}},
+    {"type": "slot", "name": "cable", "params": {"x": 20, "y": 40, "length": 16, "width": 4}}
+  ],
+  "clearances": {
+    "screw_clearance_mm": 0.3,
+    "press_fit_mm": 0.15,
+    "sliding_fit_mm": 0.25
+  },
+  "printer": {
+    "model": "Ender 3",
+    "nozzle_mm": 0.4,
+    "bed_mm": [220, 220, 250]
+  },
+  "notes": "Small desk organizer bin with two M3 mounts and a cable slot."
+}

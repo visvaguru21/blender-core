@@ -7,6 +7,7 @@ stress risers (sharp internal corners), necks, and bosses from 3D mesh geometry.
 
 from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
+
 import trimesh
 from scipy.spatial import cKDTree
 

@@ -1,6 +1,9 @@
 """
 Multi-format 3D Model Exporter for ParamaCraft.
 Exports customized geometry to STL, STEP, and Bambu Studio 3MF Project Archives.
+
+Watertight gate (O6):
+- export_bambu_3mf fails unless mesh is watertight, unless allow_nonmanifold=True.
 """
 
 import os
@@ -42,14 +45,26 @@ class ParamacraftExporter:
         layer_height: float = 0.20,
         infill_density: str = "15%",
         wall_loops: int = 3,
+        allow_nonmanifold: bool = False,
     ) -> str:
         """
         Packs the generated mesh into a fully compatible Bambu Studio .3mf project archive.
+
+        Watertight gate (O6):
+        - Fails with ValueError if mesh is not watertight, unless allow_nonmanifold=True.
         """
         os.makedirs(os.path.dirname(os.path.abspath(output_3mf_path)), exist_ok=True)
         mesh = trimesh.load(source_stl, force="mesh")
         if not isinstance(mesh, trimesh.Trimesh):
             mesh = mesh.dump().sum()
+
+        # Watertight gate
+        if not mesh.is_watertight and not allow_nonmanifold:
+            raise ValueError(
+                f"Mesh is not watertight (non-manifold). "
+                f"Refusing 3MF export unless allow_nonmanifold=True. "
+                f"Source: {source_stl}"
+            )
 
         global_overrides = {
             "layer_height": str(layer_height),
