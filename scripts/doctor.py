@@ -47,8 +47,13 @@ def check_import(name: str, critical: bool = True) -> bool:
 
 
 def check_binary(name: str, critical: bool = False) -> bool:
-    """Check if a binary is on PATH."""
+    """Check if a binary is on PATH or standard macOS application location."""
     path = shutil.which(name)
+    if not path and sys.platform == "darwin" and name.lower() == "blender":
+        blender_app_bin = "/Applications/Blender.app/Contents/MacOS/Blender"
+        if os.path.isfile(blender_app_bin) and os.access(blender_app_bin, os.X_OK):
+            path = blender_app_bin
+
     if path:
         print(f"  [✓] {name} @ {path}")
         return True
@@ -77,17 +82,26 @@ def check_bambu_cli() -> bool:
         print(f"  [WARN] Machine profile not found @ {profile}")
         ok = False
 
-    # Try --help or version if binary exists
-    cli_path = os.path.join(app, "Contents", "MacOS", "bambu-studio") if sys.platform == "darwin" else "bambu-studio"
-    if os.path.exists(cli_path):
+    # Try standard binary names (BambuStudio on macOS, or bambu-studio)
+    cli_path = None
+    if sys.platform == "darwin":
+        for cand in ["BambuStudio", "bambu-studio"]:
+            p = os.path.join(app, "Contents", "MacOS", cand)
+            if os.path.exists(p):
+                cli_path = p
+                break
+    else:
+        cli_path = shutil.which("bambu-studio") or shutil.which("BambuStudio")
+
+    if cli_path and os.path.exists(cli_path):
         try:
             subprocess.run([cli_path, "--help"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
-            print(f"  [✓] Bambu Studio CLI responsive")
+            print(f"  [✓] Bambu Studio CLI responsive @ {cli_path}")
         except Exception as e:
             print(f"  [WARN] Bambu Studio CLI error: {e}")
             ok = False
     else:
-        print(f"  [WARN] Bambu Studio CLI not found @ {cli_path}")
+        print(f"  [WARN] Bambu Studio CLI not found in {app}/Contents/MacOS/")
         ok = False
 
     return ok

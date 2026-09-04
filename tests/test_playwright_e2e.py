@@ -5,10 +5,27 @@ import trimesh
 from playwright.sync_api import sync_playwright, expect
 
 
+import socket
+
 FRONTEND_URL = "http://localhost:5173"
 SCREENSHOT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "artifacts", "playwright_screenshots")
 
 
+def _is_server_active(host: str = "127.0.0.1", port: int = 5173) -> bool:
+    """Check if the local frontend development server is accepting connections."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(0.5)
+            return sock.connect_ex((host, port)) == 0
+    except Exception:
+        return False
+
+
+@pytest.mark.e2e
+@pytest.mark.skipif(
+    not _is_server_active(),
+    reason="Frontend development server is offline at http://localhost:5173"
+)
 def test_full_localhost_e2e():
     """Complete End-to-End Playwright validation across all 6 tabs of the localhost web application."""
     os.makedirs(SCREENSHOT_DIR, exist_ok=True)

@@ -40,7 +40,7 @@ DEFAULTS = {
 
 def _repo_root() -> str:
     """Return repository root (assumes this file lives under src/blender_core)."""
-    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
 def _profile_path() -> str:
