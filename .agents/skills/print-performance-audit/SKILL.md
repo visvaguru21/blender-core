@@ -1,76 +1,79 @@
 ---
 name: print-performance-audit
-description: Automated manufacturing performance auditing, volumetric flow rate bottleneck detection, print time estimation, and filament budgeting for Bambu Lab P1S 3D printers.
+description: Use when auditing Bambu P1S print preparation, slicer time, filament, flow limits, or optimization budgets; verifies job identity, applied profiles, real slicing evidence, and comparable estimates without fabricating physical measurements.
 ---
 
-# 3D Print Performance & Manufacturing Audit
+# Print Performance Audit
 
-> **Core Principle:** Measure before you optimize. A manufacturing design is only optimized when print time, material mass, volumetric flow rate, and structural strength are quantitatively audited and verified.
+Follow `../../AGENTS.md`. Measure the right job before optimizing. A successful
+process, available JSON file, or plausible number alone does not prove this model
+was sliced using the requested settings.
 
----
+## Preflight and Job Identity
 
-## 🎯 When to Use
-Use this skill when:
-- Auditing a newly generated or modified 3D model for manufacturing efficiency on a Bambu Lab P1S.
-- Identifying print time bottlenecks (e.g., excessive solid layers, heavy unneeded walls, slow travel moves, retraction spikes).
-- Comparing material usage (grams of filament) and calculating part cost ($/part).
+Record the actual input path/hash/revision, units, part count, orientation and
+placement, printer/nozzle, filament, process profile, layer height, support/brim,
+and modifier settings. Verify the profile inheritance is resolved and applicable
+to the installed Bambu Studio version. Probe the binary's `--help` before choosing
+flags; CLI options and metric schemas vary. Do not copy an unverified command.
 
----
+Default macOS binary candidate:
+`/Applications/BambuStudio.app/Contents/MacOS/BambuStudio`.
+The profile candidate is in `../../AGENTS.md`. Use discovered paths on other
+systems. Do not start a physical print or send files to a printer unless asked.
 
-## 📊 The 4-Axis Slicing Performance Audit
+## Trust Boundaries in This Checkout
 
-```
-                 ┌──────────────────────────────────────┐
-                 │       SLICING PERFORMANCE AUDIT      │
-                 └──────────────────┬───────────────────┘
-                                    │
-    ┌────────────────┬──────────────┴──────────────┬────────────────┐
-    ▼                ▼                             ▼                ▼
-1. PRINT TIME    2. FILAMENT MASS              3. FLOW RATE     4. LAYER BUDGET
-Formatted time   Weight (g) & Length (m)       mm³/s volumetric Total layer count
-e.g. 2h 22m      Cost estimate ($USD)          nozzle ceiling   & Z-resolution
-```
+- `optimizer/slicer_bridge.py` may return `SIMULATED` heuristic telemetry after
+  failure. The web slicing routes can substitute a box instead of the uploaded
+  mesh, and settings/rotation are not reliably applied. These are not job evidence.
+- `src/blender_core/slicer/bambu_ai_slicer.py` includes `--scale 0.8`. Do not use
+  that legacy path for dimensionally faithful output without correcting and testing it.
+- Other bridges can omit a machine profile, ignore failures, or report zero metrics.
+  Inspect the executed command and raw files, not just the bridge return object.
+- A mesh-containing 3MF is not necessarily a printer-configured Bambu project.
+  Verify the slicer recognizes profiles, components, placement, and modifiers.
 
-### 1. Bambu Studio Headless Slicing Execution
-```bash
-/Applications/BambuStudio.app/Contents/MacOS/BambuStudio \
-  --slice 0 \
-  --load-machine "/Applications/BambuStudio.app/Contents/Resources/profiles/BBL/machine/Bambu Lab P1S 0.4 nozzle.json" \
-  --export-slicedata "$(pwd)/scratch/audit_slicedata" \
-  --output "$(pwd)/scratch/audit_plate.gcode" \
-  "$(pwd)/scratch/audit_model.stl"
-```
+## Run and Verify
 
-### 2. Metric Extraction & Audit Table
-From `result.json` and generated `.gcode`:
-- **Total Print Time**: Extracted in seconds and converted to `Xh Ym Zs`.
-- **Filament Weight**: Grams used (assumes standard PLA density $1.24\text{ g/cm}^3$).
-- **Filament Length**: Total meters fed from spool.
-- **Estimated Material Cost**: Calculated as $\text{Weight (g)} \times \$0.025/\text{g}$ (based on $\$25/\text{kg}$ spool).
-- **Layer Count**: Total Z-slices (e.g., $163\text{ layers}$ at $0.20\text{mm}$ standard layer height).
+1. Slice to a fresh task revision directory with explicit absolute paths and a
+   bounded timeout. Capture command, return code, stdout/stderr, tool version,
+   input hash, and resolved profile identities.
+2. Require successful exit plus fresh nonempty G-code/slice artifacts. Verify the
+   toolpath belongs to the intended part and its dimensions/placement are correct.
+3. Parse the actual installed-version output schema. Preserve source field names
+   and units; normalize time to seconds, mass to grams, and length to metres.
+   Missing values are unavailable, not zero. An empty print is not a fast success.
+4. Inspect warnings and layer previews for missing thin walls, unsupported islands,
+   absent features, support accessibility, bad first layer, and modifier effects.
+   The slicer may not emit a reliable warning for every geometric problem.
+5. Check all requested budgets against valid metrics. If slicing fails, report
+   `BLOCKED` and the diagnostic; do not substitute heuristic success.
 
----
+## Interpretation and Comparison
 
-## 🚀 Performance Optimization Levers
+Label software predictions `SLICER_ESTIMATE`; label manual/model-based predictions
+`HEURISTIC_ESTIMATE`; reserve `PHYSICAL_MEASUREMENT` for actual print observations.
+Do not call slicer output exact print time or measured spool consumption.
 
-| Bottleneck | Root Cause | High-Impact Solution |
-| :--- | :--- | :--- |
-| **Excessive Print Time** | Thick solid core without geometric lightening | Add internal weight-reduction cavities or increase infill grid pitch |
-| **High Filament Weight** | Unnecessary solid walls $>4\text{mm}$ | Set wall thickness to $2.0-2.4\text{mm}$ (5-6 walls) with $15\%$ Gyroid infill |
-| **Warping / Bed Detachment** | Large sharp corners without brim | Add $3.0-5.0\text{mm}$ corner radii to release thermal contraction stress |
-| **Severe Overhangs** | Feature angle $>55^\circ$ from vertical | Add $45^\circ$ lead-in chamfers to eliminate support material entirely |
+For comparisons hold printer, nozzle, filament, process, geometry, placement, and
+support policy fixed except the declared experimental variable. If orientation
+changes, record it and the resulting support tradeoff. Report absolute and
+percentage deltas, including regressions; never compare cached jobs of unknown identity.
 
----
+Material cost estimate: `mass_g / 1000 * price_per_kg`. Get spool price/currency
+from the user or label the assumption. Density is material/profile-specific.
+Report purge/support mass coverage and exclusions where known.
 
-## 📋 Audit Report Deliverable Format
+Requested volumetric flow is approximately `line_width * layer_height * speed`
+in mm^3/s. Compare to calibrated material/hotend limits, not a universal printer
+ceiling. Requested speed is not achieved speed; acceleration, cooling, minimum
+layer time, travel, and flow limits can dominate. Do not weaken functional walls
+or supports merely to reduce estimates.
 
-```markdown
-### ⏱️ Bambu Lab P1S Manufacturing Audit Report
-- **Part Name:** [Model ID / Name]
-- **Print Time:** `2h 22m`
-- **Filament Mass:** `18.9g` (`6.32m`)
-- **Estimated Material Cost:** `$0.47 USD`
-- **Layer Height:** `0.20mm Standard` (`163 layers`)
-- **Bed Footprint:** `80.0 × 50.0 mm` (Fits Bambu P1S Bed ✅)
-- **Overhang Warnings:** Zero unsupported overhangs $\le 45^\circ$ ✅
-```
+## Report
+
+Provide artifact hash/path, slicer/version, profile identities, actual settings,
+evidence paths, estimate type, time/mass/layers/cost with units, budget status,
+warnings, comparison deltas, and unresolved checks. Distinguish "sliced with
+reviewed settings" from "physically tested" and from structural qualification.

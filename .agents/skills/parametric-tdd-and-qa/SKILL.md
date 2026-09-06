@@ -1,95 +1,83 @@
 ---
 name: parametric-tdd-and-qa
-description: 3D Test-Driven Development and closed-loop geometry verification for build123d, OpenSCAD, and Blender meshes with manifoldness, overhang, wall thickness, and Bambu slicing gates.
+description: Use when building, changing, reviewing, or releasing OpenSCAD, build123d, or Blender geometry; defines falsifiable feature tests, parameter regressions, export round trips, and artifact-specific quality gates.
 ---
 
-# Parametric 3D Test-Driven Development & QA
+# Parametric TDD and Geometry QA
 
-> **Core Principle:** Red-Green-Refactor applied to 3D solid geometry. A CAD model is only complete when it passes automated geometry assertion gates and slices cleanly in Bambu Studio CLI.
+Follow `../../AGENTS.md`. Prove that the exported artifact is the requested part,
+not merely a watertight object. Keep evidence tied to its hash and spec revision.
 
----
+## Red, Build, Independently Verify
 
-## 🎯 When to Use
-Use this skill when:
-- Authoring, updating, or reviewing build123d Python or OpenSCAD parametric scripts.
-- Verifying 3D models before exporting production STEP, STL, or 3MF manufacturing archives.
-- Preventing non-manifold geometry, self-intersections, inverted normals, or extreme overhang failures.
+1. Convert each requirement into an assertion with units, tolerance, and method.
+   Demonstrate a meaningful negative fixture fails: missing hole, open shell,
+   wrong scale, wrong part count, or out-of-range parameter.
+2. Build the smallest geometry satisfying the contract. Separate authoring
+   parameters from triangulation resolution and print settings.
+3. Load the actual exported file in an independent consumer. Reject missing,
+   empty, stale, non-finite, or unreadable artifacts. Inspect scene/assembly
+   transforms and units before flattening multiple objects.
+4. Run the gates below. Retain raw logs and limitations; never turn an unsupported
+   test into a passing result. Re-run affected gates after each repair.
 
----
+| Gate | Evidence required |
+|---|---|
+| G1 Specification | Correct consumer schema; critical assumptions approved; feasible parameter relationships |
+| G2 Dimensions/features | Measured dimensions and specified features within their individual tolerances; floor/wall sections where relevant |
+| G3 Topology | Nonempty finite mesh, edge incidence, boundary edges, winding, signed volume, degenerates, intended connected components |
+| G4 Manufacturing | Transformed placement and actual profile envelope; wall/overhang assessment with coverage; verified slicing when print-ready is requested |
+| G5 Drawing fidelity | Dimensioned projection compared with source dimensions; file existence is insufficient |
+| G6 Visual fidelity | Correct cameras and nonempty registered masks; multiple views and clearly stated comparison limitations |
 
-## 🔄 3D TDD Workflow (Red-Green-Verify)
+All printable meshes need G1-G4 regardless of complexity. G5/G6 apply when
+drawings/reference matching are deliverables. Render-only work does not require
+slicing. A required unavailable check is `BLOCKED`; an irrelevant check is
+`NOT_APPLICABLE` with a reason.
 
-```
-   1. SPECIFY ASSERTIONS (RED)
-   ┌────────────────────────────────────────────────────────┐
-   │ Define test script:                                    │
-   │ • Expected volume > 0 cm³                              │
-   │ • Bounding box fits Bambu P1S (<256mm)                 │
-   │ • is_watertight == True, is_manifold == True           │
-   └────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-   2. IMPLEMENT GEOMETRY (GREEN)
-   ┌────────────────────────────────────────────────────────┐
-   │ Write build123d or OpenSCAD script.                    │
-   │ Execute parametric generation into scratch/ STL.       │
-   └────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-   3. CLOSED-LOOP QA GATES (VERIFY & REFINE)
-   ┌────────────────────────────────────────────────────────┐
-   │ Run Trimesh + Bambu CLI Headless Slicer:               │
-   │ • Pass: Zero non-manifold edges                        │
-   │ • Pass: Normal vector consistency                      │
-   │ • Pass: Bambu CLI returns 0 error code & valid G-code  │
-   └────────────────────────────────────────────────────────┘
-```
+## Measure the Right Properties
 
----
+- `trimesh.is_watertight`, positive signed volume, and consistent winding are
+  useful but do not prove absence of self-intersections or dimensional accuracy.
+  Do not assume a generic `mesh.is_manifold` property exists.
+- Report measurements before cleanup. Vertex welding, hole filling, remeshing,
+  and degenerate removal can alter features; repair an export copy and remeasure.
+- Test holes by analytic BREP checks, sections, or explicitly validated geometric
+  queries. A nominal parameter name, a smooth render, or correct bounding box is
+  not evidence that a hole, thread, cavity floor, or snap-fit exists.
+- Sampled wall thickness must report method and coverage; a minimum bounding-box
+  extent or nearest-vertex distance is not a wall-thickness certificate.
+- For Blender, inspect evaluated geometry and world transforms, then independently
+  check STL round-trip dimensions. Preserve the editable source modifier stack.
+- Test min/default/max valid parameter sets and coupled boundary cases. Assert
+  invalid combinations fail clearly. Test determinism with fixed seeds and
+  dimensional/feature invariants rather than requiring identical triangulation.
 
-## 🛡️ The 4 Closed-Loop Geometry Gates
+## Repository Tools and Limits
 
-### Gate 1: Solid & Manifold Integrity (Trimesh Gate)
-```python
-import trimesh
+Read `../../../docs/REPOSITORY_ANALYSIS.md` before relying on bundled wrappers.
+`tools/model_qa/` has useful topology primitives, but its reporter's G2 label is
+not a dimension comparison. The blueprint drawing checker does not establish
+drawing fidelity, and the silhouette checker accepts empty/empty masks. Neither
+is sufficient release evidence without independent checks.
 
-mesh = trimesh.load("scratch/model.stl")
-assert mesh.is_watertight, "FAIL: Mesh has boundary open edges!"
-assert mesh.volume > 0, "FAIL: Inverted normals or zero volume!"
-assert mesh.is_winding_consistent, "FAIL: Inconsistent facet winding!"
-```
+Run relevant tests explicitly from the repository root:
 
-### Gate 2: Machine Envelope Fit (Bambu Lab P1S)
-```python
-bounds = mesh.extents  # [dx, dy, dz] in mm
-assert bounds[0] <= 256.0 and bounds[1] <= 256.0 and bounds[2] <= 256.0, \
-    f"FAIL: Dimensions {bounds} exceed Bambu P1S bed envelope (256x256x256mm)!"
-```
-
-### Gate 3: Wall Thickness & Geometric Quality
-- No geometry features thinner than $1.2\text{ mm}$ (3 perimeters on $0.4\text{mm}$ nozzle).
-- No floating disconnected vertices or zero-area degenerate triangles (`mesh.remove_degenerate_faces()`).
-
-### Gate 4: Headless Slicing Verification (Bambu Studio CLI)
 ```bash
-/Applications/BambuStudio.app/Contents/MacOS/BambuStudio \
-  --slice 0 \
-  --load-machine "/Applications/BambuStudio.app/Contents/Resources/profiles/BBL/machine/Bambu Lab P1S 0.4 nozzle.json" \
-  --export-slicedata "$(pwd)/scratch/slicedata" \
-  --output "$(pwd)/scratch/plate_1.gcode" \
-  "$(pwd)/scratch/model.stl"
+python3 -m pytest tests/test_codegen.py
+python3 -m pytest tests/print_opt
+python3 -m unittest discover -s tools/model_qa/tests
 ```
-Verify `result.json` contains:
-- `total_time` $> 0$
-- `total_filament_weight` $> 0$
-- Zero severe unsupported overhang errors.
 
----
+Dependencies and external CAD tools may be missing. Root pytest configuration
+does not recurse into every QA suite, and codegen string tests do not prove the
+generated source executes. Add a real known-size export test for a changed backend.
 
-## 🚫 Anti-Rationalization Checklist
+## Result and Repair Budget
 
-| 🚩 Rationalization | ✅ Fact & Rule |
-| :--- | :--- |
-| *"The 3D render looks smooth on screen, so it must be solid."* | **False.** Self-intersecting boolean meshes look visually fine but fail slicing. Always run `mesh.is_watertight`. |
-| *"OpenSCAD didn't throw a terminal error, so it's good."* | **False.** OpenSCAD will happily export empty or self-intersecting STLs. Inspect file size and mesh properties. |
-| *"We can fix slicing warnings later in Bambu Studio GUI."* | **False.** Catch all errors automatically in the agent loop before delivering to the user. |
+Report assertion, expected range, measured value, method, artifact hash, evidence
+path, and `PASS`/`FAIL`/`BLOCKED`/`NOT_APPLICABLE`. On failure change one suspected
+cause, rebuild to a new revision, and compare. Stop after three unsuccessful
+targeted repairs or earlier if further work requires a user decision. Ship only
+the completion level supported by the evidence; hand slicing to
+`print-performance-audit` when manufacturing verification is required.

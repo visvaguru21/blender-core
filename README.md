@@ -14,6 +14,14 @@ This repository contains tools for automating 3D modeling pipelines using Python
 
 ## Setup
 
+For the audited architecture, implementation limitations, and upgraded agent
+workflows, see [Repository Analysis](docs/REPOSITORY_ANALYSIS.md). OpenCode loads
+the project instructions and 13 skills through `opencode.json` when launched
+from this directory. Restart OpenCode after changing skill/configuration files.
+See the [Skill Selection Guide](docs/SKILLS_GUIDE.md) for scopes and example prompts,
+including template authoring, Geometry Nodes, product rendering, mesh repair,
+fit calibration, and print-failure diagnosis.
+
 For local usage, you can install the core Python package in editable mode:
 
 ```bash

@@ -1,6 +1,9 @@
 # 3MF Package Specification & Bambu Studio Internals
 
-Technical reference for generating fully compatible 3MF project archives containing modifier volumes, metadata overrides, and configuration files.
+Illustrative archive conventions for this repository's writer, not a guarantee
+of compatibility with every Bambu Studio version or general 3MF file. Confirm
+the installed slicer's actual project structure and accepted metadata. The
+reader does not fully handle arbitrary assembly graphs, units, and transforms.
 
 ---
 
@@ -26,7 +29,10 @@ project.3mf
 
 ## 2. Geometry & Volume Definition (`3D/3dmodel.model`)
 
-The base mesh and all modifier volumes share a continuous vertex and triangle list inside `<object id="1" type="model">`:
+One writer representation concatenates base and modifier geometry. This is not
+a universal 3MF requirement; general archives can use multiple objects and
+component references. Validate object-local indices and all build transforms.
+The following is an incomplete schematic, not an executable archive definition:
 
 ```xml
 <resources>

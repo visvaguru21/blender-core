@@ -1,59 +1,21 @@
-# Optimization Strategies & Parameter Matrices
+# Candidate Strategy Selection
 
-Starting parameter matrices mapped by intent profile and zone type. Values are validated against the BambuStudio whitelist and tuned during closed-loop verification.
+Profile names describe intent, not verified strength or precision. Check actual
+settings emitted by `tools/print_opt/strategy/synthesize.py`; not every conceptual
+zone is generated or supported. Validate keys and value ranges with the installed
+slicer rather than assuming a permanent whitelist.
 
----
+| Intent | Protect | Candidate variable |
+|---|---|---|
+| functional-structural | Load paths, layer alignment, ligaments, fastener interfaces | Local walls/infill after mechanical review |
+| functional-precision | Mating dimensions, surface finish, distortion behavior | Calibrated surface speed or orientation |
+| decorative-display | Visible contours, roof support, surface finish | Interior density/pattern before sacrificing protected surfaces |
+| decorative-draft | Minimum viable geometry and stable printing | Layer height and detail resolution within nozzle limits |
+| mixed | Explicit functional and cosmetic region boundaries | Separate scoped experiments with precedence checks |
 
-## 1. Functional — `functional-structural`
-
-Focus: Reinforces critical mechanical load paths while stripping bulk material.
-
-| Zone | `wall_loops` | `sparse_infill_density` | `sparse_infill_pattern` | `top/bottom shells` |
-|---|---|---|---|---|
-| `fastener` | 5 | 60% | cubic / concentric | 5 / 4 |
-| `neck` | 5 | 50% | gyroid | 5 / 4 |
-| `stress_riser` | 4 | 40% | gyroid | — |
-| `cantilever` | 4 | 30% | gyroid | — |
-| `bulk_interior` | 2 | **10%** | gyroid | — |
-| *global* | 3 | 15% | gyroid | 4 / 3 |
-
----
-
-## 2. Functional — `functional-precision`
-
-Focus: Tight dimensional tolerance at mating faces and bearing mounts.
-
-| Zone | `wall_loops` | `sparse_infill_density` | `outer_wall_speed` | `top_surface_speed` |
-|---|---|---|---|---|
-| `fastener` | 4 | 40% | 100 mm/s | — |
-| `bearing_surface` | 4 | 30% | 80 mm/s | 60 mm/s |
-| `bulk_interior` | 2 | 12% | standard | standard |
-| *global* | 3 | 20% | standard | standard |
-
----
-
-## 3. Decorative — `decorative-display`
-
-Focus: Flawless exterior appearance with maximum interior mass reduction.
-
-| Zone | `wall_loops` | `sparse_infill_density` | `sparse_infill_pattern` | Notes |
-|---|---|---|---|---|
-| `cosmetic` | 2 | — | — | Outer wall speed preserved |
-| `bulk_interior` | 2 | **5%** | lightning | Primary time/filament savings |
-| `thin_wall` | 2 | — | — | `detect_thin_wall = 1` |
-| *global* | 2 | 5% | lightning | Top shells $\ge 4$ |
-
----
-
-## 4. Decorative — `decorative-draft`
-
-Focus: Rapid prototyping and draft speed.
-- 2 wall loops globally.
-- 3–5% lightning infill.
-- 0.28 mm coarse layer height via height range or global profile.
-
----
-
-## 5. Mixed
-
-Per-zone assignment: Functional bosses receive §1 rows; cosmetic shells receive §3 rows.
+Begin from a verified baseline appropriate to the actual material and printer.
+Change one factor per comparison where practical. Hardcoded wall counts, infill
+percentages, and high surface speeds are candidates only; they may be unsuitable
+for this geometry. Never disable required supports or reduce a thin wall merely
+because the profile says "draft". Validate slice/toolpath effects and quality
+constraints before accepting time or filament savings. Record negative results.
