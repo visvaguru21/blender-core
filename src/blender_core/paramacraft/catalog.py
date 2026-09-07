@@ -7,7 +7,9 @@ import os
 import json
 import re
 import ast
+from pathlib import Path
 from typing import Dict, List, Optional, Any
+
 from blender_core.paramacraft.models import (
     TemplateMetadata,
     TemplateEngine,
@@ -59,20 +61,28 @@ class TemplateCatalog:
         return self._cache.get(template_id)
 
     def get_template_source_path(self, template_id: str) -> Optional[str]:
-        """Returns absolute path to template script file."""
+        """Returns absolute path to template script file with scope enforcement."""
+        if not re.match(r"^[a-zA-Z0-9_\-]+$", template_id):
+            return None
         tmpl = self.get_template(template_id)
         if not tmpl:
             return None
 
+        from blender_core.runtime.security import resolve_in_scope, WorkspacePathError
+
         # Check builtin
-        p = os.path.join(self.builtin_dir, tmpl.filename)
-        if os.path.exists(p):
-            return p
+        try:
+            p = resolve_in_scope(Path(self.builtin_dir), Path(tmpl.filename), must_exist=True)
+            return str(p)
+        except (WorkspacePathError, ValueError):
+            pass
 
         # Check user dir
-        p = os.path.join(self.user_dir, tmpl.filename)
-        if os.path.exists(p):
-            return p
+        try:
+            p = resolve_in_scope(Path(self.user_dir), Path(tmpl.filename), must_exist=True)
+            return str(p)
+        except (WorkspacePathError, ValueError):
+            pass
 
         return None
 
@@ -86,14 +96,20 @@ class TemplateCatalog:
         category: str = "Custom",
         tags: Optional[List[str]] = None,
     ) -> TemplateMetadata:
-        """Saves a new or modified template to the user catalog."""
+        """Saves a new or modified template to the user catalog after validating ID."""
+        if not re.match(r"^[a-zA-Z0-9_\-]+$", template_id):
+            raise ValueError(f"Invalid template_id: '{template_id}'. Only alphanumeric, underscores, and hyphens are allowed.")
+
+        from blender_core.runtime.security import resolve_in_scope
+
         tags = tags or ["custom", "paramacraft"]
         ext = ".scad" if engine.lower() == "openscad" else ".py"
         filename = f"{template_id}{ext}"
-        filepath = os.path.join(self.user_dir, filename)
+        filepath = resolve_in_scope(Path(self.user_dir), Path(filename))
 
         with open(filepath, "w") as f:
             f.write(code)
+
 
         # Parse parameters
         if engine.lower() == "openscad":

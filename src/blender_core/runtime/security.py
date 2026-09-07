@@ -106,3 +106,59 @@ class CommandPolicy:
                 self.cpu_seconds is not None or self.max_memory_bytes is not None
             ) else None,
         )
+
+
+STANDARD_CAD_EXECUTABLES = {
+    "python",
+    "python3",
+    "python3.11",
+    "python3.12",
+    "python3.13",
+    "python3.14",
+    "openscad",
+    "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD",
+    "/opt/homebrew/bin/openscad",
+    "/usr/local/bin/openscad",
+    "blender",
+    "/Applications/Blender.app/Contents/MacOS/Blender",
+    "/opt/homebrew/bin/blender",
+    "/usr/local/bin/blender",
+    "BambuStudio",
+    "bambu-studio",
+    "bambu_studio",
+    "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio",
+    "git",
+    "which",
+}
+
+
+def default_command_policy(
+    extra_executables: Optional[Iterable[str]] = None,
+    timeout_seconds: int = 180,
+    cpu_seconds: Optional[int] = None,
+    max_memory_bytes: Optional[int] = None,
+) -> CommandPolicy:
+    """Build a default CommandPolicy covering the current Python executable and standard CAD tools."""
+    import sys
+    allowed = set(STANDARD_CAD_EXECUTABLES)
+    allowed.add(sys.executable)
+    if extra_executables:
+        allowed.update(str(item) for item in extra_executables)
+    return CommandPolicy(
+        allowed_executables=allowed,
+        timeout_seconds=timeout_seconds,
+        cpu_seconds=cpu_seconds,
+        max_memory_bytes=max_memory_bytes,
+    )
+
+
+def run_command_in_policy(
+    command: Sequence[str],
+    cwd: Optional[Path] = None,
+    policy: Optional[CommandPolicy] = None,
+    capture_output: bool = True,
+) -> subprocess.CompletedProcess:
+    """Execute a command validated by CommandPolicy within an optional scoped workspace."""
+    p = policy or default_command_policy()
+    return p.run(command, cwd=cwd, capture_output=capture_output)
+

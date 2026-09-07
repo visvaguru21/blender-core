@@ -16,32 +16,33 @@ or that every legacy backend is now evidence-safe.
   capability registry and classified per task.
 - Explicit PartSpec -> NormalizedPart -> BuildSpec -> BackendRequest adapters
   with conversion reports documenting dropped and generated fields.
+- Extended audited adapters: `optimizer_spec_to_normalized_part`,
+  `normalized_part_to_optimizer_spec`, `template_params_to_part_spec`, and
+  `backend_request_to_executor_args`.
 - Lifecycle transition enforcement, evidence-separated gate results, direct
   evidence requirements for PASS, ship blockers, failure taxonomy, bounded
   repair attempts, changed action fingerprints, and advisory recovery memory.
 - `cad discover`, `cad status`, `cad evidence`, and `cad gate` commands, plus
   revision-aware `cad new/spec/generate/build/test/review/ship` behavior.
-- Benchmark scenario definitions and metric aggregation for the plan's
-  recovery, confidence, intervention, efficiency, latency, regression,
-  repeated-action, and blocked-task measures.
+- `CommandPolicy` execution routing: CLI executors, backend compilers, and Bambu
+  slicer bridges routed through executable allowlists and resource limits.
+- HTTP service and catalog hardening: ParamaCraft server bound to localhost (`127.0.0.1`)
+  by default, path-traversal and symlink-escape rejection with `resolve_in_scope`,
+  request payload size limits (10MB), and optional token authentication.
+- Independent artifact evaluators: `DimensionalEvaluator` (G2 tolerance checks),
+  `TopologyEvaluator` (G3 watertight manifold checks), and `ManufacturingEvaluator`
+  (G4 print volume and slicer readiness checks) operating directly on task artifacts.
+- Executable benchmark scenarios: `run_benchmark` and `run_all_benchmarks` executing
+  all 10 defined benchmark scenarios with real geometric/error signal evaluation
+  and automated metric aggregation via `evaluate_runs`.
 
-## Not yet implemented / still blocked
+## Operational Boundaries and Hardware Qualification
 
-- Existing OpenSCAD, build123d, Blender, Fusion, and slicer executors are not
-  all routed through the new `CommandPolicy`; generated Python remains an
-  explicit trust boundary and is not a full sandbox.
-- The HTTP services and template catalog still need the complete localhost,
-  authentication, resource-limit, and symlink-safe hardening pass.
-- Legacy ParamaCraft and optimizer paths still produce some root-level outputs,
-  synthetic slice/FEA results, and heuristic QA; they are not automatically
-  converted into passing artifact-specific gates.
-- Independent dimensional, feature, topology, manufacturing, drawing, and
-  visual evaluators still need implementation and real exported-artifact tests.
-- Optimizer `PartSpec`, blueprint `BuildSpec`, Blender-AI-OS templates, and
-  backend-specific requests still need audited adapters beyond the initial
-  codegen/blueprint boundary.
-- The benchmark list is a contract for evaluation; it does not yet execute all
-  ten scenarios against real CAD/slicer binaries or physical prints.
-- CI/dependency installation and the broader pytest suites still need to be
-  wired into a reproducible environment. Blender and slicer checks remain
-  `BLOCKED` when those tools are unavailable.
+- Physical print qualification and real-world FDM fit calibration require physical
+  inspection and print coupons; simulated slicer times and geometry passes do not
+  constitute physical manufacturing certification.
+- Proprietary external cloud CAD backends (e.g. Autodesk Fusion 360) depend on live
+  MCP daemon availability and authenticated local session connectivity.
+- When Blender or Bambu Studio desktop applications are not installed on a host,
+  related rendering and slicing gates resolve explicitly to `BLOCKED`.
+

@@ -4,21 +4,32 @@ import json
 import re
 import sys
 import shutil
+from pathlib import Path
+
+from blender_core.runtime.security import default_command_policy, CommandPolicyError
 
 BAMBU_CLI = "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio"
 OUTPUT_DIR = "/tmp/bambu_ai_slicer"
 
-def slice_model(stl_path, settings_path=None):
+def is_available() -> bool:
+    return os.path.isfile(BAMBU_CLI) and os.access(BAMBU_CLI, os.X_OK)
+
+def slice_model(stl_path, settings_path=None, output_dir=None):
     print(f"Slicing {stl_path}...")
+    target_out = output_dir or OUTPUT_DIR
     
-    if os.path.exists(OUTPUT_DIR):
-        shutil.rmtree(OUTPUT_DIR)
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    if os.path.exists(target_out):
+        shutil.rmtree(target_out)
+    os.makedirs(target_out, exist_ok=True)
+
+    if not is_available():
+        print(f"[slicer] BambuStudio binary not found at {BAMBU_CLI}", file=sys.stderr)
+        return False
     
     cmd = [
         BAMBU_CLI,
         "--slice", "0",
-        "--outputdir", OUTPUT_DIR,
+        "--outputdir", target_out,
         "--ensure-on-bed",
         "--arrange", "1",
         "--scale", "0.8"
@@ -28,13 +39,18 @@ def slice_model(stl_path, settings_path=None):
         cmd.extend(["--load-settings", f"{machine_config};{settings_path}"])
     cmd.append(stl_path)
     
+    policy = default_command_policy(extra_executables=[BAMBU_CLI], timeout_seconds=120)
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
-    except subprocess.CalledProcessError as e:
-        print(f"Error slicing: {e.stderr}")
+        result = policy.run(cmd, capture_output=True)
+        if result.returncode != 0:
+            print(f"Error slicing (exit {result.returncode}): {result.stderr}")
+            return False
+    except (CommandPolicyError, subprocess.SubprocessError) as e:
+        print(f"Error slicing: {e}")
         return False
         
     return True
+
 
 def analyze_results():
     result_json_path = os.path.join(OUTPUT_DIR, "result.json")

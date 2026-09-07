@@ -38,12 +38,15 @@ from blender_core.nl_router import route_request
 from blender_core.wizard import run_wizard
 from blender_core.codegen import generate_to_dir
 from blender_core.runtime import (
+    CommandPolicyError,
     EvidenceProvenance,
     FailureCategory,
     GateResult,
     GateStatus,
     LifecyclePhase,
     TaskRuntime,
+    default_command_policy,
+    evaluate_task_artifact,
 )
 
 
@@ -83,12 +86,18 @@ def ensure_build(runtime, actor="cad"):
 
 
 def run_cmd(cmd, check=False):
-    """Run a shell command and optionally check return code."""
+    """Run a command verified by CommandPolicy and optionally check return code."""
     print("[cad] running:", " ".join(cmd))
-    result = subprocess.run(cmd, check=False)
+    policy = default_command_policy()
+    try:
+        result = policy.run(cmd, cwd=WORKSPACE_ROOT, capture_output=False)
+    except CommandPolicyError as exc:
+        print(f"[cad] Command rejected by CommandPolicy: {exc}", file=sys.stderr)
+        sys.exit(1)
     if check and result.returncode != 0:
         sys.exit(result.returncode)
     return result.returncode
+
 
 
 def cmd_new(args):
@@ -283,11 +292,46 @@ def cmd_build(args):
 def cmd_test(args):
     task_id = args.name
     runtime = get_runtime(task_id)
-    if runtime.state.current_phase == LifecyclePhase.BUILD:
-        runtime.transition(LifecyclePhase.VERIFY, "cad", "cad test")
-    if runtime.state.current_phase != LifecyclePhase.VERIFY:
-        print("[cad] Test requires BUILD or VERIFY state.", file=sys.stderr)
+    if runtime.state.current_phase in {LifecyclePhase.BUILD, LifecyclePhase.REPAIR}:
+        target_phase = (
+            LifecyclePhase.REVERIFY
+            if runtime.state.current_phase == LifecyclePhase.REPAIR
+            else LifecyclePhase.VERIFY
+        )
+        runtime.transition(target_phase, "cad", "cad test")
+    if runtime.state.current_phase not in {LifecyclePhase.VERIFY, LifecyclePhase.REVERIFY}:
+        print("[cad] Test requires BUILD, REPAIR, VERIFY, or REVERIFY state.", file=sys.stderr)
         sys.exit(1)
+
+    # Check if this task has a manifested artifact to evaluate
+    stl_path = latest_artifact_path(runtime, "model.stl")
+    if stl_path and os.path.isfile(stl_path):
+        target_dimensions = {}
+        spec_path = latest_artifact_path(runtime, "part_spec.json")
+        if spec_path and os.path.isfile(spec_path):
+            try:
+                with open(spec_path, "r", encoding="utf-8") as f:
+                    spec_data = json.load(f)
+                    target_dimensions = {
+                        "length_mm": spec_data.get("length_mm") or spec_data.get("length"),
+                        "width_mm": spec_data.get("width_mm") or spec_data.get("width"),
+                        "height_mm": spec_data.get("height_mm") or spec_data.get("height"),
+                    }
+                    target_dimensions = {k: v for k, v in target_dimensions.items() if v is not None}
+            except Exception:
+                pass
+
+        print(f"[cad] Running independent artifact evaluators on manifested artifact: {stl_path}")
+        outcomes = evaluate_task_artifact(
+            runtime,
+            Path(stl_path),
+            target_dimensions=target_dimensions or None,
+            actor="cad",
+        )
+        print(f"[cad] Evaluated {len(outcomes)} gates on {stl_path}:")
+        for outcome in outcomes:
+            print(f"  - Gate {outcome.gate.gate_id} ({outcome.gate.requirement_id}): {outcome.gate.result.value}")
+        return
 
     cmd = [
         sys.executable,
@@ -317,6 +361,7 @@ def cmd_test(args):
             cmd, actor="cad", command_or_tool="cad test",
         )
     print(f"[cad] Test result recorded as BLOCKED until artifact-specific QA is supplied: {runtime.store.task_dir}")
+
 
 
 def cmd_review(args):

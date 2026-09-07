@@ -96,15 +96,17 @@ class ParamacraftHandler(SimpleHTTPRequestHandler):
 
         # 3. API: Download STL / STEP / 3MF
         if path.startswith("/api/download/"):
-            rel_path = path.replace("/api/download/", "")
-            file_path = os.path.join(CACHE_DIR, rel_path)
-            if not os.path.exists(file_path):
+            rel_path = path.replace("/api/download/", "").lstrip("/")
+            from blender_core.runtime.security import resolve_in_scope, WorkspacePathError
+            try:
+                file_path = resolve_in_scope(Path(CACHE_DIR), Path(rel_path), must_exist=True)
+            except (WorkspacePathError, ValueError):
                 self._set_headers(status=404)
                 self.wfile.write(json.dumps({"error": "File not found"}).encode("utf-8"))
                 return
 
             fname = os.path.basename(file_path)
-            mime, _ = mimetypes.guess_type(file_path)
+            mime, _ = mimetypes.guess_type(str(file_path))
             self.send_response(200)
             self.send_header("Content-Type", mime or "application/octet-stream")
             self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
@@ -134,15 +136,37 @@ class ParamacraftHandler(SimpleHTTPRequestHandler):
         # Static assets fallback (index.html, style.css, app.js)
         return super().do_GET()
 
+    def _check_auth(self) -> bool:
+        required_token = os.environ.get("PARAMACRAFT_API_TOKEN")
+        if not required_token:
+            return True
+        auth_header = self.headers.get("Authorization", "")
+        api_key = self.headers.get("X-API-Key", "")
+        if auth_header == f"Bearer {required_token}" or api_key == required_token:
+            return True
+        self._set_headers(status=401)
+        self.wfile.write(json.dumps({"error": "Unauthorized: invalid or missing API token"}).encode("utf-8"))
+        return False
+
     def do_POST(self):
+        if not self._check_auth():
+            return
+
         parsed = urlparse(self.path)
         path = parsed.path
 
+        MAX_PAYLOAD_BYTES = 10 * 1024 * 1024  # 10 MB limit
         content_length = int(self.headers.get("Content-Length", 0))
+        if content_length > MAX_PAYLOAD_BYTES:
+            self._set_headers(status=413)
+            self.wfile.write(json.dumps({"error": "Payload Too Large: exceeds 10MB limit"}).encode("utf-8"))
+            return
+
         body = self.rfile.read(content_length).decode("utf-8")
         payload = json.loads(body) if body else {}
 
         # 1. API: Generate Model
+
         if path == "/api/generate":
             tmpl_id = payload.get("template_id")
             params = payload.get("parameters", {})
@@ -264,8 +288,9 @@ class ParamacraftHandler(SimpleHTTPRequestHandler):
         self.wfile.write(json.dumps({"error": "Endpoint not found"}).encode("utf-8"))
 
 
-def start_server(port: int = 8766, host: str = "0.0.0.0"):
-    """Launches the ParamaCraft Web Studio Server."""
+def start_server(port: int = 8766, host: Optional[str] = None):
+    """Launches the ParamaCraft Web Studio Server bound to localhost by default."""
+    target_host = host or os.environ.get("PARAMACRAFT_HOST", "127.0.0.1")
     os.makedirs(CACHE_DIR, exist_ok=True)
     os.makedirs(WEB_DIR, exist_ok=True)
 
@@ -279,9 +304,10 @@ def start_server(port: int = 8766, host: str = "0.0.0.0"):
     ParamacraftHandler.exporter = exporter
     ParamacraftHandler.slicer = slicer
 
-    server = ThreadedHTTPServer((host, port), ParamacraftHandler)
+    server = ThreadedHTTPServer((target_host, port), ParamacraftHandler)
     print(f"==================================================")
-    print(f"🚀 ParamaCraft Web Studio running at http://localhost:{port}")
+    print(f"🚀 ParamaCraft Web Studio running at http://{target_host}:{port}")
+
     print(f"🎨 Customizer & Template Editor ready")
     print(f"🖨️ Bambu Lab P1S Slicer Bridge: {'READY' if slicer.is_available() else 'UNAVAILABLE'}")
     print(f"==================================================")

@@ -154,3 +154,107 @@ def backend_request_to_artifact_manifest(
         provenance={"adapter": "backend_request_to_artifact_manifest", "artifact_id": manifest.artifact_id},
     )
     return manifest, report
+
+
+def optimizer_spec_to_normalized_part(opt_spec: Dict[str, Any]) -> Tuple[NormalizedPart, ConversionReport]:
+    """Adapt Optimizer part specification to NormalizedPart code-generation IR."""
+    part_id = opt_spec.get("part_id") or opt_spec.get("name") or new_id("part")
+    l = float(opt_spec.get("length_mm") or opt_spec.get("length") or 50.0)
+    w = float(opt_spec.get("width_mm") or opt_spec.get("width") or 40.0)
+    h = float(opt_spec.get("height_mm") or opt_spec.get("height") or 20.0)
+    wall = float(opt_spec.get("wall_thickness_mm") or opt_spec.get("wall") or 2.0)
+    backend = opt_spec.get("backend", "openscad")
+
+    spec = {
+        "id": part_id,
+        "backend": backend,
+        "dimensions": {"length": l, "width": w, "height": h, "wall": wall},
+        "features": list(opt_spec.get("features", [])),
+        "notes": f"Converted from Optimizer part spec (material: {opt_spec.get('material', 'PLA')})",
+    }
+    part, inner_report = part_spec_to_normalized_part(spec)
+    report = _report(
+        "OptimizerPartSpec",
+        NORMALIZED_PART_SCHEMA,
+        preserved_fields=["length_mm", "width_mm", "height_mm", "wall_thickness_mm", "features"],
+        dropped_fields=["intent", "material", "calibration"],
+        generated_fields=["id", "backend", "clearances"],
+        warnings=["Material and print intent dropped during conversion to geometry IR."],
+        provenance={"adapter": "optimizer_spec_to_normalized_part", "source_id": part_id},
+    )
+    return part, report
+
+
+def normalized_part_to_optimizer_spec(
+    part: NormalizedPart,
+    printer_profile: Optional[str] = None,
+    material_profile: Optional[str] = None,
+) -> Tuple[Dict[str, Any], ConversionReport]:
+    """Adapt NormalizedPart into an Optimizer optimize request dictionary."""
+    opt_payload = {
+        "printer_profile": printer_profile or "generic_04_nozzle",
+        "material_profile": material_profile or "PLA",
+        "part": {
+            "length_mm": part.length_mm,
+            "width_mm": part.width_mm,
+            "height_mm": part.height_mm,
+            "wall_thickness_mm": part.wall_mm,
+            "material": material_profile or "PLA",
+            "intent": "functional",
+        },
+    }
+    report = _report(
+        NORMALIZED_PART_SCHEMA,
+        "OptimizeRequest",
+        preserved_fields=["length_mm", "width_mm", "height_mm", "wall_mm"],
+        generated_fields=["printer_profile", "material_profile", "intent"],
+        warnings=["Intent defaulted to 'functional'; verify with task requirements."],
+        provenance={"adapter": "normalized_part_to_optimizer_spec", "source_part": part.id},
+    )
+    return opt_payload, report
+
+
+def template_params_to_part_spec(
+    template_id: str,
+    parameters: Dict[str, Any],
+    backend: str = "openscad",
+) -> Tuple[Dict[str, Any], ConversionReport]:
+    """Adapt ParamaCraft template parameters into a PartSpec specification."""
+    l = float(parameters.get("length") or parameters.get("width_x") or parameters.get("x") or 50.0)
+    w = float(parameters.get("width") or parameters.get("depth_y") or parameters.get("y") or 40.0)
+    h = float(parameters.get("height") or parameters.get("height_z") or parameters.get("z") or 20.0)
+    wall = float(parameters.get("wall") or parameters.get("wall_thickness") or 2.0)
+
+    part_spec = {
+        "id": f"{template_id}_spec",
+        "backend": backend,
+        "template_id": template_id,
+        "dimensions": {"length": l, "width": w, "height": h, "wall": wall},
+        "features": [],
+        "notes": f"Constructed from template '{template_id}' parameters",
+    }
+    report = _report(
+        "TemplateParameters",
+        PART_SPEC_SCHEMA,
+        preserved_fields=list(parameters.keys()),
+        generated_fields=["id", "backend", "dimensions", "features"],
+        provenance={"adapter": "template_params_to_part_spec", "template_id": template_id},
+    )
+    return part_spec, report
+
+
+def backend_request_to_executor_args(request: Dict[str, Any]) -> Tuple[List[str], ConversionReport]:
+    """Turn a BackendRequest into audited, allowlist-safe argv arguments."""
+    backend = request.get("backend", "openscad").lower()
+    task_id = request.get("task_id", "part")
+    args = ["cad", "export-stl", task_id, "--backend", backend]
+    report = _report(
+        BACKEND_REQUEST_SCHEMA,
+        "ExecutorArgs",
+        preserved_fields=["backend", "task_id"],
+        generated_fields=["cli_command"],
+        warnings=["Executor args produce an audited CLI invocation only."],
+        provenance={"adapter": "backend_request_to_executor_args", "target_backend": backend},
+    )
+    return args, report
+
