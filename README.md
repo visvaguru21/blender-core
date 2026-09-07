@@ -28,6 +28,9 @@ For local usage, you can install the core Python package in editable mode:
 pip install -e .
 ```
 
+The incremental runtime architecture and its explicit remaining limitations are
+tracked in [Implementation Status](docs/IMPLEMENTATION_STATUS.md).
+
 ## Usage
 
 - **OpenSCAD Workflows**: Import components from `blender_core.openscad`

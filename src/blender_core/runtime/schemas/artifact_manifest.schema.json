@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://blender-core.dev/schemas/runtime/artifact-manifest/1.0",
+  "title": "ArtifactManifest", "type": "object",
+  "required": ["schema_version", "artifact_id", "path", "workspace_scope", "sha256", "media_type", "source_artifacts", "parameters", "tool_versions", "qa_results", "slicing_results", "decisions", "release_status", "state_revision", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "artifact_id": {"type": "string"}, "path": {"type": "string"}, "workspace_scope": {"type": "string"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "media_type": {"type": "string"}, "source_artifacts": {"type": "array"},
+    "producing_command": {"type": ["string", "null"]}, "parameters": {"type": "object"}, "repository_revision": {"type": ["string", "null"]},
+    "tool_versions": {"type": "object"}, "qa_results": {"type": "object"}, "slicing_results": {"type": "object"}, "decisions": {"type": "array"},
+    "release_status": {"type": "string"}, "state_revision": {"type": "integer", "minimum": 0}, "created_at": {"type": "string"}
+  }, "additionalProperties": true
+}

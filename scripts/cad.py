@@ -24,6 +24,7 @@ import sys
 import json
 import argparse
 import subprocess
+from pathlib import Path
 
 root_dir = os.path.dirname(os.path.abspath(__file__))
 src_dir = os.path.join(os.path.dirname(root_dir), "src")
@@ -36,6 +37,49 @@ from blender_core.spec import validate_spec
 from blender_core.nl_router import route_request
 from blender_core.wizard import run_wizard
 from blender_core.codegen import generate_to_dir
+from blender_core.runtime import (
+    EvidenceProvenance,
+    FailureCategory,
+    GateResult,
+    GateStatus,
+    LifecyclePhase,
+    TaskRuntime,
+)
+
+
+WORKSPACE_ROOT = Path(os.path.dirname(root_dir)).resolve()
+
+
+def get_runtime(task_id):
+    """Open the authoritative task state; legacy job.json is not consulted."""
+    runtime = TaskRuntime.open(task_id, WORKSPACE_ROOT)
+    if not runtime.store.exists():
+        print(
+            f"[cad] No authoritative state for '{task_id}'. Run 'cad new {task_id}' first.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    return runtime
+
+
+def latest_artifact_path(runtime, filename):
+    """Locate an artifact by basename from state manifests, newest first."""
+    for artifact in reversed(runtime.state.artifacts):
+        candidate = WORKSPACE_ROOT / artifact.get("path", "")
+        if candidate.name == filename and candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def ensure_plan(runtime, actor="cad"):
+    if runtime.state.current_phase in {LifecyclePhase.DEFINE, LifecyclePhase.DISCOVER}:
+        runtime.transition(LifecyclePhase.PLAN, actor, "scripts/cad.py")
+
+
+def ensure_build(runtime, actor="cad"):
+    ensure_plan(runtime, actor)
+    if runtime.state.current_phase == LifecyclePhase.PLAN:
+        runtime.transition(LifecyclePhase.BUILD, actor, "scripts/cad.py")
 
 
 def run_cmd(cmd, check=False):
@@ -49,9 +93,17 @@ def run_cmd(cmd, check=False):
 
 def cmd_new(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id, stage="define")
-    ledger.update(note="Task created via cad new")
-    print(f"[cad] Created task '{task_id}' in DEFINE stage: {ledger.dir}")
+    try:
+        runtime = TaskRuntime.create(
+            task_id, WORKSPACE_ROOT, objective=args.objective or "", actor="cad"
+        )
+    except FileExistsError:
+        print(f"[cad] Task '{task_id}' already exists. Use cad status or continue its lifecycle.", file=sys.stderr)
+        sys.exit(1)
+    print(
+        f"[cad] Created task '{task_id}' in DEFINE with capability snapshot: "
+        f"{runtime.store.snapshot_path}"
+    )
 
 
 def cmd_wizard(args):
@@ -70,10 +122,8 @@ def cmd_route(args):
 
 def cmd_spec(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id)
-    if not ledger.load_existing():
-        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
-        sys.exit(1)
+    runtime = get_runtime(task_id)
+    ensure_plan(runtime)
 
     if args.spec_json:
         if os.path.exists(args.spec_json):
@@ -93,33 +143,36 @@ def cmd_spec(args):
                 print(f"  - {err}", file=sys.stderr)
             sys.exit(1)
 
-        spec_path = os.path.join(ledger.dir, "part_spec.json")
-        with open(spec_path, "w", encoding="utf-8") as f:
-            json.dump(spec, f, indent=2)
-        print(f"[cad] Spec validated and saved to {spec_path}")
+        runtime.update_task(
+            actor="cad",
+            command_or_tool="cad spec",
+            requirements=[{"requirement_id": "part-spec", "schema": "PartSpec", "value": spec}],
+            selected_backend=spec.get("backend"),
+        )
+        manifest = runtime.write_json_artifact(
+            "inputs/part_spec.json", spec, actor="cad", command_or_tool="cad spec"
+        )
+        print(f"[cad] Spec validated and recorded as {manifest.path} ({manifest.sha256})")
 
-    ledger.ensure_dir()
-    ledger.update(stage="spec")
-    print(f"[cad] Spec stage ready for '{task_id}': {ledger.dir}")
+    print(f"[cad] PLAN state ready for '{task_id}': {runtime.store.task_dir}")
 
 
 def cmd_generate(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id)
-    if not ledger.load_existing():
-        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
-        sys.exit(1)
-
-    spec_path = os.path.join(ledger.dir, "part_spec.json")
-    if not os.path.exists(spec_path):
-        print(f"[cad] No part_spec.json in {ledger.dir}. Run 'cad spec {task_id} --spec-json ...' first.", file=sys.stderr)
+    runtime = get_runtime(task_id)
+    ensure_build(runtime)
+    spec_path = latest_artifact_path(runtime, "part_spec.json")
+    if not spec_path or not os.path.exists(spec_path):
+        print(f"[cad] No authoritative part_spec artifact. Run 'cad spec {task_id} --spec-json ...' first.", file=sys.stderr)
         sys.exit(1)
 
     with open(spec_path, "r", encoding="utf-8") as f:
         spec = json.load(f)
 
-    out_dir = args.out or os.path.join(ledger.dir, "src")
+    out_dir = args.out or str(runtime.store.revision_directory(runtime.state.state_revision + 1, create=True) / "src")
     paths = generate_to_dir(spec, out_dir, backend=args.backend, all_backends=args.all, validate=True)
+    for path in paths:
+        runtime.register_artifact(path, actor="cad", command_or_tool="cad generate")
     print(f"[cad] Generated {len(paths)} files to {out_dir}:")
     for path in paths:
         print(f"  - {path}")
@@ -127,21 +180,18 @@ def cmd_generate(args):
 
 def cmd_export_stl(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id)
-    if not ledger.load_existing():
-        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
-        sys.exit(1)
-
-    spec_path = os.path.join(ledger.dir, "part_spec.json")
-    if not os.path.exists(spec_path):
-        print(f"[cad] No part_spec.json in {ledger.dir}. Run 'cad spec {task_id} --spec-json ...' first.", file=sys.stderr)
+    runtime = get_runtime(task_id)
+    ensure_build(runtime)
+    spec_path = latest_artifact_path(runtime, "part_spec.json")
+    if not spec_path or not os.path.exists(spec_path):
+        print(f"[cad] No authoritative part_spec artifact. Run 'cad spec {task_id} --spec-json ...' first.", file=sys.stderr)
         sys.exit(1)
 
     with open(spec_path, "r", encoding="utf-8") as f:
         spec = json.load(f)
 
     backend = (args.backend or spec.get("backend") or "openscad").lower()
-    out_dir = args.out or os.path.join(ledger.dir, "src")
+    out_dir = args.out or str(runtime.store.revision_directory(runtime.state.state_revision + 1, create=True) / "src")
     paths = generate_to_dir(spec, out_dir, backend=backend, all_backends=False, validate=True)
     print(f"[cad] Generated {len(paths)} files to {out_dir}:")
     for path in paths:
@@ -153,7 +203,7 @@ def cmd_export_stl(args):
         print(f"[cad] No {backend} source found to compile.", file=sys.stderr)
         sys.exit(1)
 
-    stl_out = os.path.join(ledger.dir, args.stl_name or "model.stl")
+    stl_out = str(runtime.store.revision_directory(runtime.state.state_revision + 1, create=True) / (args.stl_name or "model.stl"))
 
     if backend == "openscad":
         run_cmd([sys.executable, os.path.join(root_dir, "compile_scad_to_stl.py"), "--scad", src_file, "--out", stl_out], check=True)
@@ -165,37 +215,39 @@ def cmd_export_stl(args):
         print(f"[cad] STL export not implemented for backend '{backend}'.", file=sys.stderr)
         sys.exit(1)
 
+    for path in paths + [stl_out]:
+        if os.path.isfile(path):
+            runtime.register_artifact(path, actor="cad", command_or_tool="cad export-stl")
     print(f"[cad] Exported STL to {stl_out}")
 
 
 def cmd_plan(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id)
-    if not ledger.load_existing():
-        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
-        sys.exit(1)
+    runtime = get_runtime(task_id)
+    ensure_plan(runtime)
 
     profile = args.profile or "functional-structural"
-    out_dir = ledger.dir
+    out_dir = str(runtime.store.task_dir)
+    stl_path = args.stl or latest_artifact_path(runtime, "model.stl")
+    if not stl_path:
+        print("[cad] No model artifact yet; recording a pre-build plan without slicer measurements.")
 
-    stl_path = os.path.join(out_dir, "model.stl")
-    if not os.path.exists(stl_path):
-        print(f"[cad] No model.stl found in {out_dir}. Run 'cad build {task_id}' first or provide --stl.")
-        if args.stl:
-            stl_path = args.stl
-        else:
-            sys.exit(1)
-
-    ledger.update(stage="plan", print_profile=profile)
+    runtime.update_task(
+        actor="cad",
+        command_or_tool="cad plan",
+        constraints=[{"print_profile": profile, "stl_path": stl_path, "slicer_preflight": bool(stl_path)}],
+    )
     print(f"[cad] Plan stage ready for '{task_id}' with profile '{profile}': {out_dir}")
 
 
 def cmd_build(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id)
-    if not ledger.load_existing():
-        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
-        sys.exit(1)
+    runtime = get_runtime(task_id)
+    ensure_build(runtime)
+    out_dir = runtime.store.revision_directory(runtime.state.state_revision + 1, create=True)
+    output_stl = str(out_dir / "model.stl")
+    output_step = str(out_dir / "model.step")
+    output_3mf = str(out_dir / "model.3mf")
 
     cmd = [
         sys.executable,
@@ -203,24 +255,38 @@ def cmd_build(args):
         "build",
         "--template", args.template or "cable_clip",
         "--task-id", task_id,
+        "--export-stl", output_stl,
+        "--export-step", output_step,
     ]
     if args.params:
         cmd.extend(["--params", args.params])
     if args.print_opt:
-        cmd.extend(["--print-opt"])
+        cmd.extend(["--print-opt", "--export-3mf", output_3mf])
     if args.print_profile:
         cmd.extend(["--print-profile", args.print_profile])
 
-    ret = run_cmd(cmd, check=True)
-    ledger.update(stage="build")
-    print(f"[cad] Build stage completed for '{task_id}': {ledger.dir}")
+    ret = run_cmd(cmd, check=False)
+    if ret != 0:
+        runtime.record_failure(
+            FailureCategory.CAD_BACKEND,
+            "Legacy ParamaCraft build command failed with exit code {0}".format(ret),
+            cmd, actor="cad", command_or_tool="cad build",
+        )
+        print(f"[cad] Build failed for '{task_id}' (exit {ret}).", file=sys.stderr)
+        sys.exit(ret)
+    for path in (output_stl, output_step, output_3mf):
+        if os.path.isfile(path):
+            runtime.register_artifact(path, actor="cad", command_or_tool="cad build")
+    print(f"[cad] Build stage completed for '{task_id}': {out_dir}")
 
 
 def cmd_test(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id)
-    if not ledger.load_existing():
-        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
+    runtime = get_runtime(task_id)
+    if runtime.state.current_phase == LifecyclePhase.BUILD:
+        runtime.transition(LifecyclePhase.VERIFY, "cad", "cad test")
+    if runtime.state.current_phase != LifecyclePhase.VERIFY:
+        print("[cad] Test requires BUILD or VERIFY state.", file=sys.stderr)
         sys.exit(1)
 
     cmd = [
@@ -230,21 +296,42 @@ def cmd_test(args):
         "--template", args.template or "cable_clip",
     ]
     ret = run_cmd(cmd, check=False)
-    ledger.update(stage="test", qa_exit=ret)
-    print(f"[cad] Test stage completed for '{task_id}': {ledger.dir}")
+    # This existing command evaluates a catalog template rather than a task
+    # artifact.  Preserve the result, but do not promote it to a passing gate.
+    runtime.record_gate(
+        GateResult(
+            gate_id="G3",
+            requirement_id="artifact-specific-topology",
+            result=GateStatus.BLOCKED,
+            evidence_ids=[],
+            evaluator="scripts/paramacraft.py qa",
+            measurement_method="catalog-template QA (not task-artifact QA)",
+            failure_reason="Legacy QA does not bind its result to this task's manifested artifact.",
+        ),
+        actor="cad", command_or_tool="cad test",
+    )
+    if ret != 0:
+        runtime.record_failure(
+            FailureCategory.MESH,
+            "Legacy catalog QA failed with exit code {0}".format(ret),
+            cmd, actor="cad", command_or_tool="cad test",
+        )
+    print(f"[cad] Test result recorded as BLOCKED until artifact-specific QA is supplied: {runtime.store.task_dir}")
 
 
 def cmd_review(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id)
-    if not ledger.load_existing():
-        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
+    runtime = get_runtime(task_id)
+    if runtime.state.current_phase in {LifecyclePhase.VERIFY, LifecyclePhase.REVERIFY}:
+        runtime.transition(LifecyclePhase.REVIEW, "cad", "cad review")
+    if runtime.state.current_phase != LifecyclePhase.REVIEW:
+        print("[cad] Review requires VERIFY, REVERIFY, or REVIEW state.", file=sys.stderr)
         sys.exit(1)
 
     if args.print_opt:
-        report_path = os.path.join(ledger.dir, "optimization_report.json")
-        if not os.path.exists(report_path):
-            print(f"[cad] No optimization_report.json in {ledger.dir}. Run 'cad build {task_id} --print-opt' first.", file=sys.stderr)
+        report_path = latest_artifact_path(runtime, "optimization_report.json")
+        if not report_path or not os.path.exists(report_path):
+            print(f"[cad] No manifested optimization_report.json. Run 'cad build {task_id} --print-opt' first.", file=sys.stderr)
             sys.exit(1)
         with open(report_path, "r") as f:
             report = json.load(f)
@@ -255,28 +342,84 @@ def cmd_review(args):
             print(f"   Optimized time: {m.get('optimized_print_time_str', 'n/a')}")
             print(f"   Filament saved: {m.get('filament_saved_g', 'n/a')} g")
 
-    ledger.update(stage="review")
-    print(f"[cad] Review stage completed for '{task_id}': {ledger.dir}")
+    blockers = runtime.ship_blockers()
+    print(f"[cad] Review stage completed for '{task_id}': {runtime.store.task_dir}")
+    if blockers:
+        print("[cad] Ship blockers:")
+        for blocker in blockers:
+            print(f"  - {blocker}")
 
 
 def cmd_ship(args):
     task_id = args.name
-    ledger = JobLedger(task_id=task_id)
-    if not ledger.load_existing():
-        print(f"[cad] No job.json found for '{task_id}'. Run 'cad new {task_id}' first.", file=sys.stderr)
+    runtime = get_runtime(task_id)
+    if args.require_opt and not latest_artifact_path(runtime, "optimization_report.json"):
+        print(f"[cad] --require-opt specified but no manifested optimization report found for '{task_id}'.", file=sys.stderr)
         sys.exit(1)
-
-    data = ledger.data
-    if data.get("stage") not in ["test", "review"]:
-        print(f"[cad] Task '{task_id}' is in stage '{data.get('stage')}'. Run test/review before shipping.", file=sys.stderr)
+    try:
+        runtime.transition(LifecyclePhase.SHIP, "cad", "cad ship")
+    except Exception as error:
+        print(f"[cad] {error}", file=sys.stderr)
         sys.exit(1)
+    print(f"[cad] Task '{task_id}' marked as SHIP. Deliverables in: {runtime.store.task_dir}")
 
-    if args.require_opt and not data.get("optimization_report"):
-        print(f"[cad] --require-opt specified but no optimization_report found for '{task_id}'.", file=sys.stderr)
+
+def cmd_discover(args):
+    runtime = get_runtime(args.name)
+    snapshot = runtime.refresh_capabilities(actor="cad")
+    print(json.dumps(snapshot, indent=2))
+
+
+def cmd_status(args):
+    runtime = get_runtime(args.name)
+    result = runtime.state.to_dict()
+    result["ship_blockers"] = runtime.ship_blockers()
+    print(json.dumps(result, indent=2))
+
+
+def cmd_evidence(args):
+    runtime = get_runtime(args.name)
+    try:
+        measurement = json.loads(args.measurement_json) if args.measurement_json else {}
+    except json.JSONDecodeError as error:
+        print(f"[cad] Invalid --measurement-json: {error}", file=sys.stderr)
         sys.exit(1)
+    evidence = runtime.record_evidence(
+        EvidenceProvenance(args.provenance),
+        args.summary,
+        actor=args.actor,
+        command_or_tool="cad evidence",
+        artifact_id=args.artifact_id,
+        measurement=measurement,
+        source=args.source,
+    )
+    print(json.dumps(evidence.to_dict(), indent=2))
 
-    ledger.update(stage="ship")
-    print(f"[cad] Task '{task_id}' marked as SHIP. Deliverables in: {ledger.dir}")
+
+def cmd_gate(args):
+    runtime = get_runtime(args.name)
+    try:
+        tolerances = json.loads(args.tolerances_json) if args.tolerances_json else {}
+    except json.JSONDecodeError as error:
+        print(f"[cad] Invalid --tolerances-json: {error}", file=sys.stderr)
+        sys.exit(1)
+    gate = GateResult(
+        gate_id=args.gate_id,
+        requirement_id=args.requirement_id,
+        result=GateStatus(args.result),
+        evidence_ids=args.evidence_id or [],
+        evaluator=args.evaluator,
+        measurement_method=args.measurement_method,
+        tolerances=tolerances,
+        failure_reason=args.reason,
+        required=not args.optional,
+    )
+    try:
+        runtime.record_gate(gate, actor=args.actor, command_or_tool="cad gate")
+    except Exception as error:
+        print(f"[cad] {error}", file=sys.stderr)
+        sys.exit(1)
+    print(json.dumps(gate.to_dict(), indent=2))
 
 
 def main():
@@ -285,6 +428,35 @@ def main():
 
     p_new = subparsers.add_parser("new", help="Create a new task (DEFINE)")
     p_new.add_argument("name", help="Task name / ID")
+    p_new.add_argument("--objective", help="Task objective recorded in authoritative state")
+
+    p_discover = subparsers.add_parser("discover", help="Refresh local binary/package/service capability snapshot")
+    p_discover.add_argument("name", help="Task name / ID")
+
+    p_status = subparsers.add_parser("status", help="Print authoritative state and release blockers")
+    p_status.add_argument("name", help="Task name / ID")
+
+    p_evidence = subparsers.add_parser("evidence", help="Record evidence independently from a gate result")
+    p_evidence.add_argument("name", help="Task name / ID")
+    p_evidence.add_argument("--provenance", choices=[item.value for item in EvidenceProvenance], required=True)
+    p_evidence.add_argument("--summary", required=True)
+    p_evidence.add_argument("--artifact-id")
+    p_evidence.add_argument("--measurement-json", help="Raw measurement JSON")
+    p_evidence.add_argument("--source", help="Measurement/source reference")
+    p_evidence.add_argument("--actor", default="cad")
+
+    p_gate = subparsers.add_parser("gate", help="Record a requirement-specific verification gate")
+    p_gate.add_argument("name", help="Task name / ID")
+    p_gate.add_argument("--gate-id", required=True)
+    p_gate.add_argument("--requirement-id", required=True)
+    p_gate.add_argument("--result", choices=[item.value for item in GateStatus], required=True)
+    p_gate.add_argument("--evidence-id", action="append", help="Evidence ID; repeat for multiple evidence records")
+    p_gate.add_argument("--evaluator", required=True)
+    p_gate.add_argument("--measurement-method", required=True)
+    p_gate.add_argument("--tolerances-json", help="Tolerance JSON")
+    p_gate.add_argument("--reason", help="Required for FAIL, BLOCKED, and NOT_APPLICABLE")
+    p_gate.add_argument("--optional", action="store_true")
+    p_gate.add_argument("--actor", default="cad")
 
     p_wizard = subparsers.add_parser("wizard", help="Interactive spec wizard (O3)")
     p_wizard.add_argument("--save", help="Save generated spec to this JSON file")
@@ -336,6 +508,14 @@ def main():
 
     if args.stage == "new":
         cmd_new(args)
+    elif args.stage == "discover":
+        cmd_discover(args)
+    elif args.stage == "status":
+        cmd_status(args)
+    elif args.stage == "evidence":
+        cmd_evidence(args)
+    elif args.stage == "gate":
+        cmd_gate(args)
     elif args.stage == "wizard":
         cmd_wizard(args)
     elif args.stage == "route":

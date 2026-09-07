@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://blender-core.dev/schemas/runtime/failure-record/1.0",
+  "title": "FailureRecord", "type": "object",
+  "required": ["schema_version", "failure_id", "category", "message", "action_fingerprint", "phase", "evidence_ids", "occurred_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "failure_id": {"type": "string"},
+    "category": {"enum": ["SPECIFICATION", "CAD_BACKEND", "BLENDER", "MESH", "DIMENSION", "SLICER", "ENVIRONMENT", "DEPENDENCY", "SECURITY", "REASONING"]},
+    "message": {"type": "string"}, "action_fingerprint": {"type": "string"}, "phase": {"type": "string"},
+    "evidence_ids": {"type": "array"}, "retry_strategy": {"type": ["string", "null"]}, "occurred_at": {"type": "string"}
+  }, "additionalProperties": true
+}

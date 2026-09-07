@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://blender-core.dev/schemas/runtime/gate-result/1.0",
+  "title": "GateResult", "type": "object",
+  "required": ["schema_version", "gate_id", "requirement_id", "result", "evidence_ids", "evaluator", "measurement_method", "tolerances", "required", "evaluated_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "gate_id": {"type": "string"}, "requirement_id": {"type": "string"},
+    "result": {"enum": ["PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"]}, "evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "evaluator": {"type": "string"}, "measurement_method": {"type": "string"}, "tolerances": {"type": "object"},
+    "failure_reason": {"type": ["string", "null"]}, "required": {"type": "boolean"}, "evaluated_at": {"type": "string"}
+  }, "additionalProperties": true
+}
