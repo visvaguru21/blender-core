@@ -1,5 +1,8 @@
 # Fusion 360 MCP Integration Guide for `blender-core`
 
+> **Out of scope:** This Fusion integration is retained for reference only. It is
+> not part of the supported product workflow. See [Supported Scope](SCOPE.md).
+
 This guide explains how to use Fusion 360 MCP integration directly within `blender-core`.
 
 ---

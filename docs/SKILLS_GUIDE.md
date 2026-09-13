@@ -33,6 +33,7 @@ instructions are not proof that a tool exists or a physical test has occurred.
 | [mesh-repair-and-retopology](../.agents/skills/mesh-repair-and-retopology/SKILL.md) | Minimal repair and measured simplification | Repair this scan while preserving the bore and report dimensional drift. |
 | [fdm-fit-calibration](../.agents/skills/fdm-fit-calibration/SKILL.md) | Physical coupon experiments and scoped allowances | Design a compact sliding-fit coupon and interpret my measurements. |
 | [print-failure-diagnosis](../.agents/skills/print-failure-diagnosis/SKILL.md) | Observed defects and discriminating experiments | Use these photos and the actual slice to investigate lifted corners. |
+| [lithophane-generation](../.agents/skills/lithophane-generation/SKILL.md) | Translucent backlit photo carving, lamps, and CMYK prints | Turn this family photo into a self-standing curved arc lithophane. |
 
 ## Practical Handoffs
 

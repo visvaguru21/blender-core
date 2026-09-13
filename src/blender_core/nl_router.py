@@ -13,13 +13,14 @@ For now, it uses keyword heuristics and spec hints.
 from typing import Any, Dict, List, Optional, Tuple
 
 BACKENDS = ["openscad", "build123d", "blender", "fusion"]
-SKILLS = ["paramacraft", "print_opt", "model_qa", "blueprint_skill"]
+SKILLS = ["paramacraft", "print_opt", "model_qa", "blueprint_skill", "lithophane-generation"]
 
 def detect_intent(text: str) -> str:
     """
     Detect high-level intent from user text.
 
     Intents:
+      - lithophane: image-to-3d translucent backlit carving / photo print
       - design: create/modify a parametric part
       - optimize: improve print time / filament usage
       - qa: check geometry, watertightness, printability
@@ -29,6 +30,8 @@ def detect_intent(text: str) -> str:
     """
     t = text.lower()
 
+    if any(k in t for k in ["lithophane", "photo to 3d", "image to 3d", "backlit relief", "nightlight", "photo lamp"]):
+        return "lithophane"
     if any(k in t for k in ["design", "model", "part", "create", "generate", "parametric"]):
         return "design"
     if any(k in t for k in ["optimize", "print time", "filament", "support", "infill"]):
@@ -47,11 +50,15 @@ def select_backend(text: str, spec: Optional[Dict[str, Any]] = None) -> str:
     Select CAD backend based on text and optional spec.
 
     Heuristics:
+      - Lithophanes route to Blender
       - Explicit mentions of openscad, build123d, blender, fusion
       - Spec's backend field if present
       - Fallback to "openscad" for simple parametric parts
     """
     t = text.lower()
+
+    if detect_intent(text) == "lithophane" or "lithophane" in t:
+        return "blender"
 
     if spec and spec.get("backend") in BACKENDS:
         return spec["backend"]
@@ -74,6 +81,8 @@ def suggest_skills(intent: str) -> List[str]:
 
     Returns a list of skill names (without .py).
     """
+    if intent == "lithophane":
+        return ["lithophane-generation", "blender-verified-workflow"]
     if intent == "design":
         return ["paramacraft", "blueprint_skill"]
     if intent == "optimize":

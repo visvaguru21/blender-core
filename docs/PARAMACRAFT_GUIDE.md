@@ -1,5 +1,9 @@
 # 🎨 ParamaCraft Studio: MakerLab Parametric Customizer & Slicer Suite
 
+> **Out of scope:** ParamaCraft is retained as historical/experimental code and
+> is not a supported product workflow. The active path is Blender MCP; see
+> [Supported Scope](SCOPE.md).
+
 > **MakerWorld MakerLab ParamaCraft Workflow for `blender-core`**  
 > An interactive visual 3D design environment that brings the power of **MakerWorld MakerLab ParamaCraft** into a high-performance local studio. Customize models with sliders, preview in real-time WebGL 3D, verify manifold quality, export print-ready Bambu Studio 3MF packages, and run headless slicing benchmarks on your **Bambu Lab P1S**.
 

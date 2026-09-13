@@ -1,5 +1,8 @@
 # MCP Agent Slicer Prompts
 
+> **Out of scope:** These slicer prompts describe an experimental legacy path and
+> are not supported product behavior. See [Supported Scope](SCOPE.md).
+
 You can provide these system prompts (or user instructions) to an MCP-based AI agent to leverage the `bambu_ai_slicer.py` script effectively for the different use cases.
 
 ## 1. Automated Print Optimization (A/B Testing)

@@ -1,5 +1,9 @@
 # 🚀 The Ultimate Master Playbook: `blender-core` 3D Invention Factory
 
+> **Historical reference:** This playbook describes legacy and experimental
+> workflows. They are out of scope for the active product path. Use
+> [Supported Scope](SCOPE.md) for the current Blender-MCP-centered workflow.
+
 > **Welcome to `blender-core`!** 🎨✨  
 > Think of this repository as a **super-smart, robotic 3D invention factory**. If you can imagine something, sketch it on a napkin, take a photo of a broken toy, or write a single sentence, this factory turns your idea into a real, physical plastic object printed on your **Bambu Lab P1S 3D printer**!
 

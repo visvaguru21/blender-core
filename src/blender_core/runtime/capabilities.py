@@ -91,6 +91,12 @@ _DEFAULTS: Dict[str, Dict[str, Any]] = {
         "required_tools": [], "required_services": [], "input_artifacts": ["print-photo", "slice-report"], "output_artifacts": ["diagnosis", "experiment-plan"],
         "risk_level": "high", "estimated_cost": "medium", "expected_latency": "medium", "failure_categories": ["SLICER", "REASONING", "DIMENSION"], "recovery_strategies": ["discriminating-test", "compare-observation"],
     },
+    "lithophane-generation": {
+        "lifecycle_roles": ["BUILD", "VERIFY", "REVIEW"], "intents": ["lithophane", "photo", "backlit"],
+        "geometry_types": ["mesh"], "manufacturing_methods": ["fdm", "render"],
+        "required_tools": ["blender"], "required_services": [], "input_artifacts": ["reference-image", "part-spec"], "output_artifacts": ["stl", "3mf", "evidence-view"],
+        "risk_level": "medium", "estimated_cost": "medium", "expected_latency": "medium", "failure_categories": ["BLENDER", "MESH", "DIMENSION"], "recovery_strategies": ["error-diffusion", "add-buttress"],
+    },
 }
 
 

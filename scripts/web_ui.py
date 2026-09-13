@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Unified web server for CAD generation, mesh analysis, and print optimization."""
+"""Unified web server for CAD generation, mesh analysis, print optimization, and developer dashboard."""
 import argparse
 import io
 import json
 import os
+from pathlib import Path
 import sys
 import tempfile
 import uuid
@@ -19,6 +20,8 @@ sys.path.insert(0, os.path.dirname(root))
 sys.path.insert(0, src)
 sys.path.insert(0, tools_path)
 
+WORKSPACE_ROOT = Path(os.path.dirname(root)).resolve()
+
 from blender_core.codegen import generate_to_dir
 from optimizer.models import (
     OptimizeRequest,
@@ -33,6 +36,38 @@ from optimizer.orientation_advisor import recommend_best_orientation
 from optimizer.slicer_bridge import slice_mesh_with_slicer, export_slicer_config
 from optimizer.job_store import job_store
 
+from blender_core.runtime.web_api import (
+    get_repo_overview,
+    get_repo_features,
+    get_repo_doctor,
+    get_repo_skills,
+    get_repo_benchmarks,
+    get_repo_tools_blender,
+    get_repo_artifacts,
+    dispatch_benchmark_job,
+    get_benchmark_job,
+    list_benchmark_jobs,
+    get_lithophane_filaments,
+    get_lithophane_presets,
+    generate_lithophane_job,
+)
+
+
+MIME_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".svg": "image/svg+xml",
+    ".stl": "model/stl",
+    ".3mf": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml",
+    ".zip": "application/zip",
+    ".txt": "text/plain; charset=utf-8",
+    ".ico": "image/x-icon",
+}
 
 INDEX_HTML = """<!doctype html>
 <html>
@@ -72,6 +107,15 @@ INDEX_HTML = """<!doctype html>
     <div class="card">
       <h2>API Endpoints Summary</h2>
       <pre>
+GET  /api/repo/overview     -> Live scope, status, tests count, git revision
+GET  /api/repo/features     -> Dynamic feature matrix
+GET  /api/repo/doctor       -> System diagnostic status
+GET  /api/repo/skills       -> 14 registered skills directory
+GET  /api/repo/benchmarks   -> 10 regression benchmark scenarios
+POST /api/repo/benchmarks/run -> Async benchmark runner
+GET  /api/lithophane/filaments -> Calibrated filament database
+GET  /api/lithophane/presets   -> Form factor presets
+POST /api/lithophane/generate  -> Image-to-lithophane 2-manifold generator
 GET  /api/printers          -> Available printer profiles
 GET  /api/materials         -> Available filament materials
 POST /api/optimize          -> Explainable rule-based print optimizer
@@ -85,45 +129,52 @@ POST /api/jobs/{id}/feedback -> Record print failure/success outcomes
       </pre>
     </div>
   </div>
-  <script>
-    document.getElementById('genForm').onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        const spec = JSON.parse(document.getElementById('specInput').value);
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(spec)
-        });
-        if (!res.ok) {
-          const err = await res.json();
-          alert('Error: ' + JSON.stringify(err));
-          return;
-        }
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'cad_artifacts.zip';
-        a.click();
-      } catch (err) {
-        alert('Invalid JSON: ' + err.message);
-      }
-    };
-  </script>
 </body>
 </html>
 """
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_HEAD(self):
+        self.do_GET()
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        if path == "/":
-            self._send(INDEX_HTML, "text/html")
+        # Developer & Repository Endpoints
+        if path == "/api/repo/overview":
+            self._json(get_repo_overview(WORKSPACE_ROOT))
+        elif path == "/api/repo/features":
+            self._json({"features": get_repo_features(WORKSPACE_ROOT)})
+        elif path == "/api/repo/doctor":
+            self._json(get_repo_doctor(WORKSPACE_ROOT))
+        elif path == "/api/repo/skills":
+            self._json({"skills": get_repo_skills(WORKSPACE_ROOT)})
+        elif path == "/api/repo/benchmarks":
+            self._json({"benchmarks": get_repo_benchmarks()})
+        elif path == "/api/repo/benchmarks/jobs":
+            self._json({"jobs": list_benchmark_jobs()})
+        elif path.startswith("/api/repo/benchmarks/jobs/"):
+            job_id = path[len("/api/repo/benchmarks/jobs/"):]
+            job = get_benchmark_job(job_id)
+            if not job:
+                self._json({"error": "Job not found"}, 404)
+            else:
+                self._json(job)
+        elif path == "/api/repo/tools/blender":
+            self._json(get_repo_tools_blender(WORKSPACE_ROOT))
+        elif path == "/api/repo/artifacts":
+            self._json({"artifacts": get_repo_artifacts(WORKSPACE_ROOT)})
+
+        # Lithophane Studio Endpoints
+        elif path == "/api/lithophane/filaments":
+            self._json({"filaments": get_lithophane_filaments()})
+        elif path == "/api/lithophane/presets":
+            self._json({"presets": get_lithophane_presets()})
+
+        # Existing Print Optimizer Endpoints
         elif path == "/api/printers":
             self._json({"printers": {k: v.model_dump() for k, v in PRINTER_PROFILES.items()}})
         elif path == "/api/materials":
@@ -150,14 +201,51 @@ class Handler(BaseHTTPRequestHandler):
             mime = "application/json" if fmt == "bambu_json" else "text/plain"
             fname = "bambu_settings.json" if fmt == "bambu_json" else "prusa_config.ini"
             self._send_file(content.encode("utf-8"), mime, fname)
+        elif path.startswith("/artifacts/"):
+            rel = path.lstrip("/")
+            full_path = (WORKSPACE_ROOT / rel).resolve()
+            if full_path.is_file() and str(full_path).startswith(str(WORKSPACE_ROOT)):
+                ext = full_path.suffix.lower()
+                mime = MIME_TYPES.get(ext, "application/octet-stream")
+                with open(full_path, "rb") as f:
+                    data = f.read()
+                self._send_file(data, mime, full_path.name)
+                return
+            else:
+                self._json({"error": "Artifact file not found"}, 404)
+                return
         else:
-            self.send_error(404)
+            if path.startswith("/api/"):
+                self._json({"error": f"API route not found: {path}"}, 404)
+                return
+
+            # Static files from frontend/dist (SPA support)
+            frontend_dist = os.path.join(os.path.dirname(root), "frontend", "dist")
+            if os.path.isdir(frontend_dist):
+                rel_path = path.lstrip("/")
+                target_file = os.path.join(frontend_dist, rel_path) if rel_path else os.path.join(frontend_dist, "index.html")
+                if not os.path.isfile(target_file):
+                    target_file = os.path.join(frontend_dist, "index.html")
+
+                if os.path.isfile(target_file):
+                    ext = os.path.splitext(target_file)[1].lower()
+                    mime = MIME_TYPES.get(ext, "application/octet-stream")
+                    with open(target_file, "rb") as f:
+                        data = f.read()
+                    self._send_bytes(data, mime)
+                    return
+            if path == "/" or path == "":
+                self._send(INDEX_HTML, "text/html")
+            else:
+                self.send_error(404)
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
-        if path == "/api/optimize":
+        if path == "/api/repo/benchmarks/run":
+            return self._run_benchmark_async()
+        elif path == "/api/optimize":
             return self._optimize()
         elif path == "/api/generate":
             return self._api_generate()
@@ -171,11 +259,46 @@ class Handler(BaseHTTPRequestHandler):
             return self._optimize_orientation()
         elif path == "/api/slice":
             return self._slice()
+        elif path == "/api/lithophane/generate":
+            return self._generate_lithophane()
         elif path.startswith("/api/jobs/") and path.endswith("/feedback"):
             job_id = path[len("/api/jobs/"): -len("/feedback")]
             return self._submit_feedback(job_id)
         else:
+            if path.startswith("/api/"):
+                return self._json({"error": f"API route not found: {path}"}, 404)
             self.send_error(404)
+
+    def _generate_lithophane(self):
+        """Handle image-to-lithophane generation request."""
+        try:
+            payload = self._read_json()
+            img_data = payload.get("image", "")
+            spec_dict = payload.get("spec", {})
+            res = generate_lithophane_job(img_data, spec_dict, WORKSPACE_ROOT)
+            self._json(res)
+        except Exception as exc:
+            self._json({"error": f"Lithophane generation failed: {exc}"}, 500)
+
+    def _run_benchmark_async(self):
+        """Asynchronously dispatch benchmark execution and return job ID."""
+        try:
+            payload = self._read_json()
+            benchmark_id = payload.get("benchmark_id", "malformed-specification")
+            res = dispatch_benchmark_job(benchmark_id, WORKSPACE_ROOT)
+            self._json(res, code=202)
+        except ValueError as exc:
+            self._json({"error": str(exc)}, 400)
+        except Exception as exc:
+            self._json({"error": f"Benchmark dispatch failed: {exc}"}, 500)
+
+    def _send_bytes(self, blob: bytes, mime: str):
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(blob)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(blob)
 
     def _optimize(self):
         try:
@@ -409,7 +532,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(encoded)))
         self.end_headers()
-        self.wfile.write(encoded)
+        if self.command != "HEAD":
+            self.wfile.write(encoded)
 
     def _send_file(self, blob: bytes, mime: str, filename: str):
         self.send_response(200)
@@ -417,7 +541,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(blob)))
         self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()
-        self.wfile.write(blob)
+        if self.command != "HEAD":
+            self.wfile.write(blob)
 
     def _json(self, obj, code=200):
         body = json.dumps(obj).encode("utf-8")
@@ -425,14 +550,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def log_message(self, fmt, *args):
         pass
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Unified CAD & Print Optimizer Server")
+    parser = argparse.ArgumentParser(description="Unified CAD, Lithophane & Print Optimizer Server")
     parser.add_argument("--port", type=int, default=8080)
     args = parser.parse_args()
     server = HTTPServer(("", args.port), Handler)

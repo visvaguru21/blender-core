@@ -55,9 +55,11 @@ explicit data access where practical; operators need correct mode, active object
 selection, and context. Keep parameters and random seeds reproducible.
 
 Inspect booleans with sections: a visible cutter or intersecting shell does not
-prove a successful difference/union. Preserve source objects and modifiers. Apply
-destructive remeshing/decimation only to a duplicate and compare dimensions and
-features afterward. Never auto-fill functional openings or smooth away threads.
+prove a successful difference/union. Preserve source objects and modifiers. For remeshing
+or decimation, use the verified Smart Remesh pipeline (`python3 scripts/remesh.py` or
+`bpy.ops.mesh.quadremesh_*`); Smart Remesh creates non-destructive `<name>_S-Remesh` or
+`<name>_Rebuilt` duplicates and supports `mesh.quadremesh_restore`. Always compare
+dimensions and features afterward. Never auto-fill functional openings or smooth away threads.
 
 ## 4. Audit Evaluated Geometry
 

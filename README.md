@@ -1,21 +1,24 @@
 # Blender Core Automation Pipeline
 
-> 📖 **Looking for the complete beginner-to-expert guide?** Read the [**Master Playbook**](docs/MASTER_PLAYBOOK.md) for full end-to-end workflows, 7 core engines, copy-paste prompts, and use cases!
+> 📌 **Active scope:** Blender-first scene creation and modification through a configured Blender MCP connection. See [Supported Scope](docs/SCOPE.md).
 
-This repository contains tools for automating 3D modeling pipelines using Python, OpenSCAD, and Blender, complete with Fusion 360 MCP capabilities.
+This repository contains Blender scene helpers, reusable assets, geometry checks,
+and artifact evidence for a Blender-MCP-centered workflow. Historical OpenSCAD,
+Fusion, ParamaCraft, and print-optimization code remains available for reference
+but is not part of the supported product path.
 
 
 ## Repository Structure
 
-- `src/blender_core/`: Main Python package containing OpenSCAD workflows, Bambu slicing integration, and MCP clients.
-- `scripts/`: Standalone execution scripts for Blender (bpy) and Fusion 360.
+- `src/blender_core/`: Blender workflow support, runtime records, and retained legacy adapters.
+- `scripts/`: Standalone Blender helpers; legacy CAD/slicer entry points are out of scope.
 - `assets/`: 3D models, fonts, and branding graphics.
 - `docs/`: Documentation and guides.
 
 ## Setup
 
-For the audited architecture, implementation limitations, and upgraded agent
-workflows, see [Repository Analysis](docs/REPOSITORY_ANALYSIS.md). OpenCode loads
+For the supported boundary and retired workflow list, see [Supported Scope](docs/SCOPE.md).
+For the audited architecture and implementation limitations, see [Repository Analysis](docs/REPOSITORY_ANALYSIS.md). OpenCode loads
 the project instructions and 13 skills through `opencode.json` when launched
 from this directory. Restart OpenCode after changing skill/configuration files.
 See the [Skill Selection Guide](docs/SKILLS_GUIDE.md) for scopes and example prompts,
@@ -31,7 +34,10 @@ pip install -e .
 The incremental runtime architecture and its explicit remaining limitations are
 tracked in [Implementation Status](docs/IMPLEMENTATION_STATUS.md).
 
-## Usage
+## Supported usage
 
-- **OpenSCAD Workflows**: Import components from `blender_core.openscad`
-- **Blender Scripts**: Execute scripts in `scripts/blender/` directly via `blender -b -P script_name.py`
+- **Blender workflow helpers**: Execute reviewed scripts in `scripts/blender/` via `blender -b -P script_name.py`.
+- **Blender MCP**: Use the configured MCP connection as the authoritative interface for scene creation and modification.
+
+OpenSCAD, Fusion, ParamaCraft, optimizer, slicer, and print-performance commands
+are retained for historical reference only; they are not supported usage.

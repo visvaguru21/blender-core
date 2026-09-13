@@ -34,8 +34,30 @@ can be part of a closed solid; do not confuse intended openings with missing fac
 | Inconsistent winding | Orient connected shells using known solid intent | Cavity shells and nested components need different orientation |
 | Missing surface patch | Reconstruct only a verified missing boundary | Closing vents, bores, slots, or assembly interfaces |
 | Intersecting solids | Repair the source Boolean or explicit union | Lost cavities/features; intersection is not always unintended |
-| Excess triangulation | Feature-preserving simplification | Silhouette, holes, curvature and sharp-edge drift |
-| Scan noise/severe corruption | Controlled remesh with explicit error budget | Voxel loss of detail, dimensions and wall thickness |
+| Excess triangulation (planar/CAD/extrusions) | **Smart Remesh Hardsurface** or **Loop Drop** (`python3 scripts/remesh.py <in> --mode loopdrop --axis <x|y|z>`) | Silhouette, hole circularity, and sharp-edge drift |
+| Scan noise / complex organic forms | **Smart Remesh Organic** (`python3 scripts/remesh.py <in> --mode organic --faces <N>`) with TopoLens ranking | Thin-wall fusion below resolution threshold |
+
+## Smart Remesh Integration
+
+Use the verified Smart Remesh pipeline (`scripts/remesh.py` or the Blender extension `smart_remesh`) for high-performance, non-destructive retopology and loop pruning:
+
+### 1. CLI Remeshing (`scripts/remesh.py`)
+```bash
+# CAD / Mechanical extrusions: drop coplanar redundant loops (70-95% reduction, zero shape loss)
+python3 scripts/remesh.py model.stl --out model_clean.stl --mode loopdrop --flat-below 1.0
+
+# CAD / Boolean planar rebuild: n-gon panels with clean quad chamfers
+python3 scripts/remesh.py bracket.stl --out bracket_clean.stl --mode hardsurface
+
+# Organic / Sculpt quad remesh: 100% quads with TopoLens quality evaluation
+python3 scripts/remesh.py sculpt.obj --out sculpt_quads.stl --mode organic --faces 3000
+```
+
+### 2. Live Scene & Blender Python API
+When working interactively or via Blender MCP:
+* **Organic Remesh**: Set `bpy.context.scene.quadremesh.target_faces = 2000`, ensure `auto_crease=True` and `auto_calibrate=True`, then call `bpy.ops.mesh.quadremesh_run()`. It tests candidates against TopoLens metrics (quad purity, valence regularity, watertightness, aspect ratio) and creates `<name>_S-Remesh`.
+* **Hardsurface Panels Rebuild**: Set `bpy.context.scene.quadremesh_lines.source = obj.name`, enable `refit_circles=True`, then call `bpy.ops.mesh.quadremesh_panels_build()`.
+* **Loop Pruning**: For scripted geometry cleanup, invoke `from bl_ext.user_default.smart_remesh.core import panelize as PZ; PZ.drop_loops(bm, tol_deg=1.0, keep_marked=True)` on a BMesh.
 
 Keep one repair per revision where possible. Choose weld/voxel/decimation settings
 relative to the smallest protected feature and agreed error budget, not arbitrary

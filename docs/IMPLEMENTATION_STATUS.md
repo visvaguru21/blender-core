@@ -4,6 +4,14 @@ This branch implements the first incremental slice of the attached architecture
 plan. It is intentionally not a claim that Blender Core is production-certified
 or that every legacy backend is now evidence-safe.
 
+## Current scope
+
+The implementation status below describes retained runtime infrastructure, not
+supported product workflows. The active product scope is Blender-first scene
+creation/modification through Blender MCP, as defined in [Supported Scope](SCOPE.md).
+Legacy CAD backends, ParamaCraft, print optimization, and slicer integrations are
+out of scope until they have independent owners and evidence-backed contracts.
+
 ## Implemented in this slice
 
 - Versioned JSON contracts and Python records for task state, task events,
@@ -45,4 +53,3 @@ or that every legacy backend is now evidence-safe.
   MCP daemon availability and authenticated local session connectivity.
 - When Blender or Bambu Studio desktop applications are not installed on a host,
   related rendering and slicing gates resolve explicitly to `BLOCKED`.
-

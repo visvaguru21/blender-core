@@ -167,6 +167,9 @@ def main():
     print("\nBambu Studio:")
     ok &= check_bambu_cli()
 
+    print("\nSmart Remesh (Remeshing & Topology Engine):")
+    ok &= check_smart_remesh()
+
     print("\nDirectories:")
     ok &= check_writable(get_artifacts_dir(), "artifacts")
     ok &= check_writable(get_scratch_dir(), "scratch")
@@ -181,6 +184,46 @@ def main():
     else:
         print("Result: FAIL (one or more critical checks failed)")
         sys.exit(1)
+
+
+def check_smart_remesh() -> bool:
+    """Check if Smart Remesh extension and Instant Meshes binary are installed and ready."""
+    home = Path.home()
+    # Search common Blender user scripts / extensions paths
+    candidates = []
+    if sys.platform == "darwin":
+        blender_sup = home / "Library" / "Application Support" / "Blender"
+        if blender_sup.is_dir():
+            for vdir in blender_sup.glob("*/extensions/*/smart_remesh"):
+                candidates.append(vdir)
+    else:
+        appdata = os.environ.get("APPDATA")
+        if appdata:
+            blender_sup = Path(appdata) / "Blender Foundation" / "Blender"
+            if blender_sup.is_dir():
+                for vdir in blender_sup.glob("*/extensions/*/smart_remesh"):
+                    candidates.append(vdir)
+
+    ext_path = candidates[0] if candidates else None
+    if not ext_path or not ext_path.is_dir():
+        print("  [WARN] Smart Remesh extension not found in Blender extensions directory")
+        return True
+
+    print(f"  [✓] Smart Remesh extension @ {ext_path}")
+
+    # Check Instant Meshes engine
+    bin_name = "Instant Meshes.exe" if os.name == "nt" else "Instant Meshes"
+    im_bin = ext_path / "bin" / bin_name
+    if not im_bin.is_file():
+        print(f"  [WARN] Instant Meshes binary not found @ {im_bin}")
+        return True
+
+    if not os.access(im_bin, os.X_OK):
+        print(f"  [WARN] Instant Meshes binary is not executable @ {im_bin}")
+        return True
+
+    print(f"  [✓] Organic Engine (Instant Meshes) ready @ {im_bin}")
+    return True
 
 
 if __name__ == "__main__":

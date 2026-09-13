@@ -4,13 +4,20 @@ Audit date: 2026-09-06. Scope: source-checkout architecture, entry points, main
 implementations, skill files/resources/helpers, configuration, and test coverage.
 This is not a certification of every template, UI endpoint, or external tool.
 
+## Scope decision
+
+The active product scope is now Blender-first scene creation and modification
+through Blender MCP. The OpenSCAD, build123d, Fusion, ParamaCraft, optimizer,
+slicer, browser, and generic multi-backend paths described below are retained as
+legacy or experimental reference only. They are not supported product workflows.
+See [Supported Scope](SCOPE.md).
+
 ## Purpose
 
-Blender Core is a Python-based parametric CAD and FDM print-preparation toolkit.
-It combines OpenSCAD and build123d modeling, Blender mesh/visualization scripts,
-an external Fusion bridge client, template customization, mesh QA, and experimental
-Bambu P1S print optimization. Despite the name, it is not primarily a Blender
-addon or a complete Blender MCP implementation.
+Historically, Blender Core was a Python-based parametric CAD and FDM
+print-preparation toolkit combining multiple backends. The supported direction is
+now Blender-first: Blender is the geometry authority and Blender MCP is the
+control boundary. The historical backends are not treated as active capabilities.
 
 The useful end-to-end intent is:
 
