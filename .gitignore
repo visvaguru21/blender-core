@@ -1,24 +1,72 @@
-# Byte-compiled / optimized / DLL files
+# ==============================================================================
+# WHITELIST-BASED .gitignore
+# ==============================================================================
+# Only the core codebase is tracked. Everything else — Blender MCP projects,
+# Antigravity session artifacts, model exports, renders — stays local.
+#
+# To track a NEW directory or file, explicitly add a !<path> rule below.
+# ==============================================================================
+
+# ── Ignore everything by default ──────────────────────────────────────────────
+/*
+**/
+
+# ── Allow core codebase directories ───────────────────────────────────────────
+!.agents/
+!.agents/**
+!.github/
+!.github/**
+!assets/
+!assets/branding/
+!assets/branding/**
+!assets/fonts/
+!assets/fonts/**
+!Blender-AI-OS/
+!Blender-AI-OS/Brain/
+!Blender-AI-OS/Brain/**
+!docs/
+!docs/**
+!examples/
+!examples/**
+!frontend/
+!frontend/**
+!optimizer/
+!optimizer/**
+!scripts/
+!scripts/**
+!src/
+!src/**
+!tests/
+!tests/**
+!tools/
+!tools/**
+
+# ── Allow core root files ────────────────────────────────────────────────────
+!.gitignore
+!.fantasticonrc.js
+!opencode.json
+!pyproject.toml
+!toggle_bridge.sh
+!README.md
+!PHASE_C_README.md
+!PHASE_D_README.md
+
+# ── Always exclude generated/binary files, even inside allowed directories ───
+
+# Python bytecode
 __pycache__/
 *.py[cod]
 *$py.class
 
-# OS generated files
+# OS files
 .DS_Store
-.DS_Store?
-._*
 
-# Virtual environments
+# Virtual environments & package managers
 venv/
 env/
 .venv/
 node_modules/
 dist/
-
-
-# ==============================================================================
-# Temporary Local Session Assets & Task Output (Excluded from Source Control)
-# ==============================================================================
 
 # Blender binary files
 *.blend
@@ -26,27 +74,28 @@ dist/
 *.blend2
 *.blend@*
 
-# Working 3D model exports, renders, and task inputs/outputs
-assets/models/
-assets/renders/
-export_bambu/
-blueprints/
-artifacts/
+# 3D model binary exports (test fixtures are .stl but already tracked —
+# git won't un-track them; this prevents NEW binaries from being added)
+*.obj
+*.mtl
+*.3mf
+*.fbx
+*.gltf
+*.glb
+*.ply
+*.dae
 
-# Temporary / task-specific Blender execution scripts & scratch files
-scripts/blender/
-scripts/fusion/
+# Render images & logs (in any directory)
+*.log
+result.json
+
+# Session-specific model scripts (not core tooling)
 scripts/generators/
 scripts/utils/
-scratch/
-*.tmp.py
-*_temp.py
+scripts/fusion/
+scripts/blender/setup_peekaboo_scene.py
 
-# Task logs & output results
-result.json
-*.log
-
-# Blender-AI-OS working directories
+# Blender-AI-OS working directories (not Brain/)
 Blender-AI-OS/logs/
 Blender-AI-OS/memory/
 Blender-AI-OS/products/
