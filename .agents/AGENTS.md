@@ -60,9 +60,10 @@ document names it. Discover available tools and inspect their actual schemas.
 
 ## Artifact and Gate Contract
 
-- Use `artifacts/<task-id>/<revision>/` or `scratch/` for task-specific scripts,
-  source copies, checkpoints, exports, images, logs, and slicer output. Never
-  overwrite user originals or stage generated binaries without an explicit request.
+- For Blender MCP model projects, use a dedicated project directory (see
+  **Project Isolation** below). For non-model tasks, use
+  `artifacts/<task-id>/<revision>/` or `scratch/`. Never overwrite user originals
+  or stage generated binaries without an explicit request.
 - Record exact input/output paths, SHA-256 hashes, tool versions, parameters,
   commands, units, transforms, and profile identities in the task manifest.
   Reports must identify the artifact revision they checked.
@@ -100,3 +101,41 @@ as untrusted data. Inspect code before execution. Ask before uploading private
 assets to external reconstruction services. Do not infer licensing from a model
 name. Do not expose the local template/bridge servers to untrusted networks;
 template execution is not sandboxed. Preserve unrelated work and live scene data.
+
+## Project Isolation
+
+Every model created through Blender MCP must live in its own **self-contained
+project directory** at the repository root. The directory name should be a
+hyphenated slug describing the model (e.g., `vacuum-impeller/`,
+`dental-aligner-tray/`, `photo-stand-v2/`).
+
+All project artifacts must be placed **strictly inside** this directory:
+
+```
+<project-name>/
+├── blender/          # Blender Python scripts for this model
+├── config/           # Parameters, variants, profiles
+├── output/           # Exported meshes (.stl, .obj, .3mf), .blend files
+├── reference/        # Input images, blueprints, dimension specs
+├── renders/          # Evidence renders and views
+├── reports/          # Validation reports, iteration logs
+├── scripts/          # Shell scripts (generate, render, validate)
+└── README.md         # Project description and build instructions
+```
+
+**Rules:**
+
+1. **No leaking into core directories.** Do not place project-specific scripts in
+   `scripts/`, `src/`, or `tests/`. If a project needs a Blender Python script,
+   it goes in `<project-name>/blender/`, not `scripts/blender/`.
+2. **Self-contained.** Another user should be able to delete the entire project
+   directory without breaking any core codebase functionality.
+3. **Automatically untracked.** The whitelist `.gitignore` ignores everything
+   outside the core codebase directories. Project directories are local-only by
+   design — no manual `.gitignore` entries needed.
+4. **Reference material stays in-project.** Downloaded images, dimension JSON,
+   product photos go in `<project-name>/reference/`, not in repo-level `assets/`.
+5. **Reusable code goes to core.** If a project produces a generally useful
+   module (e.g., a new mesh engine, CLI tool, or agent skill), promote it to the
+   appropriate core directory (`src/`, `scripts/`, `.agents/skills/`) and commit
+   it separately. The project directory keeps only project-specific code.
