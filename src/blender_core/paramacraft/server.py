@@ -139,11 +139,15 @@ class ParamacraftHandler(SimpleHTTPRequestHandler):
     def _check_auth(self) -> bool:
         required_token = os.environ.get("PARAMACRAFT_API_TOKEN")
         if not required_token:
-            return True
+            self._set_headers(status=500)
+            self.wfile.write(json.dumps({"error": "Server configuration error: authentication not initialized."}).encode("utf-8"))
+            return False
+            
         auth_header = self.headers.get("Authorization", "")
         api_key = self.headers.get("X-API-Key", "")
         if auth_header == f"Bearer {required_token}" or api_key == required_token:
             return True
+            
         self._set_headers(status=401)
         self.wfile.write(json.dumps({"error": "Unauthorized: invalid or missing API token"}).encode("utf-8"))
         return False
@@ -290,6 +294,11 @@ class ParamacraftHandler(SimpleHTTPRequestHandler):
 
 def start_server(port: int = 8766, host: Optional[str] = None):
     """Launches the ParamaCraft Web Studio Server bound to localhost by default."""
+    if "PARAMACRAFT_API_TOKEN" not in os.environ:
+        os.environ["PARAMACRAFT_API_TOKEN"] = str(uuid.uuid4())
+        print(f"🔒 Auto-generated secure API token: {os.environ['PARAMACRAFT_API_TOKEN']}")
+        print(f"   (Pass this via X-API-Key header or Authorization: Bearer)")
+
     target_host = host or os.environ.get("PARAMACRAFT_HOST", "127.0.0.1")
     os.makedirs(CACHE_DIR, exist_ok=True)
     os.makedirs(WEB_DIR, exist_ok=True)

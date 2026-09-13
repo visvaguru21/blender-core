@@ -25,6 +25,9 @@ Load only the skills needed for the task, from `.agents/skills/`:
 | Physical fit coupons and measured mating allowances | `fdm-fit-calibration` |
 | Observed print defects and controlled diagnosis | `print-failure-diagnosis` |
 | Image-to-lithophane, backlit relief, photo lamp, and CMYK prints | `lithophane-generation` |
+| Auditing unauthenticated python paths and sandbox compliance | `security-sandbox-auditor` |
+| Enforcing CAD codegen, slicer, and Blender integration tests | `pipeline-integration-driver` |
+| Automating browser-based UI testing for React and Three.js | `web-ui-test-driver` |
 
 For example prompts and scope boundaries, see `docs/SKILLS_GUIDE.md`. These are
 on-demand workflows, not new runtime engines; physical tests require real observations.
