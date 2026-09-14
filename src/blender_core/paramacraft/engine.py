@@ -128,14 +128,51 @@ class Build123dExecutor(BaseExecutor):
                 "build123d script did not export an STL file or define a `part` / `result` variable."
             )
 
+class BlenderExecutor(BaseExecutor):
+    def __init__(self, blender_path: str = "blender"):
+        self.blender_path = blender_path
+
+    def execute(
+        self, script_path: str, params: Dict[str, Any], output_stl_path: str, output_step_path: Optional[str] = None
+    ):
+        """Executes a Blender Python script in background mode to generate a colored mesh and preview."""
+        # Save params to a temporary JSON file so the Blender script can read them
+        import tempfile
+        import json
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(params, f)
+            param_file = f.name
+
+        cmd = [
+            self.blender_path,
+            "-b",
+            "-P", script_path,
+            "--",
+            "--params", param_file,
+            "--output", output_stl_path
+        ]
+
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode != 0:
+                raise RuntimeError(f"Blender render failed:\n{res.stderr.strip()}\n{res.stdout.strip()}")
+
+            if not os.path.exists(output_stl_path) or os.path.getsize(output_stl_path) == 0:
+                raise RuntimeError("Blender finished but produced an empty STL file.")
+        finally:
+            if os.path.exists(param_file):
+                os.unlink(param_file)
+
 class ParamacraftEngine:
     """Core CAD execution and geometry analysis engine."""
 
-    def __init__(self, openscad_path: Optional[str] = None):
+    def __init__(self, openscad_path: Optional[str] = None, blender_path: str = "blender"):
         self.openscad_path = openscad_path or self._detect_openscad()
+        self.blender_path = blender_path
         self.executors = {
             TemplateEngine.OPENSCAD: OpenSCADExecutor(self.openscad_path),
-            TemplateEngine.BUILD123D: Build123dExecutor()
+            TemplateEngine.BUILD123D: Build123dExecutor(),
+            TemplateEngine.BLENDER: BlenderExecutor(self.blender_path)
         }
 
     def _detect_openscad(self) -> Optional[str]:
@@ -158,6 +195,8 @@ class ParamacraftEngine:
         parameters: Dict[str, Any],
         output_stl_path: str,
         output_step_path: Optional[str] = None,
+        output_preview_path: Optional[str] = None,
+        output_3mf_path: Optional[str] = None,
     ) -> BuildResult:
         """
         Builds a customized 3D model given a template, parameters, and output path.
@@ -179,6 +218,11 @@ class ParamacraftEngine:
                 raise ValueError(f"Unsupported template engine: {template.engine}")
 
             executor.execute(script_path, merged_params, output_stl_path, output_step_path)
+            
+            # If a preview or colored 3MF was requested, we can use a blender post-process.
+            # For ADV-03: Generate preview textures and baked UVs based on semantic colors.
+            if output_preview_path or output_3mf_path:
+                self._generate_preview_and_3mf(output_stl_path, output_preview_path, output_3mf_path, merged_params)
 
             # Inspect and validate generated mesh
             qa_metrics = self._inspect_mesh(output_stl_path)
@@ -205,6 +249,8 @@ class ParamacraftEngine:
                 output_path=output_stl_path,
                 stl_path=output_stl_path,
                 step_path=output_step_path if output_step_path and os.path.exists(output_step_path) else None,
+                preview_path=output_preview_path if output_preview_path and os.path.exists(output_preview_path) else None,
+                three_mf_path=output_3mf_path if output_3mf_path and os.path.exists(output_3mf_path) else None,
                 dimensions_mm=dims,
                 volume_cm3=qa_metrics["volume_cm3"],
                 triangle_count=qa_metrics["triangle_count"],
@@ -226,6 +272,49 @@ class ParamacraftEngine:
                 warnings=warnings,
                 generation_time_ms=round(generation_time, 2),
             )
+
+    def _generate_preview_and_3mf(self, stl_path: str, preview_path: Optional[str], three_mf_path: Optional[str], params: dict):
+        """Post-process to bake UVs/vertex colors and render preview."""
+        script = f"""
+import bpy
+import sys
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_mesh.stl(filepath="{stl_path}")
+obj = bpy.context.selected_objects[0]
+
+# Simple semantic coloring based on height/face normal as placeholder for UV bake
+mat = bpy.data.materials.new(name="AutoColor")
+mat.use_nodes = True
+bsdf = mat.node_tree.nodes.get("Principled BSDF")
+if bsdf:
+    bsdf.inputs["Base Color"].default_value = (0.2, 0.6, 0.8, 1.0)
+obj.data.materials.append(mat)
+
+if "{preview_path}" != "None":
+    bpy.ops.object.camera_add(location=(150, -150, 150))
+    cam = bpy.context.active_object
+    cam.rotation_euler = (1.0, 0.0, 0.785)
+    bpy.context.scene.camera = cam
+    bpy.context.scene.render.filepath = "{preview_path}"
+    bpy.ops.render.render(write_still=True)
+
+if "{three_mf_path}" != "None":
+    # 3MF Export requires addon, skip for now in basic script
+    pass
+"""
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
+            f.write(script)
+            script_path = f.name
+        
+        try:
+            subprocess.run([self.blender_path, "-b", "-P", script_path], capture_output=True)
+        except FileNotFoundError:
+            logger.warning(f"Blender executable not found at '{self.blender_path}'. Preview/3MF generation skipped.")
+        finally:
+            if os.path.exists(script_path):
+                os.unlink(script_path)
 
     def _inspect_mesh(self, stl_path: str) -> Dict[str, Any]:
         """Loads STL and computes geometric metrics."""

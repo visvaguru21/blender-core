@@ -206,3 +206,50 @@ if __name__ == "__main__":
     test_slicer_bridge()
     print("  ✅ test_slicer_bridge passed")
     print("\n🎉 ALL 5 PARAMACRAFT TESTS PASSED!")
+
+import json
+from http.server import HTTPServer
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+import threading
+from blender_core.paramacraft.server import ParamacraftHandler, start_server, CACHE_DIR, WEB_DIR
+
+def test_stateless_fallback():
+    ParamacraftHandler.catalog = TemplateCatalog()
+    ParamacraftHandler.engine = ParamacraftEngine()
+    
+    server = HTTPServer(("127.0.0.1", 0), ParamacraftHandler)
+    port = server.server_address[1]
+    
+    thread = threading.Thread(target=server.serve_forever)
+    thread.daemon = True
+    thread.start()
+    
+    # 1. Provide an auth token
+    import os
+    os.environ["PARAMACRAFT_API_TOKEN"] = "test-token"
+    
+    try:
+        # 2. Invalid method
+        req = Request(f"http://127.0.0.1:{port}/api/rpc", method="POST")
+        req.add_header("Authorization", "Bearer test-token")
+        data = json.dumps({"method": "unknown_method"}).encode("utf-8")
+        try:
+            urlopen(req, data=data)
+            assert False, "Should have failed with 400"
+        except HTTPError as e:
+            assert e.code == 400
+            
+        # 3. Valid method but missing template
+        req2 = Request(f"http://127.0.0.1:{port}/api/rpc", method="POST")
+        req2.add_header("Authorization", "Bearer test-token")
+        data2 = json.dumps({"method": "generate", "params": {"template_id": "nonexistent_template"}}).encode("utf-8")
+        try:
+            urlopen(req2, data=data2)
+            assert False, "Should have failed with 400"
+        except HTTPError as e:
+            assert e.code == 400
+            
+    finally:
+        server.shutdown()
+        server.server_close()

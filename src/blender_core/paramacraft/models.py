@@ -135,6 +135,7 @@ class BuildResult:
     stl_path: Optional[str] = None
     step_path: Optional[str] = None
     three_mf_path: Optional[str] = None
+    preview_path: Optional[str] = None
     dimensions_mm: Dict[str, float] = field(default_factory=lambda: {"x": 0.0, "y": 0.0, "z": 0.0})
     volume_cm3: float = 0.0
     triangle_count: int = 0

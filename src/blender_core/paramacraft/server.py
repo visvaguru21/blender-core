@@ -288,6 +288,39 @@ class ParamacraftHandler(SimpleHTTPRequestHandler):
                 self.wfile.write(json.dumps({"error": f"Failed to save template: {str(e)}"}).encode("utf-8"))
             return
 
+        # 5. API: Stateless HTTP Fallback (JSON-RPC)
+        if path == "/api/rpc":
+            method = payload.get("method")
+            rpc_params = payload.get("params", {})
+            try:
+                if method == "generate":
+                    tmpl_id = rpc_params.get("template_id")
+                    tmpl = self.catalog.get_template(tmpl_id)
+                    if not tmpl:
+                        raise ValueError(f"Template {tmpl_id} not found")
+                    script_path = self.catalog.get_template_source_path(tmpl_id)
+                    os.makedirs(CACHE_DIR, exist_ok=True)
+                    gen_id = f"{tmpl_id}_{uuid.uuid4().hex[:8]}"
+                    out_stl = os.path.join(CACHE_DIR, f"{gen_id}.stl")
+                    result = self.engine.build_model(
+                        template=tmpl,
+                        script_path=script_path,
+                        parameters=rpc_params.get("parameters", {}),
+                        output_stl_path=out_stl,
+                    )
+                    self._set_headers()
+                    self.wfile.write(json.dumps({"result": result.to_dict()}).encode("utf-8"))
+                else:
+                    self._set_headers(status=400)
+                    self.wfile.write(json.dumps({"error": f"Method {method} not supported in stateless fallback"}).encode("utf-8"))
+            except ValueError as e:
+                self._set_headers(status=400)
+                self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
+            except Exception as e:
+                self._set_headers(status=500)
+                self.wfile.write(json.dumps({"error": f"RPC Execution failed: {str(e)}"}).encode("utf-8"))
+            return
+
         self._set_headers(status=404)
         self.wfile.write(json.dumps({"error": "Endpoint not found"}).encode("utf-8"))
 
