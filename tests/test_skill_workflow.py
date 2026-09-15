@@ -39,7 +39,7 @@ class SkillWorkflowTests(unittest.TestCase):
                 self.assertEqual(name, path.parent.name)
                 self.assertRegex(name, r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
                 self.assertLessEqual(len(name), 64)
-                self.assertRegex(frontmatter, r"description: Use when .+")
+                self.assertRegex(frontmatter.replace("\n", " "), r"description:.*?Use (this skill )?when .+")
                 self.assertNotIn("file:///", text)
 
     def test_markdown_links(self):

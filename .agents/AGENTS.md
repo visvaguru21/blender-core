@@ -28,6 +28,7 @@ Load only the skills needed for the task, from `.agents/skills/`:
 | Auditing unauthenticated python paths and sandbox compliance | `security-sandbox-auditor` |
 | Enforcing CAD codegen, slicer, and Blender integration tests | `pipeline-integration-driver` |
 | Automating browser-based UI testing for React and Three.js | `web-ui-test-driver` |
+| Porting advantages from a reference repo to a target sovereign repo | `repo-uplift-analyst` |
 
 For example prompts and scope boundaries, see `docs/SKILLS_GUIDE.md`. These are
 on-demand workflows, not new runtime engines; physical tests require real observations.

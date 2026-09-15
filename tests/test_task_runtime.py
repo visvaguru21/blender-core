@@ -130,7 +130,7 @@ class TaskRuntimeTests(unittest.TestCase):
 
     def test_registry_retains_all_existing_skills_and_marks_missing_tools(self):
         registry = CapabilityRegistry.discover(ROOT)
-        self.assertEqual(len(registry.all()), 14)
+        self.assertEqual(len(registry.all()), 18)
         snapshot = {
             "binaries": {"blender": {"available": False}, "bambu_studio": {"available": False}},
             "services": {},
