@@ -97,6 +97,24 @@ _DEFAULTS: Dict[str, Dict[str, Any]] = {
         "required_tools": ["blender"], "required_services": [], "input_artifacts": ["reference-image", "part-spec"], "output_artifacts": ["stl", "3mf", "evidence-view"],
         "risk_level": "medium", "estimated_cost": "medium", "expected_latency": "medium", "failure_categories": ["BLENDER", "MESH", "DIMENSION"], "recovery_strategies": ["error-diffusion", "add-buttress"],
     },
+    "reinforcement-learning-cad": {
+        "lifecycle_roles": ["PLAN", "MEASURE", "VERIFY"], "intents": ["reward", "reinforcement-learning", "orientation", "gym"],
+        "geometry_types": ["mesh", "parametric"], "manufacturing_methods": ["fdm"],
+        "required_tools": [], "required_services": [], "input_artifacts": ["mesh", "stl"], "output_artifacts": ["evaluation-report", "gate-result"],
+        "risk_level": "medium", "estimated_cost": "medium", "expected_latency": "medium", "failure_categories": ["MESH", "DIMENSION"], "recovery_strategies": ["negative-fixture", "held-out-evaluation"],
+    },
+    "agy-customizations": {
+        "lifecycle_roles": ["DEFINE", "PLAN"], "intents": ["customization", "skills", "rules", "plugins", "hooks", "mcp"],
+        "geometry_types": [], "manufacturing_methods": [],
+        "required_tools": [], "required_services": [], "input_artifacts": ["config"], "output_artifacts": ["config", "spec"],
+        "risk_level": "low", "estimated_cost": "low", "expected_latency": "low", "failure_categories": ["SPECIFICATION"], "recovery_strategies": ["check-precedence"],
+    },
+    "antigravity-guide": {
+        "lifecycle_roles": ["DISCOVER", "PLAN"], "intents": ["guide", "docs", "navigation", "cli", "ide", "sdk"],
+        "geometry_types": [], "manufacturing_methods": [],
+        "required_tools": [], "required_services": [], "input_artifacts": ["query"], "output_artifacts": ["docs-summary"],
+        "risk_level": "low", "estimated_cost": "low", "expected_latency": "low", "failure_categories": ["SPECIFICATION"], "recovery_strategies": ["verify-reference"],
+    },
 }
 
 

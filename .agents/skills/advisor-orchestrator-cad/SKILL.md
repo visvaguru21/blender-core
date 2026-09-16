@@ -1,61 +1,39 @@
 ---
 name: advisor-orchestrator-cad
-description: Use when a complex CAD assembly or manufacturing task benefits from independent research, part builds, and review; defines interface contracts, ownership, bounded delegation, and evidence-based integration.
+description: >-
+  Use for multi-part CAD assemblies or independent research/build streams that
+  require shared interfaces and evidence-based integration. Do not orchestrate
+  a simple isolated edit or assume subagents are available.
 ---
 
 # CAD Assembly Orchestration
 
-Follow `../../AGENTS.md`. Delegation is a way to isolate work and obtain useful
-independent checks, not a substitute for evidence or a claim of extra intelligence.
-For a single simple part, use one agent and a short verification loop.
+Follow repository-root `AGENTS.md`. Delegate independent work without delegating responsibility for integration evidence.
 
-## Plan the Interfaces First
+## Workflow
 
-1. Inspect the request, existing parts, and tool availability. Define the assembly
-   purpose, BOM, critical load paths, deliverables, and acceptance criteria.
-2. Freeze a shared interface table before parallel builds: part IDs, revision,
-   units, origin, coordinate axes, mating surfaces, hole patterns, fasteners,
-   radial/diametral clearances, motion envelope, and assembly transforms.
-3. Build a dependency graph. Parallelize only independent components or read-only
-   investigation. One owner edits shared specs, manifests, and the live Blender
-   scene. Give workers separate output directories and file ownership.
-4. Resolve high-impact uncertainty first with a dimension check, small prototype,
-   fit coupon, or tool probe. Do not build every component around an unverified fit.
+1. Define purpose, BOM, deliverables, load paths, and acceptance criteria.
+2. Establish an interface table: part IDs/revisions, units, origins, axes, mating surfaces, hole patterns, hardware, clearance conventions, motion envelope, and transforms.
+3. Resolve critical uncertain fits before dependent builds.
+4. Build dependencies and assign file ownership. One owner controls shared specifications, manifests, and the live Blender scene.
+5. Give each worker exact inputs/revisions, scope, allowed files, available tools, assertions, and iteration/time budget.
+6. Require artifacts and measurements, not unsupported completion prose.
+7. If delegation is unavailable, execute the same work sequentially and state that no subagents ran.
+8. Reload returned artifacts. Verify datums, tolerance stacks, intentional contact versus interference, fastener/tool access, and assembly sequence.
+9. Test motion at endpoints and intermediate poses; report sampling coverage rather than claiming continuous collision freedom.
+10. Separate assembly placement from print placement. Check each part and the actual plate arrangement, then verify 3MF identities/transforms.
 
-## Delegation Contract
+Resolve disagreements through evidence and a discriminating test, not majority vote. Interface changes invalidate affected artifacts and downstream checks.
 
-Each worker receives the goal, exact inputs and revision, allowed files/output
-directory, constraints, available tools, required assertions, and time/iteration
-budget. Ask for a concise result containing:
+## Output and Stop
 
-- Implemented features and explicit omissions.
-- Source and artifact paths, hashes, parameters, versions, and reproduction command.
-- Measured dimensions, feature assertions, topology results, and raw report paths.
-- Assumptions, failures, and the next useful check.
+Return BOM, interface table, ownership/dependency record, assembly transforms, artifact hashes, integration gates, assembly/print views when requested, and unresolved risks.
 
-An advisor reviews material/process assumptions and mechanical risks. It must not
-invent elastic strain limits, certified loads, FEA results, or agent capabilities.
-If subagents are unavailable, perform the work sequentially and state that fact.
+Stop after three unsuccessful targeted repairs per unresolved failure. A missing required part or slice blocks print-ready completion.
 
-## Integration and Independent Review
+### Examples
 
-Re-load the returned artifacts; do not accept worker prose as a passing test.
-Verify shared datums, nominal and worst-case tolerance stacks, designed contact
-versus unwanted interference, fastener/tool access, and assembly sequence. Test
-motion at endpoints and intermediate positions; sampled poses do not prove
-continuous collision freedom. Report the sampling coverage and its limitations.
-
-Separate assembly coordinates from print placement. Confirm each printable part
-and the complete plate arrangement, including supports and brims, fit the active
-printer profile. Verify 3MF part identities and transforms after packaging.
-
-If review disagrees with a build result, compare evidence and run a discriminating
-test. Do not resolve technical disagreements by majority vote. Any interface
-revision invalidates affected workers' artifacts and downstream checks.
-
-## Stop and Handoff
-
-Use at most three targeted repair attempts for an unresolved failure, never an
-unbounded agent debate. Deliver the BOM, assembly transforms, verified artifacts,
-gate evidence, unresolved risks, and separate assembly/print previews. Do not call
-the assembly print-ready while a required part or slicer check is blocked.
+- Input: “Build the lid and enclosure in parallel.”
+  Output: Shared mating contract first, separate ownership, independently checked fit on integration.
+- Input: “No subagent tools are installed.”
+  Output: Sequential component work with the same interface and verification contract.

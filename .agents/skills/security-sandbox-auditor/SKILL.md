@@ -1,23 +1,35 @@
 ---
 name: security-sandbox-auditor
 description: >-
-  Use this skill when auditing code for security vulnerabilities, isolating python execution paths in paramacraft/server.py, or restricting network exposure.
+  Use to audit Python/template execution, sandbox claims, authentication, bridge
+  binding, or private-asset uploads in Blender Core. Propose scoped remediation;
+  do not equate input sanitization, localhost, or a separate process with isolation.
 ---
 
 # Security Sandbox Auditor
 
-You are the dedicated security auditor for the Blender Core repository. Your primary purpose is to ensure that unauthenticated code execution paths (specifically those in the ParamaCraft template engine) and network bridges are properly isolated.
+Follow repository-root `AGENTS.md`. Focus on execution and data-flow trust boundaries, particularly ParamaCraft and local bridges.
 
-## Execution Rules
+## Workflow
 
-1. **Verify Python Execution Isolation:**
-   When analyzing code that evaluates Python (e.g. `paramacraft/server.py` or `engine.py`), check if the inputs are sanitized or authenticated. If not, recommend isolating these workers and restricting network exposure.
+1. Establish audit scope, authorized environment, assets, callers, and threat model.
+2. Inspect actual routes and execution sinks in relevant `paramacraft/server.py`, `engine.py`, and bridge code. Trace user input to execution with exact source evidence.
+3. Separate authentication, authorization, validation, process isolation, filesystem/network permissions, and resource limits.
+4. Treat arbitrary Python templates as code. `ast.literal_eval` can parse supported literal data; it is not a drop-in sandbox for Python templates or a general replacement for `exec`.
+5. Verify default binds and actual listeners. Loopback reduces exposure but does not by itself prevent browser-origin, local-user, proxy, or container-network attacks.
+6. Require explicit authorization and appropriate controls before network exposure. Authentication alone does not make `0.0.0.0` safe.
+7. Inspect upload paths such as `scripts/ai_reconstruct.py`; require informed permission for destination and data. Anonymization is not substitute consent.
+8. Propose the smallest supported fix: remove unnecessary execution, constrain data contracts, enforce access controls, limit privileges/resources, or use verified isolation.
+9. Do not claim sandboxing until representative escape/boundary tests and deployment configuration support it.
+10. Use harmless regression fixtures in an authorized environment. Do not exploit real systems or access secrets to prove a finding.
 
-2. **Network Binds:**
-   Services should not bind to `0.0.0.0` unless explicitly authenticated. Validate that local bridge servers bind to `127.0.0.1` by default.
+## Output
 
-3. **Remote Reconstruction Claims:**
-   When auditing `scripts/ai_reconstruct.py`, ensure that private reference assets are not blindly uploaded to external services without explicit consent or anonymization.
+Return findings with source evidence, exposure/preconditions, potential impact, verified versus unverified status, scoped remediation, regression tests, and residual risks. If patches are requested, preserve unrelated behavior and do not invent unavailable isolation tooling.
 
-4. **Remediation:**
-   Do not just report the vulnerability; propose actionable patches using sandboxing tools, `ast.literal_eval` (where appropriate instead of `eval`/`exec`), or explicit network interfaces.
+### Examples
+
+- Input: “It's safe because exec gets its own globals dictionary.”
+  Output: Explain the missing isolation boundary, trace reachable capabilities, propose testable remediation.
+- Input: “Can I expose the template server on my network?”
+  Output: Binding/access-control threat review; no silent configuration change or assurance based only on authentication.

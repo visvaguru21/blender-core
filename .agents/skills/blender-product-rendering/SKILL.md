@@ -1,73 +1,37 @@
 ---
 name: blender-product-rendering
-description: Use when creating Blender product renders, material studies, turntables, or presentation images; develops composition and lighting through low-cost previews while preserving model geometry and reproducible color settings.
+description: >-
+  Use for Blender product images, lighting/material studies, presentation scenes,
+  and turntables, including “make this look like a studio photo.” Not engineering
+  validation or proof that a rendered material exists in the manufactured part.
 ---
 
 # Blender Product Rendering
 
-Follow [operating rules](../../AGENTS.md) and
-[verified Blender workflow](../blender-verified-workflow/SKILL.md). This is an
-art-direction workflow, not a replacement for neutral QA views or mesh validation.
-The bundled workbench view helper is not a photorealistic rendering pipeline.
+Follow repository-root `AGENTS.md` and `blender-verified-workflow`.
 
-## Establish the Visual Brief
+## Workflow
 
-Inspect the actual model, references, brand/style constraints, target aspect ratio,
-output resolution/format, intended background, and required views. Identify the
-feature the image must communicate: silhouette, material, surface detail, interface,
-or assembly. Reuse the existing visual language when one is provided.
+1. Inspect the actual model and references. Establish aspect ratio, resolution, format, background, required views, and the feature to communicate.
+2. Separate illustrative materials from claimed physical finishes. Verify asset rights and seek approval before external uploads.
+3. Use a task-owned presentation scene or collection within the approved project. Do not create another `.blend` automatically.
+4. Preserve engineering geometry, modifiers, units, source materials, and verified exports. Label cutaways, displacement, exploded placement, or illustrative changes.
+5. Compose in neutral clay at final aspect ratio. Establish camera, framing, light direction, contact shadows, and exposure before detail.
+6. Use installed shader APIs; check color/data texture handling, UV scale, normals, roughness, and metallic intent.
+7. Iterate with low-cost previews, changing one major factor at a time.
+8. Probe available render engines/devices. Record color management, exposure, encoding, sampling, denoising, and alpha settings.
+9. Inspect reopened final images for clipping, blur, missing textures, seams, denoising loss, and transparent-edge artifacts.
+10. For turntables, test representative frames, pivot, full-rotation framing, frame range/FPS, temporal noise, and encoder availability before a full run.
 
-Confirm whether materials are illustrative or intended to depict a specific
-physical finish. Do not imply a rendered texture or color is present in a single-
-material STL. Use only assets with verified rights; get approval before uploading
-private models or references to external services.
+## Output
 
-## Separate Presentation from Engineering
+Return requested images/animation, editable presentation state, render settings, dependencies/licenses, reproduction steps, and limitations. Identify beauty renders separately from neutral QA evidence.
 
-Work on a unique presentation scene or copy. Protect source geometry, units,
-modifiers, and manufacturing exports. Styling bevels, displacement, exploded views,
-or hidden parts must not silently replace the verified engineering model. Label
-cutaways and illustrative assemblies, and retain the original placement.
+If rendering/encoding is unavailable, report the affected output `BLOCKED`; do not substitute file existence or a viewport screenshot for the requested final render.
 
-Create task-owned cameras, lights, materials, and staging. Check shared datablocks
-before modifying them. Avoid overwriting source materials or global render settings
-in the user's live scene without approval and a checkpoint.
+### Examples
 
-## Iterate from Structure to Detail
-
-1. Compose with a neutral clay material first. Choose a deliberate camera angle,
-   focal length/projection, negative space, and framing at the final aspect ratio.
-   Avoid perspective distortion when dimensional understanding matters.
-2. Establish key illumination, readable fill, and controlled edge separation.
-   Tune light size/direction using actual scene scale. Inspect highlights and
-   contact shadows before adding more lights or increasing samples.
-3. Develop material response using the installed shader API. Set color textures
-   and non-color data maps appropriately; verify normal-map convention, UV/texture
-   scale, roughness, and metallic intent. Do not infer physical calibration from
-   a pleasing shader alone.
-4. Use low-resolution previews with a fixed camera and seed where supported.
-   Change one major factor at a time. Resolve composition, exposure, and material
-   readability before costly resolution/sample increases.
-5. Choose a supported render engine/device after probing availability. Record
-   color management/view transform, exposure, output encoding, sampling, denoising,
-   and alpha settings. More samples cannot fix a bad camera or missing texture.
-
-## Final Checks
-
-Inspect the rendered image at final size for clipping, blown highlights, hidden
-features, excessive blur, denoising loss, texture seams, shadow artifacts, missing
-dependencies, and transparent-edge halos. Confirm the file can be reopened and
-matches the requested resolution/format. File existence alone is insufficient.
-
-For a turntable, test a few representative frames before a full sequence. Check
-frame range/FPS, pivot, full-rotation framing, output paths, temporal noise, and
-whether lighting should remain world-fixed. Preserve a recoverable frame sequence
-when appropriate and verify playback after encoding. Discover encoder availability;
-do not assume the repository provides one.
-
-## Deliver
-
-Provide final images/animation, editable presentation scene, dependency/license
-record, render settings, and reproduction command. Distinguish beauty renders
-from [reference fidelity checks](../blueprint-to-3d-model/SKILL.md). Rendering-only
-tasks do not need a printer/slicer gate unless manufacturing is also requested.
+- Input: “Make a premium-looking render of this enclosure.”
+  Output: Presentation-only changes, verified final image, unchanged engineering export.
+- Input: “Show a turntable with every side visible.”
+  Output: Representative-frame framing checks before the full sequence and verified playback afterward.

@@ -1,90 +1,50 @@
 ---
 name: adaptive-print-optimization
-description: Use when experimenting with regional modifiers, reinforcement, orientation, or time and filament reduction for STL/3MF prints; validates modifier geometry and compares actual baseline and candidate slicer outputs under controlled settings.
+description: >-
+  Use for requests to reduce predicted print time or filament, reinforce selected
+  regions, or test orientation and regional modifiers. Compare real slices under
+  controlled conditions; not physical strength certification or defect diagnosis.
 ---
 
 # Adaptive Print Optimization
 
-Follow `../../AGENTS.md`. This repository implements experimental geometric
-heuristics, not certified mechanical optimization. Its strength scores and
-placeholder CalculiX outputs must not qualify load-bearing or safety-critical parts.
+Follow repository-root `AGENTS.md`. Run bounded geometric/process experiments; do not treat repository heuristics as certified optimization.
 
-## Establish a Controlled Experiment
+## Workflow
 
-1. Identify the exact mesh/project, units, component transforms, material, machine,
-   nozzle, intent, loads if known, surface constraints, and optimization objective.
-   Do not invent a calibrated confidence score or infer safety from appearance.
-2. Verify source geometry with `parametric-tdd-and-qa`. Preserve the unmodified
-   input and establish a reproducible baseline with resolved printer, filament,
-   process, support, and placement settings.
-3. Pick one testable hypothesis: reinforce a known hole ligament, reduce bulk
-   infill, change orientation, or adjust layer height within surface constraints.
-   Set budgets and quality constraints before seeing the result.
-4. Inspect detected features and thickness sampling coverage. Heuristic nearest
-   vertex spacing is not measured wall thickness; proposed zones need review.
+1. Identify the exact mesh/project, revision, units, transforms, material, machine, nozzle, functional constraints, and objective.
+2. Verify source geometry with `parametric-tdd-and-qa`. Preserve the baseline and resolve printer, filament, process, supports, and placement.
+3. Choose one hypothesis and define quality thresholds, budgets, and meaningful improvement before generating candidates.
+4. Inspect feature detection and sampling coverage. Nearest-vertex spacing is not measured wall thickness.
+5. Discover the installed optimizer and inspect help/source before using the documented candidates:
 
-## Run the Implemented Pipeline
+       python3 .agents/skills/adaptive-print-optimization/scripts/doctor.py
+       python3 .agents/skills/adaptive-print-optimization/scripts/optimize.py <mesh-path> --outdir <task-revision-dir> --profile functional-structural
 
-Commands run from the repository root; inspect `--help` and source as needed:
+6. Verify whether `PrintOptimizerPipeline.run_optimization` is the actual execution path. Do not assume lifecycle wrappers, `max_iterations`, or named gate counts implement equivalent behavior.
+7. Confirm any recommended orientation is applied to packaged geometry. Check modifier topology, useful width, coverage, protected surfaces, supported setting keys, overlap precedence, object IDs, triangle indexing, units, build transforms, and slicer interpretation.
+8. Reject reductions in walls or supports that violate requirements. ZIP/XML validity alone does not establish 3MF compatibility.
+9. Slice baseline and candidate with `print-performance-audit`. Verify regional settings actually change the intended toolpaths.
 
-```bash
-python3 .agents/skills/adaptive-print-optimization/scripts/doctor.py
-python3 .agents/skills/adaptive-print-optimization/scripts/optimize.py <mesh-path> --outdir <task-revision-dir> --profile functional-structural
-```
+Compute percentage savings only from comparable values with a valid positive baseline:
 
-The direct optimizer script calls `PrintOptimizerPipeline.run_optimization`.
-Do not rely on the lifecycle wrapper as an equivalent verified invocation.
-Review these implementation limits before accepting its report:
+$$
+\text{savings percent}=100\frac{\text{baseline}-\text{candidate}}{\text{baseline}}
+$$
 
-- The orientation recommendation is not automatically applied to packaged geometry.
-  Apply an approved transform explicitly and verify it survives 3MF packaging.
-- `max_iterations` is not an implemented automatic optimization loop. Run bounded,
-  separately recorded candidate experiments yourself when required.
-- Zone detection, generated modifier coverage, and validation are partial. A
-  named "12-gate" protocol does not mean all twelve checks ran.
-- Pipeline `PASS` does not establish successful slicing or budget compliance.
-  Missing metrics can be converted to zeros by comparison code. Treat them as blocked.
-- Current thin-wall strategy can reduce walls and disable supports. Reject
-  candidate settings that violate the actual geometry/material constraints.
+Preserve negative savings as regressions. Missing, zero, simulated, stale, or wrong-job metrics cannot establish improvement.
 
-## Verify Every Candidate
+## Decision and Output
 
-Check intended base geometry is unchanged unless redesign was approved. Verify
-modifier watertightness, minimum useful width for the chosen line width, overlap
-with the intended region, no accidental coverage of protected surfaces, legal
-setting keys/values, and precedence of intersecting modifiers. Check 3MF object
-IDs, triangle indexing, units, build transforms, metadata, and non-printing modifier
-semantics in the target slicer. ZIP/XML validity is not slicer compatibility.
+Return hypothesis, controlled settings, changed factor, baseline/candidate hashes, raw metrics and units, gate table, tradeoffs, selected artifact, and physical-test limitations.
 
-Slice baseline and candidate under controlled settings using
-`print-performance-audit`. Keep complete commands, versions, resolved profiles,
-logs, G-code/slice data, artifact hashes, and raw metric fields. Inspect that the
-intended regional settings actually affect toolpaths. Do not use synthetic box
-telemetry or a GUI preview as evidence of a completed slice of this part.
+Keep the verified baseline when a candidate fails or evidence is blocked. Stop after three unsuccessful targeted revisions or when gains fail the predefined meaningful-improvement criterion. Material savings do not prove preserved strength or finish.
 
-Compute savings only from valid positive baseline metrics with comparable units:
-`100 * (baseline - candidate) / baseline`. Report regressions as negative savings.
-Slicer-derived time and mass are predictions, not measured real-world performance.
-No strength or surface-quality preservation claim follows from saving material.
+Consult relevant resources only as needed: `resources/physics.md`, `zones.md`, `strategies.md`, `3mf-format.md`, `failure-modes.md`, and `toolchain.md`.
 
-## Decide and Stop
+### Examples
 
-Accept only a candidate meeting every required quality gate and stated budget.
-Keep the baseline if candidates regress or verification is blocked. Stop after
-three unsuccessful targeted revisions or when improvement is immaterial relative
-to the stated objective. Report the hypothesis, changed settings, evidence,
-tradeoffs, selected artifact, and remaining physical-test needs.
-
-## Supporting Resources
-
-These describe candidate strategies, not guarantees of implemented checks:
-
-- [Physics heuristics](resources/physics.md)
-- [Zone taxonomy](resources/zones.md)
-- [Candidate strategies](resources/strategies.md)
-- [3MF structure](resources/3mf-format.md)
-- [Failure modes](resources/failure-modes.md)
-- [Slicer integration](resources/toolchain.md)
-
-When these resources conflict with installed tools or verified implementation,
-use the actual runtime contract and record the discrepancy.
+- Input: “Can this use less filament without changing the outside?”
+  Output: Protected exterior contract, one controlled internal-settings experiment, actual slice comparison, no strength guarantee.
+- Input: “The candidate reports zero seconds.”
+  Output: Invalid metric flagged; comparison `BLOCKED`, not 100% savings.

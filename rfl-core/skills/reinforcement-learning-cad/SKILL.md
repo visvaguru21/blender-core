@@ -1,87 +1,56 @@
 ---
 name: reinforcement-learning-cad
 description: >-
-  Use this skill when designing, training, or evaluating reinforcement learning (RL / RLVR)
-  policies, Gymnasium environments, verifiable geometric reward functions, and 3D print
-  orientation optimizers in Blender and CAD pipelines.
+  Use for CAD/Blender geometric rewards, RL/RLVR evaluation, Gymnasium environments,
+  similarity metrics, and orientation-policy experiments. Distinguish training
+  from discrete search and heuristic rewards from manufacturing qualification.
 ---
 
-# Reinforcement Learning for 3D Modeling & Orientation (RFL Core)
+# Reinforcement Learning for 3D Modeling and Orientation
 
-## Purpose & Scope
+Follow repository-root `AGENTS.md`. Preserve the RFL focus without treating a reward score as proof of correct geometry or a successful print.
 
-This skill guides the use of Reinforcement Learning (RL) and Reinforcement Learning with Verifiable Rewards (RLVR)
-within the `blender-core` ecosystem. It enables:
-1. **Deterministic Geometric Reward Evaluation (RLVR)**: Grounding 3D generative agents in verifiable topological, manifold, and volume invariants rather than vibes or text heuristics.
-2. **Gymnasium Environments (`BlenderGymEnv`)**: Standardized Markov Decision Process (MDP) loops for training policies on 3D transformations, mesh manipulation, and procedural geometry.
-3. **Sequential Orientation Optimization**: Multi-objective reward evaluation for minimizing 3D print overhangs, support volume, and mechanical center of gravity.
-4. **Surface Sampling & Similarity Metrics**: Vectorized Chamfer Distance and 3D Voxel IoU for reconstruction and alignment rewards.
+## Inspect the Implementation
 
-## Architecture
+The supplied module map is:
 
-```
-src/blender_core/rfl/
-├── __init__.py           # Unified exports
-├── verifier.py           # GeometricRewardVerifier (RLVR topological oracle)
-├── similarity.py         # Chamfer distance, Voxel IoU, surface sampling
-├── orientation.py        # OrientationRewardEvaluator, Euler rotations, bed alignment
-└── gym_env.py            # BlenderGymEnv (Gymnasium-compatible MDP)
-```
+    src/blender_core/rfl/
+      __init__.py
+      verifier.py
+      similarity.py
+      orientation.py
+      gym_env.py
 
-## Quickstart Workflows
+Inspect actual exports and signatures before using `GeometricRewardVerifier`, `RewardWeights`, `OrientationRewardEvaluator`, `BlenderGymEnv`, or `DiscreteAction`. Verify observation/action spaces, geometry initialization, units, reward fields, reset semantics, termination, and truncation.
 
-### 1. Verifiable Reward Evaluation (RLVR)
+Do not assume the sample environment contains the user's mesh, that Gymnasium is installed, or that PPO/SAC/DQN/MCTS trainers are provided.
 
-When generating or validating candidate meshes (e.g. from an LLM policy or code generation agent):
+## Experiment Contract
 
-```python
-import numpy as np
-from blender_core.rfl import GeometricRewardVerifier, RewardWeights
+1. State objective, dataset/fixtures, units, action constraints, seeds, compute/time budget, and acceptance metrics.
+2. Separate hard geometry/process constraints from soft reward preferences.
+3. Verify rewards on valid and adversarial fixtures: empty meshes, inverted winding, wrong scale, missing holes, disconnected shells, or duplicated geometry.
+4. Inspect Chamfer sampling and voxel resolution/extent. State alignment, normalization, directionality, and coverage. These metrics do not uniquely establish feature fidelity.
+5. Check orientation transforms, bed alignment, support/overhang approximations, and build-volume constraints.
+6. Distinguish discrete orientation search from RL training. Report the best tested candidate, not an unproven global optimum.
+7. For training, verify a bounded reset/step episode before expensive runs; record seeds, environment/version, settings, episode limits, and actual observations.
+8. Evaluate on held-out shapes/seeds and compare with relevant nonlearned baselines under equivalent budgets.
+9. Prevent invalid geometry from receiving misleading success through reward tradeoffs or omitted checks.
+10. Validate selected artifacts with geometry QA and actual slicing before print-performance claims.
 
-verifier = GeometricRewardVerifier()
-result = verifier.verify_mesh(vertices, faces, target_volume=1000.0)
+## Tests and Output
 
-print(f"Reward: {result.reward:.3f}, Status: {result.status}")
-print(f"Manifold edges: {result.edge_count - result.non_manifold_edges}/{result.edge_count}")
-print(f"Volume: {result.signed_volume:.2f} mm³")
-```
+Inspect and run available relevant tests:
 
-### 2. 3D Print Orientation Optimization
+    pytest -v tests/test_rfl_verifier.py tests/test_rfl_similarity.py tests/test_rfl_orientation.py tests/test_rfl_env.py
 
-To optimize part orientation on the build plate:
+Return mode (`reward evaluation`, `search`, or `training`), confirmed API/environment contract, configuration/seeds, fixtures, raw metrics, baseline comparison, constraint violations, artifacts, and limitations.
 
-```python
-from blender_core.rfl import OrientationRewardEvaluator
+If dependencies or trainer capabilities are absent, provide an experiment plan or supported evaluator path and mark execution `BLOCKED`.
 
-evaluator = OrientationRewardEvaluator()
-best_angles, metrics = evaluator.optimize_orientation_discrete_search(vertices, faces, step_deg=45.0)
+### Examples
 
-print(f"Optimal Euler Rotation (deg): {best_angles}")
-print(f"Overhang Area: {metrics.overhang_area_mm2:.1f} mm² ({metrics.overhang_ratio*100:.1f}%)")
-print(f"Estimated Support Volume: {metrics.support_volume_mm3:.1f} mm³")
-```
-
-### 3. Gymnasium Training Loop
-
-For RL policies (e.g. PPO, SAC, DQN, MCTS):
-
-```python
-from blender_core.rfl import BlenderGymEnv, DiscreteAction
-
-env = BlenderGymEnv(max_steps=50)
-obs, info = env.reset()
-
-for step in range(50):
-    action = DiscreteAction.ROTATE_X_POS  # Or sample from policy
-    obs, reward, terminated, truncated, info = env.step(action)
-    if terminated or truncated:
-        break
-```
-
-## Verification & Testing
-
-Always verify RFL modules using the unit test suite:
-```bash
-pytest -v tests/test_rfl_verifier.py tests/test_rfl_similarity.py tests/test_rfl_orientation.py tests/test_rfl_env.py
-```
-
+- Input: “Train a policy to orient this part with less support.”
+  Output: Verify environment/action contract and trainer availability, baseline search, bounded training if supported, then real-slice validation.
+- Input: “Reward is high even when the hole is missing.”
+  Output: Negative fixture and feature-sensitive acceptance gate; no acceptance based on aggregate reward.

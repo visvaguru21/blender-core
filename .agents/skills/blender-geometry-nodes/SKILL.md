@@ -1,71 +1,37 @@
 ---
 name: blender-geometry-nodes
-description: Use when creating or debugging Blender Geometry Nodes for procedural arrays, patterned surfaces, repeated parts, or parameterized mesh generators; verifies socket contracts, instance handling, bounded complexity, and evaluated exports.
+description: >-
+  Use for procedural Blender arrays, repeated parts, fields, patterned surfaces,
+  and node-generated meshes, including missing instances in exports. Not a
+  substitute for precise BREP CAD or an unnecessary rewrite of static geometry.
 ---
 
 # Geometry Nodes for Reproducible Models
 
-Follow [operating rules](../../AGENTS.md) and the scene/unit/checkpoint contract in
-[verified Blender workflow](../blender-verified-workflow/SKILL.md). This skill
-guides authoring through installed Blender APIs; the repository does not ship a
-dedicated Geometry Nodes engine or MCP tool.
+Follow repository-root `AGENTS.md` and `blender-verified-workflow`.
 
-## Choose the Right Representation
+## Workflow
 
-Use Geometry Nodes when procedural distribution, repetition, or mesh generation
-is the main problem. Use build123d for genuine BREP STEP or precise mechanical
-features that are simpler as solids. Do not rebuild a clear static model as an
-opaque node graph without a reuse or parameterization benefit.
+1. Define source geometry, units, coordinate space, controls, component count, seed, and preview/export budgets. Decide whether repetitions remain separate or become one printable solid.
+2. Inspect the installed Blender node identifiers, sockets, and interface API. Do not guess socket indices or modifier keys.
+3. Create a task-owned group without modifying shared groups. Expose meaningful controls with units, bounds, and invalid-input behavior.
+4. Build and evaluate the minimal input-to-output path, then add one stage at a time. Use semantic node/frame names.
+5. Record field domains, component types, transforms, and attribute lifetime.
+6. Estimate instance and topology growth before realization/subdivision. Bound expensive controls and use timeouts.
+7. Keep preview instances where useful; realize an export copy only when required. Joining overlapping geometry is not a Boolean union.
+8. Record external objects/textures and seeds. Scope determinism to graph, inputs, Blender version, and dependencies.
+9. Test default, boundary, and invalid values. Measure actual evaluated dimensions, spacing, counts, and feature response.
+10. Independently audit explicit export meshes with `parametric-tdd-and-qa` and a known-size export round trip.
 
-Define the input geometry, units, coordinate space, controls, expected output
-dimensions/component count, seed, and preview/export budgets. Ask whether repeated
-parts should remain distinct or become a single printable solid.
+## Output and Fallback
 
-## Build an Inspectable Graph
+Return editable graph/project, control table, dependencies, seed/version, preview/export settings, evaluated measurements, and gate results. Include a creation script only when requested.
 
-1. Inspect Blender version and available node identifiers, sockets, and node-group
-   interface APIs. Probe the installed RNA/API instead of assuming socket indices
-   or copying version-specific `group.inputs` recipes.
-2. Create a uniquely named task-owned group on a source copy. Do not mutate a shared
-   node group used by unrelated objects. Expose only meaningful controls with
-   documented ranges and units; keep derived constants inside the graph.
-3. Build a minimal input-to-output path, evaluate it, then add one functional stage
-   at a time. Use semantic node/frame names and explicit links. Bind modifier
-   values through actual interface identifiers, not guessed `Socket_2` keys.
-4. For fields, state the evaluation domain and component: point, face, spline, or
-   instance. Check coordinate transforms and attribute lifetime across conversion
-   nodes. An attribute name alone does not establish values on the output domain.
-5. Keep instances for efficient previews. Realize only the intended export branch
-   or copy when the downstream format/checker requires explicit meshes. Joining
-   overlapping geometry is not a Boolean union or proof of a printable solid.
+If an API or node is unavailable, propose a supported alternative and disclose any changed behavior; otherwise mark the affected deliverable `BLOCKED`.
 
-## Control Cost and Determinism
+### Examples
 
-Estimate growth before evaluation: instance count times source mesh complexity,
-grid resolution, subdivision levels, and nested repetition. Bound user controls
-and distinguish preview from export resolution. Avoid an unbounded realization
-or subdivision merely to inspect a shape. Use tool timeouts for headless work.
-
-Set seeds explicitly for stochastic nodes. Determinism is scoped to the saved
-graph, inputs, Blender version, and dependencies; do not promise stable point
-ordering across versions. Record any external objects, collections, or textures.
-
-## Verify Evaluated Output
-
-Test default, useful boundary, and invalid parameter cases. Compare evaluated
-dimensions, component/instance count, spacing, and feature presence against the
-contract. Verify controls affect their intended features, not just graph values.
-
-For print output, create an explicit evaluated mesh copy and use
-[geometry QA](../parametric-tdd-and-qa/SKILL.md). The bundled scene audit does not
-cover arbitrary instances/non-mesh components automatically. Test a known-size
-STL round trip and check gaps/overlaps after realization or union. Preserve the
-editable graph and source modifiers separately from the flattened export.
-
-## Deliver
-
-Provide the editable `.blend`, graph creation script when requested, control table,
-seed/version, dependency list, preview/export settings, and tested outputs. Report
-evaluation cost measured on the actual scene if performance was an objective.
-If a required node/API is unavailable, offer a supported alternative or mark the
-deliverable blocked rather than inventing a tool or silently changing the model.
+- Input: “Repeat these vents, but the STL has only one.”
+  Output: Inspect instance/export handling, realize a task-owned export copy, verify vent count and openings.
+- Input: “Set the grid resolution extremely high.”
+  Output: Complexity estimate and bounded alternative before costly evaluation.

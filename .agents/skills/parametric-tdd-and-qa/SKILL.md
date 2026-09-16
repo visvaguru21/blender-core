@@ -1,83 +1,63 @@
 ---
 name: parametric-tdd-and-qa
-description: Use when building, changing, reviewing, or releasing OpenSCAD, build123d, or Blender geometry; defines falsifiable feature tests, parameter regressions, export round trips, and artifact-specific quality gates.
+description: >-
+  Use to verify changed or released CAD/Blender geometry, parametric variants, and
+  exports, including “is it really printable?” or “prove the feature exists.”
+  Bind evidence to artifacts; watertightness alone is not specification compliance.
 ---
 
 # Parametric TDD and Geometry QA
 
-Follow `../../AGENTS.md`. Prove that the exported artifact is the requested part,
-not merely a watertight object. Keep evidence tied to its hash and spec revision.
+Follow repository-root `AGENTS.md`.
 
-## Red, Build, Independently Verify
+## Test Before Trust
 
-1. Convert each requirement into an assertion with units, tolerance, and method.
-   Demonstrate a meaningful negative fixture fails: missing hole, open shell,
-   wrong scale, wrong part count, or out-of-range parameter.
-2. Build the smallest geometry satisfying the contract. Separate authoring
-   parameters from triangulation resolution and print settings.
-3. Load the actual exported file in an independent consumer. Reject missing,
-   empty, stale, non-finite, or unreadable artifacts. Inspect scene/assembly
-   transforms and units before flattening multiple objects.
-4. Run the gates below. Retain raw logs and limitations; never turn an unsupported
-   test into a passing result. Re-run affected gates after each repair.
+1. Convert requirements into assertions with units, tolerances, and measurement methods.
+2. Exercise meaningful negative fixtures: missing hole, wrong scale, empty mesh, open shell, invalid parameter, or wrong component count.
+3. Build the smallest valid geometry.
+4. Independently reload the actual export; reject missing, stale, unreadable, empty, or non-finite outputs.
+5. Inspect units and assembly transforms before flattening.
+6. Re-run affected assertions after each geometry/settings change.
 
-| Gate | Evidence required |
+| Gate | Required evidence |
 |---|---|
-| G1 Specification | Correct consumer schema; critical assumptions approved; feasible parameter relationships |
-| G2 Dimensions/features | Measured dimensions and specified features within their individual tolerances; floor/wall sections where relevant |
-| G3 Topology | Nonempty finite mesh, edge incidence, boundary edges, winding, signed volume, degenerates, intended connected components |
-| G4 Manufacturing | Transformed placement and actual profile envelope; wall/overhang assessment with coverage; verified slicing when print-ready is requested |
-| G5 Drawing fidelity | Dimensioned projection compared with source dimensions; file existence is insufficient |
-| G6 Visual fidelity | Correct cameras and nonempty registered masks; multiple views and clearly stated comparison limitations |
+| G1 Specification | Correct schema, approved critical assumptions, feasible constraints |
+| G2 Dimensions/features | Measured dimensions and functional features within tolerances |
+| G3 Topology | Finite nonempty geometry, edge incidence, boundaries, winding, degenerates, components, meaningful volume |
+| G4 Manufacturing | Actual process/envelope fit, relevant walls/overhangs, and verified slicing for print-ready claims |
+| G5 Drawing fidelity | Measured compatible projections against source dimensions |
+| G6 Visual fidelity | Nonempty registered comparisons with appropriate views and limitations |
 
-All printable meshes need G1-G4 regardless of complexity. G5/G6 apply when
-drawings/reference matching are deliverables. Render-only work does not require
-slicing. A required unavailable check is `BLOCKED`; an irrelevant check is
-`NOT_APPLICABLE` with a reason.
+Evaluate G1–G4 for printable deliverables, distinguishing geometry-level manufacturing assessment from completed slicing. Apply G5/G6 when reference fidelity is in scope. Do not require printing gates for rendering-only work.
 
-## Measure the Right Properties
+## Measurement Discipline
 
-- `trimesh.is_watertight`, positive signed volume, and consistent winding are
-  useful but do not prove absence of self-intersections or dimensional accuracy.
-  Do not assume a generic `mesh.is_manifold` property exists.
-- Report measurements before cleanup. Vertex welding, hole filling, remeshing,
-  and degenerate removal can alter features; repair an export copy and remeasure.
-- Test holes by analytic BREP checks, sections, or explicitly validated geometric
-  queries. A nominal parameter name, a smooth render, or correct bounding box is
-  not evidence that a hole, thread, cavity floor, or snap-fit exists.
-- Sampled wall thickness must report method and coverage; a minimum bounding-box
-  extent or nearest-vertex distance is not a wall-thickness certificate.
-- For Blender, inspect evaluated geometry and world transforms, then independently
-  check STL round-trip dimensions. Preserve the editable source modifier stack.
-- Test min/default/max valid parameter sets and coupled boundary cases. Assert
-  invalid combinations fail clearly. Test determinism with fixed seeds and
-  dimensional/feature invariants rather than requiring identical triangulation.
+- Analytic features, sections, or validated queries establish holes and walls; parameter names and bounding boxes do not.
+- Preserve pre-cleanup measurements; repairs can change the part.
+- Report wall and surface sampling coverage.
+- Do not assume `mesh.is_manifold` exists or equate watertightness with self-intersection freedom.
+- Test min/default/max and coupled parameter cases, plus invalid inputs.
+- Scope determinism to dimensional/feature invariants and fixed seeds; identical triangulation is not always required.
 
-## Repository Tools and Limits
+Inspect `docs/REPOSITORY_ANALYSIS.md` and relevant checker source. Verify whether reporter labels measure what they claim, including dimension checks and empty-mask rejection.
 
-Read `../../../docs/REPOSITORY_ANALYSIS.md` before relying on bundled wrappers.
-`tools/model_qa/` has useful topology primitives, but its reporter's G2 label is
-not a dimension comparison. The blueprint drawing checker does not establish
-drawing fidelity, and the silhouette checker accepts empty/empty masks. Neither
-is sufficient release evidence without independent checks.
+Candidate suites, subject to repository inspection:
 
-Run relevant tests explicitly from the repository root:
+    python3 -m pytest tests/test_codegen.py
+    python3 -m pytest tests/print_opt
+    python3 -m unittest discover -s tools/model_qa/tests
 
-```bash
-python3 -m pytest tests/test_codegen.py
-python3 -m pytest tests/print_opt
-python3 -m unittest discover -s tools/model_qa/tests
-```
+String-generation tests do not prove CAD execution. Add a real known-size backend export test when changing a backend.
 
-Dependencies and external CAD tools may be missing. Root pytest configuration
-does not recurse into every QA suite, and codegen string tests do not prove the
-generated source executes. Add a real known-size export test for a changed backend.
+## Output
 
-## Result and Repair Budget
+Return assertion, expected range, observation, method, artifact hash/revision, evidence path, and gate status. Preserve failing evidence and stop after three unsuccessful targeted repairs.
 
-Report assertion, expected range, measured value, method, artifact hash, evidence
-path, and `PASS`/`FAIL`/`BLOCKED`/`NOT_APPLICABLE`. On failure change one suspected
-cause, rebuild to a new revision, and compare. Stop after three unsuccessful
-targeted repairs or earlier if further work requires a user decision. Ship only
-the completion level supported by the evidence; hand slicing to
-`print-performance-audit` when manufacturing verification is required.
+Keep one working `.blend`; new exported/test revisions do not require new live Blender project files.
+
+### Examples
+
+- Input: “QA says G2 passes, but it never measured the bore.”
+  Output: Bore-specific independent assertion; G2 remains blocked until measured.
+- Input: “Both silhouettes are blank and similarity is perfect.”
+  Output: Invalid comparison rejected and negative-fixture regression added.

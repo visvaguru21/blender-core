@@ -1,83 +1,54 @@
 ---
 name: paramacraft-template-authoring
-description: Use when creating or customizing ParamaCraft templates, OpenSCAD Customizer controls, or build123d parameterized models; aligns catalog metadata with executable parameters and tests valid and invalid variants.
+description: >-
+  Use for reusable ParamaCraft templates, OpenSCAD Customizer controls, and build123d
+  parameters, including sliders that do not affect output. Verify catalog/runtime
+  agreement and variants; not generic one-off mesh editing.
 ---
 
 # ParamaCraft Template Authoring
 
-Follow [operating rules](../../AGENTS.md). Use this for reusable template behavior,
-not generic requirements gathering or one-off mesh edits. Resolve design intent
-with [CAD specification](../cad-spec-driven-design/SKILL.md) when needed.
+Follow repository-root `AGENTS.md`.
 
-## Inspect the Actual Contract
+## Inspect the Runtime Contract
 
-Read the relevant template and these repository-root paths before editing:
+Read the actual versions of:
 
-- `src/blender_core/paramacraft/catalog.py`: discovery, metadata, parameter parsing.
-- `src/blender_core/paramacraft/engine.py`: injected variables and export behavior.
-- `src/blender_core/paramacraft/models.py`: supported metadata and parameter types.
-- `src/blender_core/openscad/openscad_parser.py`: Customizer syntax actually parsed.
+- `src/blender_core/paramacraft/catalog.py`
+- `src/blender_core/paramacraft/engine.py`
+- `src/blender_core/paramacraft/models.py`
+- `src/blender_core/openscad/openscad_parser.py`
 
-Built-ins live in `src/blender_core/paramacraft/templates/`; custom templates are
-discovered from the configured user directory. Do not assume dropping a new file
-into the built-in directory registers it: inspect `_load_builtins`. Verify the
-resolved source path, especially when a user template shares a built-in ID.
+Inspect built-in registration, configured user directories, source-path precedence, supported backends, and export behavior. Do not assume a file dropped into the built-in folder is registered.
 
-The engine registers OpenSCAD and build123d, not Blender. Python templates execute
-with unrestricted `exec`; a separate globals dictionary is not a sandbox. Review
-code before running it, use trusted local files, and avoid network exposure.
+Treat Python template execution as unrestricted unless actual isolation proves otherwise. Separate globals dictionaries do not create a sandbox.
 
-## Author a Predictable Template
+## Author and Test
 
-1. Specify the smallest useful controls with names, units, types, defaults, bounds,
-   and dependent constraints. Separate exposed controls from derived geometry.
-2. For OpenSCAD, use supported Customizer comments and `assert` for invalid
-   combinations. Keep compile-time parameters distinct from tessellation controls.
-   Inspect string escaping for user text before passing it through `-D`; argument
-   arrays prevent shell interpolation but do not sanitize OpenSCAD expressions.
-3. For build123d, use simple literal `params.get("name", default)` declarations
-   where metadata extraction expects them. Its regex cannot reliably parse
-   arbitrary Python expressions. Check inferred metadata instead of trusting it.
-4. Validate types before coercion: booleans are not meaningful compartment counts,
-   strings are not automatically numbers, and all dimensions must be finite.
-   Reject unknown keys and invalid coupled parameters rather than silently ignoring
-   them. Current engine default merging alone does not enforce these constraints.
-5. Assign the completed build123d shape to `part`, not an unfinished builder
-   context. Let the executor export it using supplied output paths. Do not embed
-   fixed task paths or launch external programs from template code.
+1. Define meaningful controls, types, units, defaults, bounds, and relational constraints.
+2. Preserve supported metadata syntax. Inspect OpenSCAD Customizer parsing and build123d `params.get("name", default)` extraction behavior.
+3. Validate finite values and types before coercion; reject unknown keys and invalid combinations.
+4. Separate exposed controls from derived geometry and tessellation.
+5. Escape user text for the actual language context. Argument arrays alone do not sanitize OpenSCAD expressions.
+6. Assign the finished build123d shape to `part` when that is the confirmed executor contract. Use supplied export destinations, not fixed task paths.
+7. Test defaults, relevant bounds, coupled boundaries, and invalid inputs. Prove every control changes the intended feature.
+8. Verify catalog metadata against execution and reopened exports.
+9. Inspect supported CLI behavior before using:
 
-Prefer one parameterized geometry definition over duplicated presets. Preserve
-functional features under variation: holes must remain open, floors continuous,
-walls positive, and fillet radii feasible. A template named "threaded" must create
-the requested threads or explicitly state that it does not.
+       python3 scripts/paramacraft.py --help
+       python3 scripts/paramacraft.py list
 
-## Validate the Catalog and Geometry
+10. Treat default-only `qa` and `--print-opt` stage labels as insufficient variant/optimization evidence. Start a server only when requested; prefer confirmed loopback binding.
 
-Use fresh task revision directories and record template source hash plus the
-complete merged parameters. Test defaults, each important bound, coupled boundary
-cases, and invalid inputs. For each exposed control, verify the intended geometric
-or text change occurs; changing a slider without changing its feature is a failure.
+## Output
 
-Check catalog labels/types/defaults against actual execution and reloaded exports.
-Use [geometry QA](../parametric-tdd-and-qa/SKILL.md) for feature assertions. The CLI
-`qa` command builds defaults, so it does not replace variant regression tests.
-OpenSCAD does not create genuine STEP; only list outputs that actually exist.
+Return requested template/configuration changes, controls and constraints, source hash, tested parameter matrix, actual exports/previews, measured gates, and missing dependencies.
 
-From the repository root, inspect the supported CLI before running builds:
+OpenSCAD does not establish genuine STEP output. A “threaded” template needs tested threads or explicit omission.
 
-```bash
-python3 scripts/paramacraft.py --help
-python3 scripts/paramacraft.py list
-```
+### Examples
 
-This CLI imports more dependencies than listing alone needs; report missing
-dependencies instead of inventing a successful catalog check. For Studio, use
-`serve --host 127.0.0.1` if a local server is requested. In UI testing, confirm
-rapid parameter changes cannot display a stale result as the latest variant.
-
-## Deliver
-
-Return the reusable template, any required catalog metadata, controls/constraints,
-tested parameter matrix, measured results, and representative previews. Handoff
-to [print audit](../print-performance-audit/SKILL.md) for manufacturing claims.
-Do not use the current `--print-opt` wrapper's stage label as optimization proof.
+- Input: “The compartment slider changes but the mesh doesn't.”
+  Output: Catalog-to-runtime parameter trace and geometric response regression.
+- Input: “Allow any wall thickness.”
+  Output: Finite/type validation and relational constraints that reject collapsed cavities.

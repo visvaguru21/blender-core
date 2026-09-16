@@ -1,70 +1,50 @@
 ---
 name: print-failure-diagnosis
-description: Use when diagnosing failed FDM prints such as warping, poor first layers, stringing, layer shifts, weak bonding, or missing features; correlates photos and actual job settings to bounded experiments without treating heuristics as confirmed causes.
+description: >-
+  Use after observed FDM defects such as warping, stringing, shifts, poor bonding,
+  missing details, or failed fit. Rank evidence-backed hypotheses and small tests;
+  not preprint certification or autonomous printer operation.
 ---
 
 # Print Failure Diagnosis
 
-Follow [operating rules](../../AGENTS.md). Use this after an observed print defect,
-not as a substitute for preprint [slicing audit](../print-performance-audit/SKILL.md).
-Photos suggest hypotheses; they rarely prove a single root cause.
+Follow repository-root `AGENTS.md`.
 
-## Establish What Actually Happened
+## Establish Evidence
 
-Identify the exact printed G-code/project and source hashes, machine/nozzle,
-material and conditioning, profiles, orientation, plate type, supports, and time
-or layer of failure. Ask for relevant photos, slicer layer views, messages, and
-whether the defect repeats at the same location. Distinguish a missing modeled
-feature from a slicing omission and from a physical printing failure.
+Identify exact G-code/project/source, machine/nozzle, material conditioning, profiles, orientation, plate, supports, onset layer/time, and repetition pattern. Request relevant photos, layer views, messages, or measurements.
 
-For collision, overheating, smoke, or electrical/mechanical danger, stop automated
-experiments and recommend safe shutdown and manufacturer guidance. Do not bypass
-interlocks, invent maintenance procedures, or modify firmware to mask a defect.
-Never start a printer job without explicit authorization.
+Distinguish modeled-feature absence, slicer omission, and physical failure.
 
-## Form Competing Hypotheses
+For smoke, overheating, collision, or electrical/mechanical danger, stop experiments and recommend safe shutdown and manufacturer guidance. Do not bypass interlocks, improvise hazardous maintenance, or start jobs without authorization.
 
-| Symptom | Plausible causes | Cheapest useful check |
+## Diagnose and Test
+
+| Symptom | Candidate causes | First discriminating evidence |
 |---|---|---|
-| Poor first layer | Contamination, leveling/offset, extrusion, wrong plate/profile | First-layer paths, plate/profile identity, observed deposition |
-| Lifted corners/warping | Thermal gradients, geometry, adhesion, cooling | When/where lift starts; compare contact area and material guidance |
-| Stringing | Moisture, temperature, travel/retraction, oozing | Conditioning history and small controlled travel test |
-| Weak bonding/under-extrusion | Flow limit, obstruction, temperature, material, orientation | Actual speed/flow and fracture/deposition evidence |
-| Layer shifts | Collision, adhesion loss, motion fault, aggressive dynamics | Shift onset, obstructions and machine errors |
-| Missing walls/details | Invalid source, too-small geometry, path generation | Compare source sections with the exact sliced layer |
-| Dimensional fit failure | Geometry, compensation, orientation, process bias | Measure the interface and use a representative fit coupon |
+| Poor first layer | Plate/profile, contamination, leveling, extrusion | Actual paths and deposition |
+| Warping | Thermal gradients, adhesion, geometry, cooling | Lift onset and contact area |
+| Stringing | Moisture, temperature, travel/retraction | Conditioning and controlled travel test |
+| Weak bonding | Flow, obstruction, temperature, orientation | Deposition/fracture and flow evidence |
+| Shifts | Collision, adhesion loss, motion fault | Onset and machine messages |
+| Missing details | Source defect, thin geometry, path generation | Source sections versus sliced layer |
+| Fit failure | Geometry, compensation, process bias | Interface measurements and coupons |
 
-Do not prescribe universal temperatures, retraction distances, cleaning solvents,
-or strength ratios. Stay within the specific printer, plate, and material maker's
-guidance. A repeated failure in history establishes correlation, not its cause.
+Rank plausible causes with supporting and counter-evidence. Change one factor with a predicted observable outcome and abort criteria, using a small representative test where possible.
 
-## Run a Bounded Experiment
+Stay within printer, plate, and material guidance. Do not prescribe universal temperatures, solvents, retraction, or strength ratios.
 
-Choose one likely cause and one change with a predicted observable outcome. Use a
-small representative coupon or safe partial test if it preserves the relevant
-failure conditions. Record the baseline, changed factor, expected signal, settings,
-and abort criteria. Keep other variables fixed and preserve original profiles.
+Obtain real observations after authorized tests. Stop after three unsuccessful targeted tests or earlier for safety, cost, or missing evidence.
 
-Inspect source geometry and actual G-code first when the problem is deterministic
-at one feature. Do not repeatedly change hardware settings to compensate for a
-missing floor or unsupported island. Use
-[mesh repair](../mesh-repair-and-retopology/SKILL.md) or
-[fit calibration](../fdm-fit-calibration/SKILL.md) when the evidence points there.
+Inspect `optimizer/job_store.py` before relying on its filtering/persistence. Verify readback; stored suggestions are not a trained adaptive controller.
 
-After each authorized test, obtain the real observation and compare it with the
-prediction. No available physical result means the diagnosis remains provisional.
-Stop after three unsuccessful targeted tests or earlier for safety, cost, or missing
-evidence; do not spiral into arbitrary profile changes.
+## Output
 
-## Keep Honest History
+Return symptom/job identity, ranked hypotheses, proposed/executed tests, raw observations, demonstrated correction if any, applicability limits, and next useful check. No physical observation means a provisional diagnosis.
 
-`optimizer/job_store.py` stores feedback and generates simple text suggestions;
-it is not a trained adaptive controller. Its current insight filtering uses material
-without reliably isolating the requested printer, and persistence errors can be
-silent. Do not treat its advice as a calibrated fix or its save call as proof that
-the record persisted. Keep raw task evidence separately and verify readback if used.
+### Examples
 
-Deliver the observed symptom, ranked hypotheses with supporting/counter-evidence,
-tests and results, selected correction if demonstrated, and remaining uncertainty.
-Scope the conclusion to the actual machine/material/process. A corrected print
-does not establish structural qualification for the part.
+- Input: “One wall disappears at exactly the same place every print.”
+  Output: Compare source section and exact sliced layer before changing temperature.
+- Input: “There was smoke from the printer.”
+  Output: Stop experimentation and give safe-shutdown/manufacturer-guidance direction.
