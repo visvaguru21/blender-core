@@ -40,6 +40,8 @@
 !tests/**
 !tools/
 !tools/**
+!rfl-core/
+!rfl-core/**
 
 # ── Allow core root files ────────────────────────────────────────────────────
 !.gitignore
