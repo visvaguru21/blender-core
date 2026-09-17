@@ -21,6 +21,11 @@ dev = [
     "black",
     "pylint"
 ]
+reconstruction = [
+    "build123d",
+    "pydantic>=2.0",
+    "pillow"
+]
 
 [tool.pytest.ini_options]
 pythonpath = [

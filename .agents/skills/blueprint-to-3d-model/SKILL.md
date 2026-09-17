@@ -17,6 +17,7 @@ Follow repository-root `AGENTS.md`.
 3. Resolve consequential unknowns before manufacture; label reversible conceptual assumptions.
 4. Select the route:
    - Dimensioned mechanical solids or STEP: explicit supported BREP authoring.
+   - Opt-in BREP reconstruction workflow: For thin-walled containers/enclosures with multi-view references, invoke the verified build123d pipeline via `python3 -m blender_core.reconstruction.cli --spec <spec.json>`. See `docs/RECONSTRUCTION_MODE.md`.
    - Existing template: inspect and customize that template.
    - Organic/approximate geometry: Blender with declared scale.
    - Photo plus precise CAD: use the image as reference, then rebuild constrained features.
