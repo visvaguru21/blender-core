@@ -19,7 +19,7 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
     { id: 'overview', label: 'Overview & Scope', icon: Compass },
     { id: 'features', label: 'Feature Matrix', icon: LayoutGrid, count: '27' },
     { id: 'doctor', label: 'System Doctor', icon: Activity, badge: doctorStatus },
-    { id: 'skills', label: '14 Skills', icon: Cpu, count: '14' },
+    { id: 'skills', label: 'Skills', icon: Cpu, count: overview?.skills_count },
     { id: 'lithophane', label: 'Lithophane Studio', icon: Sparkles, tag: 'v2.0' },
     { id: 'benchmarks', label: 'Benchmarks', icon: Gauge, count: '10' },
     { id: 'artifacts', label: 'Artifacts', icon: FolderGit2 },
@@ -139,7 +139,7 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
           }}>
             <CheckCircle2 size={13} color="#10b981" />
             <span style={{ fontWeight: 600, color: '#f8fafc' }}>
-              {overview?.test_collection_count ?? 94}
+              {overview?.test_collection_count ?? '—'}
             </span>
             <span style={{ color: '#94a3b8' }}>tests collected</span>
           </div>

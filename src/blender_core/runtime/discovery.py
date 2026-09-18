@@ -12,8 +12,17 @@ import subprocess
 import sys
 from typing import Any, Dict, Iterable, Optional, Tuple
 
+from blender_core.mcp.bridge_protocol import (
+    BRIDGE_HOST,
+    BRIDGE_PORT,
+    BRIDGE_PROTOCOL,
+    BridgeClient,
+    BridgeError,
+)
+
 
 DEFAULT_SERVICES = {
+    "blender_bridge": (BRIDGE_HOST, BRIDGE_PORT),
     "reference_bridge": ("127.0.0.1", 8765),
     "paramacraft_studio": ("127.0.0.1", 8766),
     "optimizer_api": ("127.0.0.1", 8080),
@@ -88,6 +97,31 @@ def _service_fact(host: str, port: int) -> Dict[str, Any]:
     return {"host": host, "port": port, "available": available}
 
 
+def _blender_bridge_fact(host: str, port: int) -> Dict[str, Any]:
+    fact: Dict[str, Any] = {
+        "host": host,
+        "port": port,
+        "available": False,
+        "protocol": BRIDGE_PROTOCOL,
+    }
+    client = BridgeClient(
+        host=host,
+        port=port,
+        connect_timeout=0.25,
+        request_timeout=0.5,
+    )
+    try:
+        reply = client.call("ping")
+        fact["available"] = reply == "pong"
+        if reply != "pong":
+            fact["error"] = "Bridge handshake returned an unexpected response"
+    except BridgeError as error:
+        fact["error"] = str(error)
+    finally:
+        client.close()
+    return fact
+
+
 def _repository_revision(repo_root: Path) -> Optional[str]:
     try:
         process = subprocess.run(
@@ -131,7 +165,11 @@ def discover_capabilities(
             for name in python_packages
         },
         "services": {
-            name: _service_fact(host, port)
+            name: (
+                _blender_bridge_fact(host, port)
+                if name == "blender_bridge"
+                else _service_fact(host, port)
+            )
             for name, (host, port) in service_candidates.items()
         },
     }

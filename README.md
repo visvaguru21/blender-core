@@ -19,7 +19,7 @@ but is not part of the supported product path.
 
 For the supported boundary and retired workflow list, see [Supported Scope](docs/SCOPE.md).
 For the audited architecture and implementation limitations, see [Repository Analysis](docs/REPOSITORY_ANALYSIS.md). OpenCode loads
-the project instructions and 13 skills through `opencode.json` when launched
+the project instructions and the current skill registry through `opencode.json` when launched
 from this directory. Restart OpenCode after changing skill/configuration files.
 See the [Skill Selection Guide](docs/SKILLS_GUIDE.md) for scopes and example prompts,
 including template authoring, Geometry Nodes, product rendering, mesh repair,
@@ -30,6 +30,34 @@ For local usage, you can install the core Python package in editable mode:
 ```bash
 pip install -e .
 ```
+
+Install the supported MCP boundary and configure one shared local token before
+starting either endpoint:
+
+```bash
+pip install -e ".[mcp]"
+export BLENDER_CORE_BRIDGE_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+blender-core-mcp
+```
+
+Start Blender from an environment containing the same
+`BLENDER_CORE_BRIDGE_TOKEN`, then register or run
+`src/blender_core/mcp/blender_bridge_server.py` inside that trusted Blender
+session. The bridge listens only on `127.0.0.1:9877`, uses the versioned
+`blender-core.bridge.v1` protocol, and rejects requests without the token. It
+executes authorized Python with Blender's process privileges; authentication is
+not process or filesystem isolation.
+
+The optional developer dashboard also defaults to loopback and generates a
+separate mutation token when one is not supplied:
+
+```bash
+python scripts/web_ui.py
+```
+
+Paste the printed token into the dashboard footer before starting a mutation
+job. Set `BLENDER_CORE_DASHBOARD_TOKEN` or pass `--auth-token` for a stable
+development token.
 
 The incremental runtime architecture and its explicit remaining limitations are
 tracked in [Implementation Status](docs/IMPLEMENTATION_STATUS.md).

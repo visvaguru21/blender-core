@@ -115,11 +115,13 @@ export default function OverviewTab({ overview, setActiveTab }) {
           <span style={{ color: '#94a3b8', fontSize: 12, fontWeight: 600 }}>LIVE TESTS COLLECTED</span>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ fontSize: 28, fontWeight: 800, color: '#10b981' }}>
-              {overview?.test_collection_count ?? 94}
+              {overview?.test_collection_count ?? 'Unavailable'}
             </span>
-            <span style={{ fontSize: 12, color: '#64748b' }}>via pytest -q</span>
+            <span style={{ fontSize: 12, color: '#64748b' }}>via pytest --collect-only -q</span>
           </div>
-          <span style={{ color: '#94a3b8', fontSize: 11 }}>Computed dynamically at request time</span>
+          <span style={{ color: '#94a3b8', fontSize: 11 }}>
+            {overview?.test_collection_status === 'AVAILABLE' ? 'Computed dynamically' : 'Collection unavailable; no fallback count shown'}
+          </span>
         </div>
 
         <div style={{
@@ -134,11 +136,11 @@ export default function OverviewTab({ overview, setActiveTab }) {
           <span style={{ color: '#94a3b8', fontSize: 12, fontWeight: 600 }}>REGISTERED SKILLS</span>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ fontSize: 28, fontWeight: 800, color: '#38bdf8' }}>
-              {overview?.skills_count ?? 13}
+              {overview?.skills_count ?? '—'}
             </span>
             <span style={{ fontSize: 12, color: '#64748b' }}>in .agents/skills/</span>
           </div>
-          <span style={{ color: '#94a3b8', fontSize: 11 }}>11 active, 1 experimental, 1 reference</span>
+          <span style={{ color: '#94a3b8', fontSize: 11 }}>Derived from the capability registry</span>
         </div>
 
         <div style={{

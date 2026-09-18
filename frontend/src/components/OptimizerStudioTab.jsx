@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { apiFetch } from '../api'
 
 const INTENTS = [
   { value: 'functional', label: 'Functional / Structural' },
@@ -112,7 +113,7 @@ export default function OptimizerStudioTab() {
     setStatus('Computing AI slicer settings & explainable overrides…')
     setIsProcessing(true)
     try {
-      const res = await fetch('/api/optimize', {
+      const res = await apiFetch('/api/optimize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -151,7 +152,7 @@ export default function OptimizerStudioTab() {
         },
         features: []
       }
-      const res = await fetch('/api/generate', {
+      const res = await apiFetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(cadSpec)
@@ -189,7 +190,7 @@ export default function OptimizerStudioTab() {
     formData.append('job_id', currentJobId)
 
     try {
-      const res = await fetch('/api/analyze-mesh', {
+      const res = await apiFetch('/api/analyze-mesh', {
         method: 'POST',
         body: formData
       })
@@ -197,7 +198,7 @@ export default function OptimizerStudioTab() {
       if (!res.ok) throw new Error(data.error || 'Mesh analysis failed')
       setMeshReport(data)
 
-      const orientRes = await fetch('/api/optimize-orientation', {
+      const orientRes = await apiFetch('/api/optimize-orientation', {
         method: 'POST',
         body: formData
       })
@@ -222,7 +223,7 @@ export default function OptimizerStudioTab() {
     setStatus('Executing automated slicing pipeline…')
     setIsProcessing(true)
     try {
-      const res = await fetch('/api/slice', {
+      const res = await apiFetch('/api/slice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -250,7 +251,7 @@ export default function OptimizerStudioTab() {
     setError('')
     setStatus('Recording print outcome in adaptive history…')
     try {
-      const res = await fetch(`/api/jobs/${currentJobId}/feedback`, {
+      const res = await apiFetch(`/api/jobs/${currentJobId}/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

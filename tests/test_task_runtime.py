@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 
 from blender_core.runtime import (
@@ -85,6 +86,158 @@ class TaskRuntimeTests(unittest.TestCase):
         )
         runtime.transition(LifecyclePhase.SHIP, "test", "test")
         self.assertEqual(runtime.state.current_phase, LifecyclePhase.SHIP)
+
+    def test_changed_artifact_bytes_block_ship(self):
+        runtime, root = self.make_runtime()
+        manifest = runtime.write_json_artifact(
+            "verified.json", {"width_mm": 20}, actor="test", command_or_tool="test"
+        )
+        evidence = runtime.record_evidence(
+            EvidenceProvenance.MEASURED,
+            "Measured registered artifact",
+            actor="test",
+            command_or_tool="test",
+            artifact_id=manifest.artifact_id,
+            measurement={"width_mm": 20.0},
+        )
+        runtime.record_gate(
+            GateResult(
+                gate_id="G2", requirement_id="width", result=GateStatus.PASS,
+                evidence_ids=[evidence.evidence_id], evaluator="test",
+                measurement_method="fixture", tolerances={"width_mm": 0.1},
+            ),
+            actor="test", command_or_tool="test",
+        )
+        artifact_path = root / manifest.path
+        artifact_path.write_text('{"width_mm": 99}\n', encoding="utf-8")
+        self.assertTrue(
+            any("bytes changed" in item for item in runtime.ship_blockers())
+        )
+
+    def test_required_completion_gate_cannot_be_downgraded(self):
+        runtime, _ = self.make_runtime()
+        runtime.update_task(
+            actor="test",
+            command_or_tool="test",
+            completion_criteria=[{
+                "gate_id": "G2", "requirement_id": "width", "required": True,
+            }],
+        )
+        evidence = runtime.record_evidence(
+            EvidenceProvenance.MEASURED,
+            "Measured width",
+            actor="test",
+            command_or_tool="test",
+            measurement={"width_mm": 20.0},
+        )
+        with self.assertRaises(GateError):
+            runtime.record_gate(
+                GateResult(
+                    gate_id="G2", requirement_id="width", result=GateStatus.FAIL,
+                    evidence_ids=[evidence.evidence_id], evaluator="test",
+                    measurement_method="fixture", failure_reason="outside tolerance",
+                    required=False,
+                ),
+                actor="test", command_or_tool="test",
+            )
+
+    def test_requirement_change_invalidates_existing_gates(self):
+        runtime, _ = self.make_runtime()
+        evidence = runtime.record_evidence(
+            EvidenceProvenance.MEASURED,
+            "Measured width",
+            actor="test",
+            command_or_tool="test",
+            measurement={"width_mm": 20.0},
+        )
+        runtime.record_gate(
+            GateResult(
+                gate_id="G2", requirement_id="width", result=GateStatus.PASS,
+                evidence_ids=[evidence.evidence_id], evaluator="test",
+                measurement_method="fixture",
+            ),
+            actor="test", command_or_tool="test",
+        )
+        self.assertEqual(len(runtime.state.gates), 1)
+        runtime.update_task(
+            actor="test",
+            command_or_tool="test",
+            requirements=[{"id": "width", "value_mm": 25.0}],
+        )
+        self.assertEqual(runtime.state.gates, [])
+
+    def test_concurrent_mutations_are_serialized(self):
+        runtime, root = self.make_runtime()
+        stores = [
+            type(runtime.store)(
+                runtime.store.task_id,
+                root,
+                root / "artifacts",
+            )
+            for _ in range(12)
+        ]
+        errors = []
+
+        def update(index):
+            try:
+                stores[index].mutate(
+                    "thread_update",
+                    "test",
+                    "test",
+                    lambda state: state.assumptions.append({"index": index}),
+                )
+            except Exception as exc:  # pragma: no cover - assertion reports details.
+                errors.append(exc)
+
+        threads = [threading.Thread(target=update, args=(index,)) for index in range(12)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+
+        self.assertEqual(errors, [])
+        state = runtime.state
+        self.assertEqual(state.state_revision, 12)
+        self.assertEqual(len(state.assumptions), 12)
+        transitions = [
+            (event.input_revision, event.output_revision)
+            for event in runtime.store.load_events()[1:]
+        ]
+        self.assertEqual(transitions, [(index, index + 1) for index in range(12)])
+
+    def test_interrupted_commit_is_recovered_without_duplicate_events(self):
+        runtime, _ = self.make_runtime()
+        store = runtime.store
+        append_event_once = store._append_event_once
+
+        def interrupt_after_state_write(_event):
+            raise RuntimeError("simulated interruption")
+
+        store._append_event_once = interrupt_after_state_write
+        try:
+            with self.assertRaisesRegex(RuntimeError, "simulated interruption"):
+                store.mutate(
+                    "interrupted_update",
+                    "test",
+                    "test",
+                    lambda state: state.assumptions.append({"recovered": True}),
+                )
+        finally:
+            store._append_event_once = append_event_once
+
+        self.assertTrue(store.transaction_path.is_file())
+        recovered = store.load_state()
+        self.assertEqual(recovered.state_revision, 1)
+        self.assertEqual(recovered.assumptions, [{"recovered": True}])
+        self.assertFalse(store.transaction_path.exists())
+        events = store.load_events()
+        self.assertEqual([event.event_type for event in events], [
+            "task_created",
+            "interrupted_update",
+        ])
+
+        store.load_state()
+        self.assertEqual(len(store.load_events()), 2)
 
     def test_pass_gate_rejects_assumption_only_evidence(self):
         runtime, _ = self.make_runtime()

@@ -198,6 +198,7 @@ class GateResult(ContractRecord):
     tolerances: Dict[str, Any] = field(default_factory=dict)
     failure_reason: Optional[str] = None
     required: bool = True
+    verification_context_sha256: Optional[str] = None
     evaluated_at: str = field(default_factory=utc_now)
     schema_version: str = SCHEMA_VERSION
 
@@ -347,4 +348,3 @@ class TaskState(ContractRecord):
         data = dict(data)
         data["current_phase"] = LifecyclePhase(data["current_phase"])
         return cls(**data)
-

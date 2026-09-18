@@ -1,44 +1,9 @@
 import json
-import socket
-import base64
-from typing import Optional
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("blender-core-copilot")
+from .bridge_protocol import BridgeClient
 
-# Bridge client to connect to the Blender TCP server
-class BridgeClient:
-    def __init__(self, host="127.0.0.1", port=9876):
-        self.host = host
-        self.port = port
-        self.conn = None
-        self.req_id = 0
-        
-    def connect(self):
-        if self.conn:
-            return
-        self.conn = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.conn.connect((self.host, self.port))
-        
-    def call(self, method: str, params: dict = None) -> dict:
-        self.connect()
-        self.req_id += 1
-        req = {
-            "id": self.req_id,
-            "method": method,
-            "params": params or {}
-        }
-        self.conn.sendall((json.dumps(req) + "\\n").encode("utf-8"))
-        
-        # Read response
-        f = self.conn.makefile("r", encoding="utf-8")
-        line = f.readline()
-        if not line:
-            raise Exception("Connection closed by bridge")
-        res = json.loads(line)
-        if "error" in res:
-            raise Exception(res["error"])
-        return res.get("result")
+mcp = FastMCP("blender-core-copilot")
 
 bridge = BridgeClient()
 
@@ -83,5 +48,9 @@ def blender_scene() -> str:
     except Exception as e:
         return json.dumps({"success": False, "error": str(e)})
 
-if __name__ == "__main__":
+def main() -> None:
     mcp.run()
+
+
+if __name__ == "__main__":
+    main()

@@ -5,10 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 import os
-import resource
+import secrets
 import shutil
 import subprocess
-from typing import Iterable, List, Optional, Sequence
+from typing import Any, Iterable, Mapping, Optional, Sequence
+
+try:
+    import resource
+except ImportError:  # pragma: no cover - exercised on Windows CI.
+    resource = None
 
 
 class WorkspacePathError(ValueError):
@@ -17,6 +22,48 @@ class WorkspacePathError(ValueError):
 
 class CommandPolicyError(PermissionError):
     """Raised when a process is not included in an explicit command allowlist."""
+
+
+def token_is_authorized(headers: Mapping[str, Any], expected_token: Optional[str]) -> bool:
+    """Constant-time check for the dashboard's mutation API token."""
+    if not expected_token:
+        return False
+    supplied = str(headers.get("X-Blender-Core-Token", ""))
+    authorization = str(headers.get("Authorization", ""))
+    if authorization.startswith("Bearer "):
+        supplied = authorization[len("Bearer "):]
+    return bool(supplied) and secrets.compare_digest(supplied, expected_token)
+
+
+def bounded_content_length(
+    headers: Mapping[str, Any],
+    max_bytes: int,
+    require_body: bool = False,
+) -> int:
+    """Validate a fixed-length request before a handler reads its body.
+
+    ``OverflowError`` is reserved for the HTTP 413 case; malformed framing uses
+    ``ValueError``.  Chunked bodies are intentionally unsupported by this small
+    development server.
+    """
+    if headers.get("Transfer-Encoding"):
+        raise ValueError("Transfer-Encoding is not supported; send Content-Length")
+    raw_length = headers.get("Content-Length")
+    if raw_length is None:
+        if require_body:
+            raise ValueError("Content-Length is required")
+        return 0
+    try:
+        length = int(raw_length)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Content-Length must be an integer") from exc
+    if length < 0:
+        raise ValueError("Content-Length cannot be negative")
+    if require_body and length == 0:
+        raise ValueError("Request body is required")
+    if length > max_bytes:
+        raise OverflowError("Request body exceeds {0} byte limit".format(max_bytes))
+    return length
 
 
 def resolve_in_scope(root: Path, candidate: Path, must_exist: bool = False) -> Path:
@@ -58,27 +105,49 @@ class CommandPolicy:
     cpu_seconds: Optional[int] = None
     max_memory_bytes: Optional[int] = None
     _allowed: set = field(init=False, repr=False)
+    _allowed_names: set = field(init=False, repr=False)
+    _allowed_paths: set = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         self._allowed = {str(item) for item in self.allowed_executables}
         if not self._allowed:
             raise ValueError("Command allowlist cannot be empty")
+        self._allowed_names = {
+            item for item in self._allowed
+            if not os.path.isabs(item) and os.sep not in item
+        }
+        self._allowed_paths = {
+            os.path.realpath(item) for item in self._allowed if os.path.isabs(item)
+        }
+        for name in self._allowed_names:
+            resolved = shutil.which(name)
+            if resolved:
+                self._allowed_paths.add(os.path.realpath(resolved))
 
     def validate(self, command: Sequence[str]) -> None:
         if not command:
             raise CommandPolicyError("Command cannot be empty")
         executable = command[0]
-        basename = os.path.basename(executable)
-        resolved = shutil.which(executable) if not os.path.isabs(executable) else executable
-        candidates = {executable, basename}
-        if resolved:
-            candidates.add(os.path.realpath(resolved))
-        if not candidates.intersection(self._allowed):
+        explicit_path = os.path.isabs(executable) or os.sep in executable
+        resolved = (
+            os.path.realpath(executable)
+            if explicit_path
+            else shutil.which(executable)
+        )
+        resolved_path = os.path.realpath(resolved) if resolved else None
+        allowed = (
+            resolved_path in self._allowed_paths
+            if explicit_path
+            else executable in self._allowed_names and resolved_path in self._allowed_paths
+        )
+        if not allowed:
             raise CommandPolicyError(
                 "Executable is not allowlisted: {0}".format(executable)
             )
 
     def _limit_resources(self) -> None:
+        if resource is None:
+            raise CommandPolicyError("Process resource limits are unavailable on this platform")
         if self.cpu_seconds is not None:
             resource.setrlimit(resource.RLIMIT_CPU, (self.cpu_seconds, self.cpu_seconds))
         if self.max_memory_bytes is not None:
@@ -94,6 +163,12 @@ class CommandPolicy:
         capture_output: bool = True,
     ) -> subprocess.CompletedProcess:
         self.validate(command)
+        if resource is None and (
+            self.cpu_seconds is not None or self.max_memory_bytes is not None
+        ):
+            raise CommandPolicyError(
+                "Process resource limits are unavailable on this platform"
+            )
         return subprocess.run(
             list(command),
             cwd=str(cwd) if cwd else None,
@@ -102,7 +177,7 @@ class CommandPolicy:
             shell=False,
             check=False,
             timeout=self.timeout_seconds,
-            preexec_fn=self._limit_resources if (
+            preexec_fn=self._limit_resources if resource is not None and (
                 self.cpu_seconds is not None or self.max_memory_bytes is not None
             ) else None,
         )
@@ -161,4 +236,3 @@ def run_command_in_policy(
     """Execute a command validated by CommandPolicy within an optional scoped workspace."""
     p = policy or default_command_policy()
     return p.run(command, cwd=cwd, capture_output=capture_output)
-

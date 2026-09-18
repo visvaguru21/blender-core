@@ -67,6 +67,8 @@ __pycache__/
 venv/
 env/
 .venv/
+*.egg-info/
+build/
 node_modules/
 dist/
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { apiFetch } from '../api'
 import {
   Gauge,
   Play,
@@ -57,7 +58,7 @@ export default function BenchmarksTab() {
   const startBenchmark = async (benchmarkId) => {
     setError('')
     try {
-      const res = await fetch('/api/repo/benchmarks/run', {
+      const res = await apiFetch('/api/repo/benchmarks/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ benchmark_id: benchmarkId })

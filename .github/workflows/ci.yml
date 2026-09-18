@@ -1,45 +1,134 @@
-name: CI - Blueprint to 3D Model & QA
+name: CI - Supported Blender Path
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
-  build-and-test:
-    name: Lint & Unit Tests
+  core-tests:
+    name: Core, transport, security, and runtime tests
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.11"
+          cache: pip
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgl1 libglu1-mesa
-
-      - name: Install Python dependencies
+      - name: Install supported test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r .agents/skills/blueprint-to-3d-model/requirements.txt
-          pip install -e tools/model_qa
+          python -m pip install -e ".[dev,mcp,dashboard]"
+          python -m pip install -r .agents/skills/blueprint-to-3d-model/requirements.txt
+          python -m pip install -e tools/model_qa
 
-      - name: Lint Skill Bundle
+      - name: Validate skill bundle and environment discovery
         run: |
           python .agents/skills/blueprint-to-3d-model/scripts/lint_skill.py
-
-      - name: Run Doctor Preflight
-        run: |
           python .agents/skills/blueprint-to-3d-model/scripts/doctor.py
 
-      - name: Run model_qa Unit Tests
+      - name: Run supported-path regression tests
         run: |
-          python -m unittest discover tools/model_qa/tests
+          python -m pytest -q \
+            tests/mcp/test_blender_bridge_protocol.py \
+            tests/test_developer_web_api.py \
+            tests/test_runtime_hardening.py \
+            tests/test_task_runtime.py \
+            tests/test_package_resources.py \
+            tests/test_web_ui_security.py \
+            tests/test_evaluators.py \
+            tests/test_benchmark_execution.py \
+            tests/test_skill_workflow.py
+
+      - name: Run separately owned model QA tests
+        run: python -m unittest discover tools/model_qa/tests -v
+
+  package-smoke:
+    name: Wheel resource and entry-point smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Build wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel
+
+      - name: Install wheel outside checkout
+        run: |
+          python -m venv /tmp/blender-core-wheel-smoke
+          WHEEL_PATH=$(find dist -maxdepth 1 -name 'blender_core-*.whl' -print -quit)
+          /tmp/blender-core-wheel-smoke/bin/python -m pip install "${WHEEL_PATH}[mcp]"
+
+      - name: Verify packaged schemas, data, and command metadata
+        working-directory: /tmp
+        run: |
+          /tmp/blender-core-wheel-smoke/bin/python - <<'PY'
+          from importlib import metadata, resources
+          from blender_core.runtime.schema import load_schema
+
+          assert load_schema("task_state")["title"] == "TaskState"
+          root = resources.files("blender_core")
+          assert root.joinpath("spec/part_spec.schema.json").is_file()
+          assert root.joinpath("data/design-rules.json").is_file()
+          assert root.joinpath("paramacraft/templates/desk_organizer.scad").is_file()
+          scripts = [
+              item for item in metadata.entry_points(group="console_scripts")
+              if item.name == "blender-core-mcp"
+          ]
+          assert len(scripts) == 1
+          print("WHEEL_SMOKE_PASS")
+          PY
+
+  frontend-build:
+    name: Developer dashboard build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build dashboard
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+  blender-smoke:
+    name: Blender 4.2.0 scene-preservation smoke test
+    runs-on: ubuntu-24.04
+    env:
+      BLENDER_VERSION: "4.2.0"
+      BLENDER_SHA256: "4f4fd7646af01f6fee9d420408318381a6e52571268eb7cf9cd5033bd9e7a359"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned Blender release
+        run: |
+          curl --fail --silent --show-error --location \
+            --output /tmp/blender.tar.xz \
+            "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum --check --strict
+          tar --extract --file /tmp/blender.tar.xz --directory /tmp
+          /tmp/blender-${BLENDER_VERSION}-linux-x64/blender --version
+
+      - name: Run known-size export and scene-preservation fixture
+        env:
+          BLENDER_BIN: /tmp/blender-4.2.0-linux-x64/blender
+        run: python -m unittest discover -s tests -p test_skill_workflow.py -v

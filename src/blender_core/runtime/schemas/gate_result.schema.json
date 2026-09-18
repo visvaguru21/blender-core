@@ -7,6 +7,8 @@
     "schema_version": {"const": "1.0"}, "gate_id": {"type": "string"}, "requirement_id": {"type": "string"},
     "result": {"enum": ["PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"]}, "evidence_ids": {"type": "array", "items": {"type": "string"}},
     "evaluator": {"type": "string"}, "measurement_method": {"type": "string"}, "tolerances": {"type": "object"},
-    "failure_reason": {"type": ["string", "null"]}, "required": {"type": "boolean"}, "evaluated_at": {"type": "string"}
+    "failure_reason": {"type": ["string", "null"]}, "required": {"type": "boolean"},
+    "verification_context_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "evaluated_at": {"type": "string"}
   }, "additionalProperties": true
 }

@@ -28,7 +28,7 @@ _DEFAULTS: Dict[str, Dict[str, Any]] = {
     "blender-verified-workflow": {
         "lifecycle_roles": ["BUILD", "VERIFY"], "intents": ["blender", "scene", "mesh"],
         "geometry_types": ["mesh", "organic"], "manufacturing_methods": ["render", "fdm"],
-        "required_tools": ["blender"], "required_services": [], "input_artifacts": ["blend", "stl", "obj"], "output_artifacts": ["stl", "evidence-view"],
+        "required_tools": ["blender"], "required_services": ["blender_bridge"], "input_artifacts": ["blend", "stl", "obj"], "output_artifacts": ["stl", "evidence-view"],
         "risk_level": "medium", "estimated_cost": "medium", "expected_latency": "medium", "failure_categories": ["BLENDER", "MESH", "DIMENSION"], "recovery_strategies": ["checkpoint", "round-trip-export"],
     },
     "parametric-tdd-and-qa": {
@@ -64,13 +64,13 @@ _DEFAULTS: Dict[str, Dict[str, Any]] = {
     "blender-geometry-nodes": {
         "lifecycle_roles": ["BUILD", "VERIFY"], "intents": ["geometry-nodes", "procedural"],
         "geometry_types": ["mesh", "procedural"], "manufacturing_methods": ["render", "fdm"],
-        "required_tools": ["blender"], "required_services": [], "input_artifacts": ["blend"], "output_artifacts": ["blend", "stl"],
+        "required_tools": ["blender"], "required_services": ["blender_bridge"], "input_artifacts": ["blend"], "output_artifacts": ["blend", "stl"],
         "risk_level": "medium", "estimated_cost": "medium", "expected_latency": "medium", "failure_categories": ["BLENDER", "MESH"], "recovery_strategies": ["evaluate-instances", "bound-complexity"],
     },
     "blender-product-rendering": {
         "lifecycle_roles": ["BUILD", "REVIEW"], "intents": ["render", "product-image", "turntable"],
         "geometry_types": ["mesh", "scene"], "manufacturing_methods": ["render"],
-        "required_tools": ["blender"], "required_services": [], "input_artifacts": ["blend", "mesh"], "output_artifacts": ["png", "turntable"],
+        "required_tools": ["blender"], "required_services": ["blender_bridge"], "input_artifacts": ["blend", "mesh"], "output_artifacts": ["png", "turntable"],
         "risk_level": "low", "estimated_cost": "medium", "expected_latency": "medium", "failure_categories": ["BLENDER"], "recovery_strategies": ["preview-render", "preserve-geometry"],
     },
     "mesh-repair-and-retopology": {
@@ -94,7 +94,7 @@ _DEFAULTS: Dict[str, Dict[str, Any]] = {
     "lithophane-generation": {
         "lifecycle_roles": ["BUILD", "VERIFY", "REVIEW"], "intents": ["lithophane", "photo", "backlit"],
         "geometry_types": ["mesh"], "manufacturing_methods": ["fdm", "render"],
-        "required_tools": ["blender"], "required_services": [], "input_artifacts": ["reference-image", "part-spec"], "output_artifacts": ["stl", "3mf", "evidence-view"],
+        "required_tools": ["blender"], "required_services": ["blender_bridge"], "input_artifacts": ["reference-image", "part-spec"], "output_artifacts": ["stl", "3mf", "evidence-view"],
         "risk_level": "medium", "estimated_cost": "medium", "expected_latency": "medium", "failure_categories": ["BLENDER", "MESH", "DIMENSION"], "recovery_strategies": ["error-diffusion", "add-buttress"],
     },
     "reinforcement-learning-cad": {

@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import secrets
 import sys
 import tempfile
 import uuid
@@ -50,6 +51,19 @@ from blender_core.runtime.web_api import (
     get_lithophane_filaments,
     get_lithophane_presets,
     generate_lithophane_job,
+)
+from blender_core.runtime.security import (
+    WorkspacePathError,
+    bounded_content_length,
+    resolve_in_scope,
+    token_is_authorized,
+)
+
+
+FRONTEND_DIST_ROOT = (WORKSPACE_ROOT / "frontend" / "dist").resolve()
+ARTIFACTS_ROOT = (WORKSPACE_ROOT / "artifacts").resolve()
+MAX_REQUEST_BODY_BYTES = int(
+    os.environ.get("BLENDER_CORE_MAX_REQUEST_BYTES", str(32 * 1024 * 1024))
 )
 
 
@@ -135,6 +149,8 @@ POST /api/jobs/{id}/feedback -> Record print failure/success outcomes
 
 
 class Handler(BaseHTTPRequestHandler):
+    auth_token = os.environ.get("BLENDER_CORE_DASHBOARD_TOKEN")
+
     def do_HEAD(self):
         self.do_GET()
 
@@ -202,9 +218,13 @@ class Handler(BaseHTTPRequestHandler):
             fname = "bambu_settings.json" if fmt == "bambu_json" else "prusa_config.ini"
             self._send_file(content.encode("utf-8"), mime, fname)
         elif path.startswith("/artifacts/"):
-            rel = path.lstrip("/")
-            full_path = (WORKSPACE_ROOT / rel).resolve()
-            if full_path.is_file() and str(full_path).startswith(str(WORKSPACE_ROOT)):
+            rel = urllib.parse.unquote(path[len("/artifacts/"):])
+            try:
+                full_path = resolve_in_scope(ARTIFACTS_ROOT, Path(rel), must_exist=True)
+            except (WorkspacePathError, OSError, ValueError):
+                self._json({"error": "Artifact file not found"}, 404)
+                return
+            if full_path.is_file():
                 ext = full_path.suffix.lower()
                 mime = MIME_TYPES.get(ext, "application/octet-stream")
                 with open(full_path, "rb") as f:
@@ -220,15 +240,21 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             # Static files from frontend/dist (SPA support)
-            frontend_dist = os.path.join(os.path.dirname(root), "frontend", "dist")
-            if os.path.isdir(frontend_dist):
-                rel_path = path.lstrip("/")
-                target_file = os.path.join(frontend_dist, rel_path) if rel_path else os.path.join(frontend_dist, "index.html")
-                if not os.path.isfile(target_file):
-                    target_file = os.path.join(frontend_dist, "index.html")
+            if FRONTEND_DIST_ROOT.is_dir():
+                rel_path = urllib.parse.unquote(path.lstrip("/"))
+                try:
+                    target_file = resolve_in_scope(
+                        FRONTEND_DIST_ROOT,
+                        Path(rel_path) if rel_path else Path("index.html"),
+                    )
+                except (WorkspacePathError, OSError, ValueError):
+                    self._json({"error": "Static file not found"}, 404)
+                    return
+                if not target_file.is_file():
+                    target_file = FRONTEND_DIST_ROOT / "index.html"
 
-                if os.path.isfile(target_file):
-                    ext = os.path.splitext(target_file)[1].lower()
+                if target_file.is_file():
+                    ext = target_file.suffix.lower()
                     mime = MIME_TYPES.get(ext, "application/octet-stream")
                     with open(target_file, "rb") as f:
                         data = f.read()
@@ -242,6 +268,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        if not self._authorized():
+            return self._json({"error": "Authentication required"}, 401)
+        try:
+            self._content_length(require_body=True)
+        except ValueError as exc:
+            return self._json({"error": str(exc)}, 400)
+        except OverflowError as exc:
+            return self._json({"error": str(exc)}, 413)
 
         if path == "/api/repo/benchmarks/run":
             return self._run_benchmark_async()
@@ -365,8 +400,7 @@ class Handler(BaseHTTPRequestHandler):
     def _form_generate(self):
         """Backwards-compatible form POST CAD generator."""
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            body = self.rfile.read(length).decode("utf-8", errors="replace")
+            body = self._read_body().decode("utf-8", errors="replace")
             data = {}
             for line in body.split("&"):
                 if "=" in line:
@@ -394,8 +428,7 @@ class Handler(BaseHTTPRequestHandler):
         """Analyze raw mesh binary or multipart STL."""
         try:
             content_type = self.headers.get("Content-Type", "")
-            length = int(self.headers.get("Content-Length", 0))
-            raw_body = self.rfile.read(length)
+            raw_body = self._read_body()
 
             job_id = str(uuid.uuid4())[:8]
             printer_key = "generic_04_nozzle"
@@ -445,8 +478,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _repair_mesh(self):
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            raw_body = self.rfile.read(length)
+            raw_body = self._read_body()
             with tempfile.NamedTemporaryFile(delete=False, suffix=".stl") as in_tmp:
                 in_tmp.write(raw_body)
                 in_path = in_tmp.name
@@ -460,8 +492,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _optimize_orientation(self):
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            raw_body = self.rfile.read(length)
+            raw_body = self._read_body()
             with tempfile.NamedTemporaryFile(delete=False, suffix=".stl") as tmp:
                 tmp.write(raw_body)
                 tmp_path = tmp.name
@@ -517,14 +548,26 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": f"Feedback submission failed: {exc}"}, 400)
 
     def _read_json(self):
-        length = int(self.headers.get("Content-Length", 0))
-        if length <= 0:
-            raise ValueError("Request body is required.")
-        raw = self.rfile.read(length).decode("utf-8")
+        raw = self._read_body().decode("utf-8")
         try:
             return json.loads(raw)
         except json.JSONDecodeError as exc:
             raise ValueError(f"Invalid JSON format: {exc.msg}") from exc
+
+    def _authorized(self):
+        return token_is_authorized(self.headers, self.auth_token)
+
+    def _content_length(self, require_body=False):
+        return bounded_content_length(
+            self.headers, MAX_REQUEST_BODY_BYTES, require_body=require_body
+        )
+
+    def _read_body(self):
+        length = self._content_length(require_body=True)
+        body = self.rfile.read(length)
+        if len(body) != length:
+            raise ValueError("Request body ended before Content-Length bytes were received")
+        return body
 
     def _send(self, body, mime):
         encoded = body.encode("utf-8")
@@ -559,10 +602,18 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description="Unified CAD, Lithophane & Print Optimizer Server")
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument(
+        "--auth-token",
+        default=os.environ.get("BLENDER_CORE_DASHBOARD_TOKEN"),
+        help="Bearer/X-Blender-Core-Token value; generated when omitted",
+    )
     args = parser.parse_args()
-    server = HTTPServer(("", args.port), Handler)
-    print(f"Serving at http://localhost:{args.port}")
+    Handler.auth_token = args.auth_token or secrets.token_urlsafe(32)
+    server = HTTPServer((args.host, args.port), Handler)
+    print(f"Serving at http://{args.host}:{args.port}")
+    print("Mutation API token: {0}".format(Handler.auth_token))
     server.serve_forever()
 
 

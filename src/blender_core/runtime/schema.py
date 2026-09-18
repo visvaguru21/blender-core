@@ -8,7 +8,7 @@ from typing import Any, Dict, Iterable, List, Tuple
 
 try:
     from jsonschema import Draft7Validator
-except ImportError:  # The runtime still performs the important local checks.
+except ImportError:  # pragma: no cover - clean-install smoke tests require it.
     Draft7Validator = None
 
 
@@ -41,12 +41,7 @@ def load_schema(contract_name: str) -> Dict[str, Any]:
 
 
 def validate_contract(contract_name: str, value: Any) -> None:
-    """Validate a serialised contract without making jsonschema mandatory.
-
-    The fallback deliberately enforces top-level required fields and the schema
-    version.  Projects that install ``jsonschema`` also receive full Draft 7
-    validation, matching the existing PartSpec validator.
-    """
+    """Validate a serialised contract with the packaged Draft 7 schema."""
     data = value.to_dict() if hasattr(value, "to_dict") else value
     if not isinstance(data, dict):
         raise ContractValidationError("{0} must be an object".format(contract_name))
@@ -63,7 +58,9 @@ def validate_contract(contract_name: str, value: Any) -> None:
             )
         )
     if Draft7Validator is None:
-        return
+        raise ContractValidationError(
+            "jsonschema is required for strict runtime contract validation"
+        )
     errors = sorted(Draft7Validator(schema).iter_errors(data), key=lambda error: list(error.path))
     if errors:
         formatted = []

@@ -213,6 +213,18 @@ class TaskRuntime:
         selected_backend: Optional[str] = None,
         completion_criteria: Optional[List[Dict[str, Any]]] = None,
     ) -> TaskState:
+        invalidate_gates = any(
+            value is not None
+            for value in (
+                objective,
+                requirements,
+                assumptions,
+                constraints,
+                selected_backend,
+                completion_criteria,
+            )
+        )
+
         def mutate(state: TaskState) -> None:
             if objective is not None:
                 state.objective = objective
@@ -226,8 +238,16 @@ class TaskRuntime:
                 state.selected_backend = selected_backend
             if completion_criteria is not None:
                 state.completion_criteria = completion_criteria
+            if invalidate_gates:
+                state.gates = []
 
-        updated, _ = self.store.mutate("task_updated", actor, command_or_tool, mutate)
+        updated, _ = self.store.mutate(
+            "task_updated",
+            actor,
+            command_or_tool,
+            mutate,
+            payload={"verification_invalidated": invalidate_gates},
+        )
         self.store.write_legacy_projection(updated)
         return updated
 
@@ -338,6 +358,14 @@ class TaskRuntime:
         command_or_tool: str,
     ) -> GateResult:
         current = self.state
+        gate_key = (gate.gate_id, gate.requirement_id)
+        required_criteria = {
+            (item.get("gate_id"), item.get("requirement_id"))
+            for item in current.completion_criteria
+            if item.get("required", True)
+        }
+        if gate_key in required_criteria and not gate.required:
+            raise GateError("A required completion criterion cannot be recorded as optional")
         known_evidence = {item.get("evidence_id"): item for item in current.evidence}
         unknown_evidence = [item for item in gate.evidence_ids if item not in known_evidence]
         if unknown_evidence:
@@ -356,6 +384,7 @@ class TaskRuntime:
             raise GateError("A NOT_APPLICABLE gate requires an applicability reason")
         if gate.result in {GateStatus.FAIL, GateStatus.BLOCKED} and not gate.failure_reason:
             raise GateError("A failing or blocked gate requires a reason")
+        gate.verification_context_sha256 = self._verification_context_hash(current)
         validate_contract("gate_result", gate)
 
         def mutate(state: TaskState) -> None:
@@ -483,23 +512,84 @@ class TaskRuntime:
             key = (criterion.get("gate_id"), criterion.get("requirement_id"))
             if key not in gates:
                 blockers.append("Missing required gate {0}/{1}".format(*key))
+            elif not gates[key].get("required", True):
+                blockers.append("Required gate {0}/{1} was downgraded to optional".format(*key))
+        expected_context = self._verification_context_hash(state)
+        manifests = {item.get("artifact_id"): item for item in state.artifacts}
+        evidence = {item.get("evidence_id"): item for item in state.evidence}
         for gate in state.gates:
             if not gate.get("required", True):
                 continue
             status = gate.get("result")
             label = "{0}/{1}".format(gate.get("gate_id"), gate.get("requirement_id"))
+            if gate.get("verification_context_sha256") != expected_context:
+                blockers.append("Required gate {0} was evaluated against stale requirements".format(label))
+                continue
             if status in {GateStatus.FAIL.value, GateStatus.BLOCKED.value}:
                 blockers.append("Required gate {0} is {1}".format(label, status))
                 continue
             if status == GateStatus.PASS.value:
-                evidence = {item.get("evidence_id"): item for item in state.evidence}
                 supported = [
                     evidence.get(evidence_id, {}).get("provenance")
                     for evidence_id in gate.get("evidence_ids", [])
                 ]
                 if not any(item in _DIRECT_EVIDENCE for item in supported):
                     blockers.append("Required PASS gate {0} lacks sufficient direct evidence".format(label))
+                for evidence_id in gate.get("evidence_ids", []):
+                    item = evidence.get(evidence_id, {})
+                    artifact_id = item.get("artifact_id")
+                    if not artifact_id:
+                        continue
+                    manifest = manifests.get(artifact_id)
+                    if not manifest:
+                        blockers.append(
+                            "Required PASS gate {0} references a missing artifact".format(label)
+                        )
+                        continue
+                    expected_sha = manifest.get("sha256")
+                    if item.get("artifact_sha256") != expected_sha:
+                        blockers.append(
+                            "Required PASS gate {0} evidence is for stale artifact bytes".format(label)
+                        )
+                        continue
+                    try:
+                        artifact_path = resolve_in_scope(
+                            self.store.workspace_root,
+                            Path(manifest.get("path", "")),
+                            must_exist=True,
+                        )
+                        actual_sha = self._sha256_file(artifact_path)
+                    except (OSError, ValueError):
+                        blockers.append(
+                            "Required PASS gate {0} artifact is missing or out of scope".format(label)
+                        )
+                        continue
+                    if actual_sha != expected_sha:
+                        blockers.append(
+                            "Required PASS gate {0} artifact bytes changed after verification".format(label)
+                        )
         return blockers
+
+    @staticmethod
+    def _verification_context_hash(state: TaskState) -> str:
+        payload = {
+            "objective": state.objective,
+            "requirements": state.requirements,
+            "assumptions": state.assumptions,
+            "constraints": state.constraints,
+            "selected_backend": state.selected_backend,
+            "completion_criteria": state.completion_criteria,
+        }
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+        return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _sha256_file(path: Path) -> str:
+        digest = hashlib.sha256()
+        with path.open("rb") as artifact_file:
+            for block in iter(lambda: artifact_file.read(1024 * 1024), b""):
+                digest.update(block)
+        return digest.hexdigest()
 
     def _repository_revision(self) -> Optional[str]:
         try:

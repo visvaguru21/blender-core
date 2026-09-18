@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { apiFetch } from '../api'
 import {
   Sparkles,
   Layers,
@@ -158,7 +159,7 @@ export default function LithophaneStudioTab() {
     }
 
     try {
-      const res = await fetch('/api/lithophane/generate', {
+      const res = await apiFetch('/api/lithophane/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: imageBase64, spec }),

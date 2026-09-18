@@ -25,14 +25,14 @@ BENCHMARK_JOBS: Dict[str, Dict[str, Any]] = {}
 BENCHMARK_LOCK = threading.Lock()
 
 # Cached test count to prevent running pytest on every overview poll
-_TEST_COUNT_CACHE: Dict[str, Any] = {"count": 86, "timestamp": 0.0}
+_TEST_COUNT_CACHE: Dict[str, Any] = {"count": None, "timestamp": 0.0}
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def get_test_collection_count(repo_root: Path) -> int:
+def get_test_collection_count(repo_root: Path) -> Optional[int]:
     """Dynamically get the live pytest collection count with a 30s cache."""
     now = time.time()
     if now - _TEST_COUNT_CACHE["timestamp"] < 30.0:
@@ -57,7 +57,9 @@ def get_test_collection_count(repo_root: Path) -> int:
     except Exception:
         pass
 
-    return _TEST_COUNT_CACHE["count"]
+    _TEST_COUNT_CACHE["count"] = None
+    _TEST_COUNT_CACHE["timestamp"] = now
+    return None
 
 
 def get_repo_overview(repo_root: Path) -> Dict[str, Any]:
@@ -97,6 +99,7 @@ def get_repo_overview(repo_root: Path) -> Dict[str, Any]:
         "git_revision": git_rev,
         "git_branch": git_branch,
         "test_collection_count": test_count,
+        "test_collection_status": "AVAILABLE" if test_count is not None else "UNAVAILABLE",
         "skills_count": skills_count,
         "benchmarks_count": benchmarks_count,
         "cad_backends": ["blender", "openscad", "build123d", "fusion"],
@@ -635,28 +638,60 @@ def list_benchmark_jobs() -> List[Dict[str, Any]]:
 
 
 def get_repo_tools_blender(repo_root: Path) -> Dict[str, Any]:
-    """Live discovery of installed Blender MCP tool schemas and procedural automation scripts."""
+    """Report checked-in MCP tools plus a real Blender bridge handshake."""
     repo_root = Path(repo_root).resolve()
 
-    # Authoritative source for Blender MCP tool schemas:
-    mcp_dir = Path.home() / ".gemini" / "antigravity-ide" / "mcp" / "blender"
+    # The checked-in MCP server is the portable source of truth.  Parse it rather
+    # than importing the optional MCP dependency or a workstation-specific cache.
+    import ast
+    from blender_core.mcp.bridge_protocol import (
+        BRIDGE_HOST,
+        BRIDGE_PORT,
+        BRIDGE_PROTOCOL,
+        BridgeClient,
+        BridgeError,
+    )
+
+    mcp_source = repo_root / "src" / "blender_core" / "mcp" / "blender_server.py"
     mcp_tools = []
-    if mcp_dir.is_dir():
-        for schema_file in sorted(mcp_dir.glob("*.json")):
-            try:
-                schema_data = json.loads(schema_file.read_text(encoding="utf-8"))
+    if mcp_source.is_file():
+        try:
+            tree = ast.parse(mcp_source.read_text(encoding="utf-8"), filename=str(mcp_source))
+            for node in tree.body:
+                if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                is_tool = any(
+                    isinstance(decorator, ast.Call)
+                    and isinstance(decorator.func, ast.Attribute)
+                    and isinstance(decorator.func.value, ast.Name)
+                    and decorator.func.value.id == "mcp"
+                    and decorator.func.attr == "tool"
+                    for decorator in node.decorator_list
+                )
+                if not is_tool:
+                    continue
                 mcp_tools.append({
-                    "tool_name": schema_file.stem,
-                    "description": schema_data.get("description", ""),
-                    "schema_path": str(schema_file),
-                    "parameters": schema_data.get("parameters", {}),
+                    "tool_name": node.name,
+                    "description": ast.get_docstring(node) or "",
+                    "source_path": str(mcp_source.relative_to(repo_root)),
+                    "parameters": [argument.arg for argument in node.args.args],
                 })
-            except Exception:
-                mcp_tools.append({
-                    "tool_name": schema_file.stem,
-                    "description": "",
-                    "schema_path": str(schema_file),
-                })
+        except (OSError, SyntaxError):
+            mcp_tools = []
+
+    bridge_status = {
+        "host": BRIDGE_HOST,
+        "port": BRIDGE_PORT,
+        "protocol": BRIDGE_PROTOCOL,
+        "available": False,
+    }
+    bridge = BridgeClient(connect_timeout=0.25, request_timeout=0.5)
+    try:
+        bridge_status["available"] = bridge.call("ping") == "pong"
+    except BridgeError as error:
+        bridge_status["error"] = str(error)
+    finally:
+        bridge.close()
 
     # Authoritative source for Blender automation scripts:
     scripts_dir = repo_root / "scripts" / "blender"
@@ -682,7 +717,8 @@ def get_repo_tools_blender(repo_root: Path) -> Dict[str, Any]:
     return {
         "mcp_tools_count": len(mcp_tools),
         "mcp_tools": mcp_tools,
-        "mcp_schemas_source": str(mcp_dir),
+        "mcp_schemas_source": str(mcp_source.relative_to(repo_root)),
+        "bridge": bridge_status,
         "blender_scripts_count": len(blender_scripts),
         "blender_scripts": blender_scripts,
         "scripts_source": str(scripts_dir.relative_to(repo_root)),

@@ -13,7 +13,10 @@ import LithophaneStudioTab from './components/LithophaneStudioTab'
 export default function App() {
   const [activeTab, setActiveTab] = useState('overview')
   const [overview, setOverview] = useState(null)
-  const [doctorStatus, setDoctorStatus] = useState('OK')
+  const [doctorStatus, setDoctorStatus] = useState('UNKNOWN')
+  const [apiToken, setApiToken] = useState(
+    () => window.localStorage.getItem('blender_core_token') || ''
+  )
 
   useEffect(() => {
     fetchOverview()
@@ -28,6 +31,15 @@ export default function App() {
       }
     } catch (err) {
       console.error('Failed to load overview:', err)
+    }
+  }
+
+  const updateApiToken = (value) => {
+    setApiToken(value)
+    if (value) {
+      window.localStorage.setItem('blender_core_token', value)
+    } else {
+      window.localStorage.removeItem('blender_core_token')
     }
   }
 
@@ -67,7 +79,18 @@ export default function App() {
           <div>
             <strong style={{ color: '#94a3b8' }}>blender-core</strong> • Autonomous 3D Modeling Automation & Verification Engine
           </div>
-          <div style={{ display: 'flex', gap: 16 }}>
+          <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              API token
+              <input
+                type="password"
+                value={apiToken}
+                onChange={(event) => updateApiToken(event.target.value)}
+                placeholder="Paste startup token"
+                aria-label="Dashboard mutation API token"
+                style={{ width: 180, padding: '5px 8px', margin: 0 }}
+              />
+            </label>
             <span>Authoritative Scope: <span style={{ color: '#38bdf8' }}>Blender MCP</span></span>
             <span>CLI: <code style={{ color: '#cbd5e1' }}>scripts/cad.py</code></span>
             <span>Environment: <code style={{ color: '#cbd5e1' }}>scripts/doctor.py</code></span>

@@ -34,8 +34,12 @@ def test_get_repo_overview(repo_root):
     assert "authorized development tooling" in overview["scope_exception"]
     assert overview["skills_count"] == 21
     assert overview["benchmarks_count"] == 10
-    assert isinstance(overview["test_collection_count"], int)
-    assert overview["test_collection_count"] >= 86
+    assert overview["test_collection_status"] in {"AVAILABLE", "UNAVAILABLE"}
+    if overview["test_collection_status"] == "AVAILABLE":
+        assert isinstance(overview["test_collection_count"], int)
+        assert overview["test_collection_count"] > 0
+    else:
+        assert overview["test_collection_count"] is None
     assert len(overview["gates"]) == 4
     gate_ids = [g["id"] for g in overview["gates"]]
     assert gate_ids == ["G1", "G2", "G3", "G4"]
@@ -145,7 +149,13 @@ def test_async_benchmark_job_lifecycle(repo_root):
 
 def test_get_repo_tools_blender(repo_root):
     tools = get_repo_tools_blender(repo_root)
-    assert tools["mcp_tools_count"] >= 29
+    assert tools["mcp_tools_count"] == 3
+    assert {item["tool_name"] for item in tools["mcp_tools"]} == {
+        "blender_call", "blender_python", "blender_scene",
+    }
+    assert tools["mcp_schemas_source"] == "src/blender_core/mcp/blender_server.py"
+    assert tools["bridge"]["protocol"] == "blender-core.bridge.v1"
+    assert isinstance(tools["bridge"]["available"], bool)
     assert tools["blender_scripts_count"] >= 16
     assert len(tools["mcp_tools"]) == tools["mcp_tools_count"]
     assert len(tools["blender_scripts"]) == tools["blender_scripts_count"]

@@ -68,6 +68,8 @@ Before consequential edits, save the current working project and preserve a reco
 
 Prefer a discovered, functioning live Blender bridge for interactive edits. Use headless execution for approved batch work or bridge failure, operating on task-owned saved inputs. Avoid simultaneous live/headless writes. Reconcile the result before replacing the active project; never load stale headless output over newer scene edits.
 
+Keep routine Blender control operations to the fewest meaningful MCP round trips. Prefer atomic project tools and batched mutations when their returned result contains the evidence needed for the request. In a live MCP session, use the home-file workflow for a new project; factory settings can unload the bridge add-on.
+
 Record input/output paths, SHA-256 hashes, revisions, tool versions, parameters, commands, units, transforms, profile identities, and evidence paths. If a field cannot be obtained, mark it unavailable.
 
 Use these gate states:
