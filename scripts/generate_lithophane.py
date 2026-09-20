@@ -56,7 +56,7 @@ def main():
     parser.add_argument("--min-thick", type=float, default=0.8, help="Minimum printable thickness in mm")
     parser.add_argument("--max-thick", type=float, default=3.0, help="Maximum shadow thickness in mm")
     parser.add_argument("--layer-height", type=float, default=0.08, help="Slicer layer height in mm (0.08, 0.12)")
-    parser.add_argument("--pitch", type=float, default=0.15, help="Mesh sampling pitch in mm")
+    parser.add_argument("--pitch", type=float, default=0.25, help="Mesh sampling pitch in mm (use 0.15 or 0.10 for finer, slower output)")
     parser.add_argument("--filament", type=str, default="generic_lithophane_pla_white", help="Filament profile ID")
     parser.add_argument("--gamma", type=float, default=2.0, help="Optical gamma compensation power")
     parser.add_argument("--aspect-mode", choices=[AspectMode.PRESERVE.value, AspectMode.CROP.value], default="preserve", help="Preserve the full photo or center-crop it")

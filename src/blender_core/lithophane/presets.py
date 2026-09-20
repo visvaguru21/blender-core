@@ -24,7 +24,7 @@ def _spec(**overrides: Any) -> Dict[str, Any]:
         "min_thickness_mm": 0.8,
         "max_thickness_mm": 3.0,
         "layer_height_mm": 0.08,
-        "pitch_mm": 0.15,
+        "pitch_mm": 0.25,
         "filament_id": "generic_lithophane_pla_white",
         "optical_gamma": 2.0,
         "aspect_mode": AspectMode.PRESERVE,

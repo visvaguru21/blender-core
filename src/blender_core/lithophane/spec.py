@@ -100,7 +100,9 @@ class LithophaneSpec:
     min_thickness_mm: float = 0.8
     max_thickness_mm: float = 3.0
     layer_height_mm: float = 0.08
-    pitch_mm: float = 0.15
+    # 0.25 mm is the reliable default for a 90x120 mm panel; finer sampling
+    # remains available explicitly but increases mesh size and render memory.
+    pitch_mm: float = 0.25
 
     # Optical DSP settings
     filament_id: str = "generic_lithophane_pla_white"

@@ -25,7 +25,7 @@ export default function LithophaneStudioTab() {
   const [minThick, setMinThick] = useState(0.8)
   const [maxThick, setMaxThick] = useState(3)
   const [layerHeight, setLayerHeight] = useState(0.08)
-  const [pitchMm, setPitchMm] = useState(0.15)
+  const [pitchMm, setPitchMm] = useState(0.25)
   const [borderWidth, setBorderWidth] = useState(3)
   const [filamentId, setFilamentId] = useState('generic_lithophane_pla_white')
   const [gamma, setGamma] = useState(2)
@@ -266,7 +266,7 @@ export default function LithophaneStudioTab() {
           </div>
           <details style={{ marginTop: 14, color: '#cbd5e1' }}><summary>Advanced processing</summary>
             <div style={{ display: 'grid', gap: 10, marginTop: 12, fontSize: 12 }}>
-              <label>Sampling<select value={pitchMm} onChange={e => { setPitchMm(Number(e.target.value)); setActivePreset(null) }} style={field}><option value=".25">Draft — 0.25 mm</option><option value=".15">Standard — 0.15 mm</option><option value=".1">Fine — 0.10 mm</option></select></label>
+              <label>Sampling<select value={pitchMm} onChange={e => { setPitchMm(Number(e.target.value)); setActivePreset(null) }} style={field}><option value=".35">Draft — 0.35 mm</option><option value=".25">Standard — 0.25 mm (recommended)</option><option value=".15">Fine — 0.15 mm (slow)</option><option value=".1">Very fine — 0.10 mm (slowest)</option></select></label>
               <label>Planned slicer layer height<select value={layerHeight} onChange={e => { setLayerHeight(Number(e.target.value)); setActivePreset(null) }} style={field}><option value=".08">0.08 mm</option><option value=".12">0.12 mm</option><option value=".16">0.16 mm</option></select></label>
               <label><input type="checkbox" checked={enableDeconv} onChange={e => { setEnableDeconv(e.target.checked); setActivePreset(null) }} /> Experimental deconvolution</label>
               <label><input type="checkbox" checked={enableDither} onChange={e => { setEnableDither(e.target.checked); setActivePreset(null) }} /> Experimental thickness quantization</label>
