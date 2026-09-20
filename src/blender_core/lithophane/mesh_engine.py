@@ -75,6 +75,10 @@ def _build_grid_quad_faces(rows: int, cols: int, offset_front: int, offset_back:
         wall_left_1, wall_left_2,
         wall_right_1, wall_right_2,
     ])
+    # Surface grids and boundary walls are generated independently. Reverse
+    # the boundary walls so every shared edge has opposite traversal direction.
+    boundary_start = 4 * (rows - 1) * (cols - 1)
+    faces[boundary_start:] = faces[boundary_start:][:, [0, 2, 1]]
     return faces.astype(np.int32)
 
 
@@ -82,23 +86,27 @@ def apply_frame_border(
     thickness_grid: np.ndarray,
     spec: LithophaneSpec,
 ) -> np.ndarray:
-    """Modifies perimeter border pixels to create a solid structural frame."""
-    if spec.mount_type in (MountType.NONE,):
+    """Add a frame outside the image grid so photo pixels are never overwritten."""
+    if spec.mount_type == MountType.NONE or spec.border_width_mm <= 0.0:
         return thickness_grid
 
-    grid = thickness_grid.copy()
-    rows, cols = grid.shape
-    border_px_x = max(1, int(round(spec.border_width_mm / spec.pitch_mm)))
-    border_px_y = max(1, int(round(spec.border_width_mm / spec.pitch_mm)))
-
     frame_t = max(spec.max_thickness_mm, spec.frame_thickness_mm)
+    border_px = max(1, int(math.ceil(spec.border_width_mm / spec.pitch_mm)))
+    return np.pad(
+        thickness_grid,
+        ((border_px, border_px), (border_px, border_px)),
+        mode="constant",
+        constant_values=frame_t,
+    )
 
-    grid[0:border_px_y, :] = frame_t
-    grid[rows - border_px_y:rows, :] = frame_t
-    grid[:, 0:border_px_x] = frame_t
-    grid[:, cols - border_px_x:cols] = frame_t
 
-    return grid
+def _open_panel_dimensions(spec: LithophaneSpec) -> Tuple[float, float]:
+    if spec.mount_type == MountType.FRAME_BORDER and spec.border_width_mm > 0.0:
+        return (
+            spec.width_mm + 2.0 * spec.border_width_mm,
+            spec.height_mm + 2.0 * spec.border_width_mm,
+        )
+    return spec.width_mm, spec.height_mm
 
 
 def generate_flat_mesh(
@@ -113,11 +121,12 @@ def generate_flat_mesh(
     """
     grid = apply_frame_border(thickness_grid, spec)
     rows, cols = grid.shape
+    panel_width, panel_height = _open_panel_dimensions(spec)
 
     # Physical coordinates
-    x_coords = np.linspace(0.0, spec.width_mm, cols, dtype=np.float64)
+    x_coords = np.linspace(0.0, panel_width, cols, dtype=np.float64)
     # Standing upright: row 0 is top (Z = height), row rows-1 is bottom (Z = 0)
-    z_coords = np.linspace(spec.height_mm, 0.0, rows, dtype=np.float64)
+    z_coords = np.linspace(panel_height, 0.0, rows, dtype=np.float64)
 
     x_grid, z_grid = np.meshgrid(x_coords, z_coords)
 
@@ -136,6 +145,8 @@ def generate_flat_mesh(
         offset_front=0,
         offset_back=num_verts_per_surface,
     )
+    # The planar surface winding points inward; reverse the corrected shell.
+    faces = faces[:, [0, 2, 1]]
 
     # Apply anti-wobble buttress ribs if enabled and aspect ratio qualifies
     aspect_ratio = spec.height_mm / max(1.0, spec.width_mm)
@@ -163,15 +174,18 @@ def generate_curved_arc_mesh(
     """
     grid = apply_frame_border(thickness_grid, spec)
     rows, cols = grid.shape
+    panel_width, panel_height = _open_panel_dimensions(spec)
 
     # Calculate arc angle and radius
     arc_angle_rad = math.radians(spec.arc_angle_deg)
-    radius = spec.radius_mm
+    # v2 width is the visible image width. Derive the inner radius from the
+    # complete arc (image plus external frame), avoiding a conflicting width.
+    radius = panel_width / arc_angle_rad
 
     # Verify self-standing equilibrium: CoG check
     # Minimum arc angle for stability: >= 60 degrees
     theta_coords = np.linspace(-arc_angle_rad / 2.0, arc_angle_rad / 2.0, cols, dtype=np.float64)
-    z_coords = np.linspace(spec.height_mm, 0.0, rows, dtype=np.float64)
+    z_coords = np.linspace(panel_height, 0.0, rows, dtype=np.float64)
 
     theta_grid, z_grid = np.meshgrid(theta_coords, z_coords)
 
@@ -278,6 +292,8 @@ def generate_cylinder_mesh(
         rim_top_1, rim_top_2,
         rim_bot_1, rim_bot_2,
     ])[:, [0, 2, 1]].astype(np.int32)
+    rim_start = len(faces) - (4 * cols)
+    faces[rim_start:] = faces[rim_start:][:, [0, 2, 1]]
 
     return vertices, faces
 
@@ -349,6 +365,8 @@ def generate_globe_mesh(
         top_1, top_2,
         bot_1, bot_2,
     ]).astype(np.int32)
+    rim_start = len(faces) - (4 * cols)
+    faces[rim_start:] = faces[rim_start:][:, [0, 2, 1]]
 
     return vertices, faces
 
@@ -396,7 +414,7 @@ def _attach_buttress_fins(
             [0, 3, 5], [0, 5, 2],
             # Slanted rear face
             [1, 2, 5], [1, 5, 4],
-        ], dtype=np.int32) + base_idx
+        ], dtype=np.int32)[:, [0, 2, 1]] + base_idx
 
         new_v_list.append(v_wedge)
         new_f_list.append(f_wedge)

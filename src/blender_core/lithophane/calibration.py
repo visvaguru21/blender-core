@@ -60,7 +60,8 @@ def generate_step_wedge_card(
     vertices = np.vstack([v_front, v_back])
 
     from .mesh_engine import _build_grid_quad_faces
-    faces = _build_grid_quad_faces(rows, total_cols, 0, num_verts)
+    # The shared helper's planar orientation points inward for this XYZ datum.
+    faces = _build_grid_quad_faces(rows, total_cols, 0, num_verts)[:, [0, 2, 1]]
 
     return vertices, faces
 

@@ -7,6 +7,19 @@ from .spec import FilamentProfile
 
 
 _FILAMENT_CATALOG: Dict[str, FilamentProfile] = {
+    "generic_lithophane_pla_white": FilamentProfile(
+        filament_id="generic_lithophane_pla_white",
+        name="Generic Lithophane White PLA (Uncalibrated Starter)",
+        ior=1.46,
+        extinction_coeff_mu=1.30,
+        scattering_albedo=0.80,
+        recommended_t_min=0.80,
+        recommended_t_max=3.00,
+        recommended_layer_height=0.08,
+        color_hex="#F7F7F2",
+        calibration_status="uncalibrated_estimate",
+        provenance="Generic white lithophane PLA starting estimate; not measured from the user's spool",
+    ),
     "bambu_pla_basic_white": FilamentProfile(
         filament_id="bambu_pla_basic_white",
         name="Bambu Lab PLA Basic Jade White",
@@ -98,11 +111,13 @@ _FILAMENT_CATALOG: Dict[str, FilamentProfile] = {
 }
 
 
-def get_filament_profile(filament_id: str) -> FilamentProfile:
-    """Retrieve filament profile by ID, falling back to default white PLA if unknown."""
+def get_filament_profile(filament_id: str, *, strict: bool = False) -> FilamentProfile:
+    """Retrieve a profile; strict callers never receive a silent substitution."""
     if filament_id in _FILAMENT_CATALOG:
         return _FILAMENT_CATALOG[filament_id]
-    return _FILAMENT_CATALOG["bambu_pla_basic_white"]
+    if strict:
+        raise ValueError(f"Unknown filament profile '{filament_id}'")
+    return _FILAMENT_CATALOG["generic_lithophane_pla_white"]
 
 
 def list_filament_profiles() -> List[FilamentProfile]:

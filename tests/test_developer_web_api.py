@@ -1,8 +1,10 @@
 """Unit tests for blender-core developer web API endpoints and introspection services."""
 
 import time
+import io
 from pathlib import Path
 import pytest
+from PIL import Image
 
 from blender_core.runtime.web_api import (
     get_repo_overview,
@@ -166,33 +168,48 @@ def test_get_repo_artifacts(repo_root):
     assert isinstance(artifacts, list)
 
 
-def test_lithophane_api(repo_root):
+def test_lithophane_api(repo_root, tmp_path):
     filaments = get_lithophane_filaments()
     assert len(filaments) >= 1
     assert any("bambu" in f["filament_id"] or "white" in f["name"].lower() for f in filaments)
 
     presets = get_lithophane_presets()
-    assert len(presets) >= 3
+    assert len(presets) >= 20
     assert any(p["id"] == "flat_framed_100" for p in presets)
+    available = [p for p in presets if p["availability"] == "available"]
+    assert len(available) == 12
+    assert all("spec" in p for p in available)
 
-    # Test small synthetic generation job
+    # Test a small real encoded image; missing images must not fabricate output.
+    image_bytes = io.BytesIO()
+    Image.new("RGB", (32, 48), (128, 128, 128)).save(image_bytes, format="PNG")
     spec_dict = {
+        "spec_version": 2,
         "shape": "flat",
         "width_mm": 20.0,
         "height_mm": 20.0,
         "min_thickness_mm": 0.8,
         "max_thickness_mm": 2.4,
-        "pixel_size_mm": 0.5,
+        "pitch_mm": 0.5,
         "mount_type": "none",
         "border_width_mm": 0.0,
     }
     result = generate_lithophane_job(
-        image_data=b"",  # will trigger synthetic fallback
+        image_data=image_bytes.getvalue(),
         spec_dict=spec_dict,
-        repo_root=repo_root,
+        repo_root=tmp_path,
     )
     assert "task_id" in result
     assert result["vertex_count"] > 0
     assert result["face_count"] > 0
     assert result["stl_path"].endswith(".stl")
-    assert (repo_root / result["stl_path"]).is_file()
+    assert (tmp_path / result["stl_path"]).is_file()
+    assert result["gates"]["topology_and_dimensions"] == "PASS"
+    assert result["gates"]["geometry"] == "BLOCKED"
+    assert result["gates"]["physical_optics"] == "BLOCKED"
+
+    with pytest.raises(ValueError, match="source photograph is required"):
+        generate_lithophane_job(b"", spec_dict, tmp_path)
+
+    with pytest.raises(ValueError, match="Unknown lithophane setting"):
+        generate_lithophane_job(image_bytes.getvalue(), {**spec_dict, "pixel_size_mm": 0.5}, tmp_path)

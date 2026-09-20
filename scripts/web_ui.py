@@ -10,7 +10,7 @@ import sys
 import tempfile
 import uuid
 import zipfile
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import urllib.parse
 
 
@@ -310,8 +310,10 @@ class Handler(BaseHTTPRequestHandler):
             payload = self._read_json()
             img_data = payload.get("image", "")
             spec_dict = payload.get("spec", {})
-            res = generate_lithophane_job(img_data, spec_dict, WORKSPACE_ROOT)
+            res = generate_lithophane_job(img_data, spec_dict, WORKSPACE_ROOT, run_blender=True)
             self._json(res)
+        except (ValueError, TypeError) as exc:
+            self._json({"error": str(exc)}, 422)
         except Exception as exc:
             self._json({"error": f"Lithophane generation failed: {exc}"}, 500)
 
@@ -611,7 +613,7 @@ def main():
     )
     args = parser.parse_args()
     Handler.auth_token = args.auth_token or secrets.token_urlsafe(32)
-    server = HTTPServer((args.host, args.port), Handler)
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"Serving at http://{args.host}:{args.port}")
     print("Mutation API token: {0}".format(Handler.auth_token))
     server.serve_forever()

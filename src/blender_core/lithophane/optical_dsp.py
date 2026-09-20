@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Optional, Tuple, Union
+from typing import Any, Dict, Optional, Tuple, Union
 
 import numpy as np
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageCms, ImageOps
 except ImportError:
     Image = None
+    ImageCms = None
+    ImageOps = None
 
 try:
     from scipy.signal import fftconvolve
@@ -20,7 +22,7 @@ except ImportError:
     fftconvolve = None
 
 from .filament_db import get_filament_profile
-from .spec import FilamentProfile, LithophaneSpec
+from .spec import AspectMode, FilamentProfile, LithophaneSpec
 
 
 def load_and_resample_image(
@@ -28,7 +30,9 @@ def load_and_resample_image(
     target_width_mm: float,
     target_height_mm: float,
     pitch_mm: float,
-) -> Tuple[np.ndarray, np.ndarray]:
+    aspect_mode: Union[AspectMode, str] = AspectMode.PRESERVE,
+    return_metadata: bool = False,
+) -> Union[Tuple[np.ndarray, np.ndarray], Tuple[np.ndarray, np.ndarray, Dict[str, Any]]]:
     """
     Load image, composite RGBA onto white, resample to physical pixel pitch,
     and compute perceptual Rec.709 luminance.
@@ -44,28 +48,78 @@ def load_and_resample_image(
     if not path.is_file():
         raise FileNotFoundError(f"Image not found: {path}")
 
+    mode = AspectMode(aspect_mode)
     with Image.open(path) as img:
+        source_size = img.size
+        source_format = img.format or path.suffix.lstrip(".").upper() or "UNKNOWN"
+        exif_orientation = int(img.getexif().get(274, 1))
+        img = ImageOps.exif_transpose(img)
+        oriented_size = img.size
+
+        icc_applied = False
+        icc_warning = None
+        icc_bytes = img.info.get("icc_profile")
+        if icc_bytes and ImageCms is not None:
+            try:
+                import io
+                source_profile = ImageCms.ImageCmsProfile(io.BytesIO(icc_bytes))
+                target_profile = ImageCms.createProfile("sRGB")
+                img = ImageCms.profileToProfile(img.convert("RGB"), source_profile, target_profile, outputMode="RGB")
+                icc_applied = True
+            except Exception as exc:
+                icc_warning = f"ICC conversion failed; assumed sRGB ({type(exc).__name__})"
+
         img = img.convert("RGBA")
         # Composite onto solid white background
         background = Image.new("RGBA", img.size, (255, 255, 255, 255))
         composite = Image.alpha_composite(background, img).convert("RGB")
 
-        cols = max(2, int(round(target_width_mm / pitch_mm)))
-        rows = max(2, int(round(target_height_mm / pitch_mm)))
+        cols = max(2, int(math.ceil(target_width_mm / pitch_mm)) + 1)
+        rows = max(2, int(math.ceil(target_height_mm / pitch_mm)) + 1)
 
-        # Use high-quality antialiased Lanczos resampling
-        resampled = composite.resize((cols, rows), Image.Resampling.LANCZOS)
+        if mode == AspectMode.CROP:
+            resampled = ImageOps.fit(
+                composite, (cols, rows), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5)
+            )
+        elif mode == AspectMode.PRESERVE:
+            contained = ImageOps.contain(composite, (cols, rows), method=Image.Resampling.LANCZOS)
+            resampled = Image.new("RGB", (cols, rows), (255, 255, 255))
+            offset = ((cols - contained.width) // 2, (rows - contained.height) // 2)
+            resampled.paste(contained, offset)
+        else:
+            resampled = composite.resize((cols, rows), Image.Resampling.LANCZOS)
         rgb = np.asarray(resampled, dtype=np.float32) / 255.0
 
-    # Rec. 709 linear perceptual luminance
+    # Convert encoded sRGB to linear-light values before Rec. 709 luminance.
+    rgb_linear = np.where(
+        rgb <= 0.04045,
+        rgb / 12.92,
+        np.power((rgb + 0.055) / 1.055, 2.4),
+    )
     luminance = (
-        0.2126 * rgb[:, :, 0] +
-        0.7152 * rgb[:, :, 1] +
-        0.0722 * rgb[:, :, 2]
+        0.2126 * rgb_linear[:, :, 0] +
+        0.7152 * rgb_linear[:, :, 1] +
+        0.0722 * rgb_linear[:, :, 2]
     ).astype(np.float32)
 
     luminance = np.clip(luminance, 0.0, 1.0)
-    return rgb, luminance
+    if not return_metadata:
+        return rgb, luminance
+    metadata = {
+        "source_format": source_format,
+        "source_size_px": list(source_size),
+        "oriented_size_px": list(oriented_size),
+        "exif_orientation": exif_orientation,
+        "icc_applied": icc_applied,
+        "icc_warning": icc_warning,
+        "aspect_mode": mode.value,
+        "grid_size_px": [cols, rows],
+        "effective_pitch_mm": [
+            float(target_width_mm) / max(1, cols - 1),
+            float(target_height_mm) / max(1, rows - 1),
+        ],
+    }
+    return rgb, luminance, metadata
 
 
 def create_gaussian_psf(sigma_px: float) -> np.ndarray:
@@ -100,8 +154,12 @@ def richardson_lucy_deconvolution(
 
     def _conv(data: np.ndarray, kernel: np.ndarray) -> np.ndarray:
         if fftconvolve is not None:
-            return fftconvolve(data, kernel, mode="same")
-        # Fallback padding and 2d convolve using numpy
+            kh, kw = kernel.shape
+            ph, pw = kh // 2, kw // 2
+            padded = np.pad(data, ((ph, ph), (pw, pw)), mode="reflect")
+            convolved = fftconvolve(padded, kernel, mode="same")
+            return convolved[ph:ph + data.shape[0], pw:pw + data.shape[1]]
+        # Fallback uses the same reflection boundary as the SciPy path.
         kh, kw = kernel.shape
         ph, pw = kh // 2, kw // 2
         padded = np.pad(data, ((ph, ph), (pw, pw)), mode="reflect")
@@ -196,7 +254,8 @@ def process_image_to_thickness(
     image_path: Union[str, Path],
     spec: LithophaneSpec,
     filament: Optional[FilamentProfile] = None,
-) -> Tuple[np.ndarray, np.ndarray]:
+    return_metadata: bool = False,
+) -> Union[Tuple[np.ndarray, np.ndarray], Tuple[np.ndarray, np.ndarray, Dict[str, Any]]]:
     """
     Executes full optical DSP pipeline from source image to continuous/dithered thickness grid.
 
@@ -207,12 +266,18 @@ def process_image_to_thickness(
     if filament is None:
         filament = get_filament_profile(spec.filament_id)
 
-    rgb, luminance = load_and_resample_image(
+    loaded = load_and_resample_image(
         image_path=image_path,
         target_width_mm=spec.width_mm,
         target_height_mm=spec.height_mm,
         pitch_mm=spec.pitch_mm,
+        aspect_mode=spec.aspect_mode,
+        return_metadata=return_metadata,
     )
+    if return_metadata:
+        rgb, luminance, metadata = loaded
+    else:
+        rgb, luminance = loaded
 
     processed_lum = luminance
     if spec.enable_deconvolution:
@@ -239,4 +304,11 @@ def process_image_to_thickness(
             max_thickness=spec.max_thickness_mm,
         )
 
+    if return_metadata:
+        metadata["thickness_range_mm"] = [float(np.min(thickness)), float(np.max(thickness))]
+        metadata["filters"] = {
+            "deconvolution": bool(spec.enable_deconvolution),
+            "dithering": bool(spec.enable_dithering),
+        }
+        return thickness, rgb, metadata
     return thickness, rgb
