@@ -107,3 +107,31 @@ def test_oversized_body_rejected_before_read(dashboard_roots):
     )
     assert status == 413
     assert b"exceeds" in body
+
+
+def test_modeling_requires_auth_and_rejects_unknown_actions(dashboard_roots):
+    assert request('POST','/api/modeling/snapshot',body=b'{}')[0] == 401
+    status,_=request('POST','/api/modeling/arbitrary_python',body=b'{}',headers={'X-Blender-Core-Token':'test-token'})
+    assert status == 404
+
+
+def test_modeling_reports_disconnection_and_stale_conflicts(dashboard_roots, monkeypatch):
+    from blender_core.mcp.bridge_protocol import BridgeConnectionError, BridgeRemoteError
+    class BrokenClient:
+        error=BridgeConnectionError('Blender disconnected')
+        closed=False
+        def call(self,*args): raise self.error
+        def close(self): self.closed=True
+    client=BrokenClient()
+    monkeypatch.setattr(web_ui,'BridgeClient',lambda **kwargs:client)
+    headers={'X-Blender-Core-Token':'test-token'}
+    status,body=request('POST','/api/modeling/snapshot',body=b'{}',headers=headers)
+    assert status == 503 and b'blocked' in body and client.closed
+    client.error=BridgeRemoteError('Stale scene revision; refresh and select again')
+    status,body=request('POST','/api/modeling/plan',body=b'{}',headers=headers)
+    assert status == 409 and b'Stale' in body
+
+
+def test_modeling_rejects_nonobject_payload(dashboard_roots):
+    status,_=request('POST','/api/modeling/plan',body=b'[]',headers={'X-Blender-Core-Token':'test-token'})
+    assert status == 422

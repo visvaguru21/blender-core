@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import ModelingStudio from './components/ModelingStudio'
 import Header from './components/Header'
 import OverviewTab from './components/OverviewTab'
 import FeatureMatrixTab from './components/FeatureMatrixTab'
@@ -11,7 +12,7 @@ import OptimizerStudioTab from './components/OptimizerStudioTab'
 import LithophaneStudioTab from './components/LithophaneStudioTab'
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('overview')
+  const [activeTab, setActiveTab] = useState('modeling')
   const [overview, setOverview] = useState(null)
   const [doctorStatus, setDoctorStatus] = useState('UNKNOWN')
   const [apiToken, setApiToken] = useState(
@@ -55,6 +56,7 @@ export default function App() {
 
       {/* Main Tab Content Container */}
       <main style={{ maxWidth: 1400, width: '100%', margin: '24px auto', padding: '0 24px', flex: 1 }}>
+        {activeTab === 'modeling' && <ModelingStudio />}
         {activeTab === 'overview' && <OverviewTab overview={overview} setActiveTab={setActiveTab} />}
         {activeTab === 'features' && <FeatureMatrixTab />}
         {activeTab === 'doctor' && <DoctorTab onStatusUpdate={setDoctorStatus} />}

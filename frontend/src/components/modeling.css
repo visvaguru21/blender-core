@@ -1,0 +1,64 @@
+.modeling-studio label {
+  display: block;
+  margin: 10px 0;
+  color: #cbd5e1;
+}
+.modeling-studio input:not([type="checkbox"]),
+.modeling-studio select,
+.modeling-studio textarea {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  margin-top: 5px;
+  padding: 8px;
+  color: #f8fafc;
+  background: #142238;
+  border: 1px solid #526580;
+  border-radius: 5px;
+}
+.modeling-studio input[type="checkbox"] {
+  margin-right: 8px;
+}
+.modeling-studio textarea {
+  min-height: 72px;
+}
+.modeling-studio button {
+  padding: 8px 12px;
+  margin: 5px 5px 5px 0;
+  background: #1d4d73;
+  color: #fff;
+  border: 1px solid #4a82af;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.modeling-studio button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.modeling-studio :focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 3px;
+}
+.modeling-studio fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.modeling-studio p {
+  color: #bdcbdc;
+  line-height: 1.5;
+}
+.modeling-studio pre {
+  padding: 10px;
+  background: #102239;
+}
+.modeling-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 20px;
+}
+@media (max-width: 800px) {
+  .modeling-grid {
+    grid-template-columns: 1fr;
+  }
+}

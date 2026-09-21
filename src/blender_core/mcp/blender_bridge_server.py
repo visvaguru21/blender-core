@@ -125,7 +125,7 @@ class BridgeServer:
                                 error={"code": "QUEUE_FULL", "message": "Bridge work queue is full"},
                             )))
                             continue
-                        if not event.wait(self.request_timeout):
+                        if not event.wait(max(self.request_timeout, 120) if method == "modeling" and args.get("action") == "build" else self.request_timeout):
                             conn.sendall(encode_message(make_response(
                                 job_id, STATUS_ERROR,
                                 error={
@@ -186,6 +186,9 @@ class BridgeServer:
     def _execute_method(self, method, params):
         if method == "ping":
             return "pong"
+        elif method == "modeling":
+            from blender_core.modeling.scene import dispatch
+            return dispatch(params["action"], params.get("request", {}))
         elif method == "run_python":
             code = params.get("code", "")
             namespace = {"bpy": bpy, "__builtins__": __builtins__}

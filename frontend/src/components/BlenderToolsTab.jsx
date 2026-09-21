@@ -85,6 +85,8 @@ export default function BlenderToolsTab() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {loading && <p role="status">Loading tool contracts…</p>}
+      {error && <p role="alert">{error}</p>}
       {/* Header Banner */}
       <div style={{
         background: '#0f172a',
@@ -102,7 +104,7 @@ export default function BlenderToolsTab() {
             Blender MCP Tool Contracts & Procedural Scripts
           </h2>
           <p style={{ margin: '4px 0 0', color: '#94a3b8', fontSize: 13 }}>
-            Authoritative discovery: <strong style={{ color: '#38bdf8' }}>{data?.mcp_tools_count ?? 29}</strong> MCP tool schemas & <strong style={{ color: '#34d399' }}>{data?.blender_scripts_count ?? 16}</strong> procedural scripts in <code style={{ color: '#38bdf8' }}>scripts/blender/</code>.
+            Authoritative discovery: <strong style={{ color: '#38bdf8' }}>{data?.mcp_tools_count ?? 'unavailable'}</strong> MCP tool schemas & <strong style={{ color: '#34d399' }}>{data?.blender_scripts_count ?? 'unavailable'}</strong> procedural scripts in <code style={{ color: '#38bdf8' }}>scripts/blender/</code>.
           </p>
         </div>
 
