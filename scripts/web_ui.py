@@ -37,6 +37,8 @@ from optimizer.orientation_advisor import recommend_best_orientation
 from optimizer.slicer_bridge import slice_mesh_with_slicer, export_slicer_config
 from optimizer.job_store import job_store
 
+from blender_core.mcp.bridge_protocol import BridgeClient, BridgeError, BridgeRemoteError
+
 from blender_core.runtime.web_api import (
     get_repo_overview,
     get_repo_features,
@@ -278,7 +280,30 @@ class Handler(BaseHTTPRequestHandler):
         except OverflowError as exc:
             return self._json({"error": str(exc)}, 413)
 
-        if path == "/api/repo/benchmarks/run":
+        if path.startswith("/api/modeling/"):
+            action = path.removeprefix("/api/modeling/")
+            if action not in {"snapshot", "plan", "annotate", "apply", "accept", "undo", "marker", "unmarker", "delete_annotation", "export", "build_plan", "build"}:
+                return self._json({"error": "Unsupported modeling action"}, 404)
+            try:
+                payload = self._read_json()
+                if not isinstance(payload, dict):
+                    raise ValueError("Request must be an object")
+                if action == "build_plan":
+                    from blender_core.modeling.planner import make_plan
+                    return self._json(make_plan(payload))
+                client = BridgeClient(request_timeout=120 if action == "build" else 30)
+                try:
+                    result = client.call("modeling", {"action": action, "request": payload})
+                finally:
+                    client.close()
+                return self._json(result)
+            except BridgeRemoteError as exc:
+                return self._json({"status": "failed", "error": str(exc)}, 409 if "Stale" in str(exc) else 422)
+            except BridgeError as exc:
+                return self._json({"status": "blocked", "error": str(exc)}, 503)
+            except (ValueError, KeyError, TypeError) as exc:
+                return self._json({"status": "failed", "error": str(exc)}, 422)
+        elif path == "/api/repo/benchmarks/run":
             return self._run_benchmark_async()
         elif path == "/api/optimize":
             return self._optimize()

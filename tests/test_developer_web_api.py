@@ -151,9 +151,9 @@ def test_async_benchmark_job_lifecycle(repo_root):
 
 def test_get_repo_tools_blender(repo_root):
     tools = get_repo_tools_blender(repo_root)
-    assert tools["mcp_tools_count"] == 3
+    assert tools["mcp_tools_count"] == 4
     assert {item["tool_name"] for item in tools["mcp_tools"]} == {
-        "blender_call", "blender_python", "blender_scene",
+        "blender_call", "blender_python", "blender_scene", "blender_modeling",
     }
     assert tools["mcp_schemas_source"] == "src/blender_core/mcp/blender_server.py"
     assert tools["bridge"]["protocol"] == "blender-core.bridge.v1"

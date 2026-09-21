@@ -48,6 +48,25 @@ def blender_scene() -> str:
     except Exception as e:
         return json.dumps({"success": False, "error": str(e)})
 
+@mcp.tool()
+def blender_modeling(action: str, request: str = "{}") -> str:
+    """Revision-bound snapshot, plan, annotate, apply, accept, undo, marker, export, build_plan and build.
+
+    Call snapshot first. Surface selections use object_id, triangle_index,
+    barycentric coordinates, radius_mm and BLENDER_WORLD_MM_Z_UP. Apply requires
+    the reviewed plan_id and explicit confirmation. No arbitrary generated code.
+    """
+    try:
+        client = BridgeClient(request_timeout=120 if action == "build" else 30)
+        try:
+            result = client.call("modeling", {"action": action, "request": json.loads(request)})
+            return json.dumps({"success": True, "result": result})
+        finally:
+            client.close()
+    except Exception as exc:
+        return json.dumps({"success": False, "error": str(exc)})
+
+
 def main() -> None:
     mcp.run()
 
