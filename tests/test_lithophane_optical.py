@@ -48,7 +48,12 @@ class TestLithophaneOptical(unittest.TestCase):
 
         # Fallback test
         unknown = get_filament_profile("non_existent_filament")
-        self.assertEqual(unknown.filament_id, "bambu_pla_basic_white")
+        self.assertEqual(unknown.filament_id, "generic_lithophane_pla_white")
+
+        litho_pla = get_filament_profile("generic_lithophane_pla_white")
+        self.assertEqual(litho_pla.recommended_t_min, 0.8)
+        self.assertEqual(litho_pla.recommended_t_max, 3.0)
+        self.assertEqual(litho_pla.calibration_status, "uncalibrated_estimate")
 
     def test_image_loading_and_resampling(self):
         rgb, lum = load_and_resample_image(
@@ -57,11 +62,33 @@ class TestLithophaneOptical(unittest.TestCase):
             target_height_mm=30.0,
             pitch_mm=0.5,
         )
-        self.assertEqual(rgb.shape, (60, 60, 3))
-        self.assertEqual(lum.shape, (60, 60))
+        # Endpoint-inclusive sampling keeps spacing at or below the requested pitch.
+        self.assertEqual(rgb.shape, (61, 61, 3))
+        self.assertEqual(lum.shape, (61, 61))
         self.assertTrue(np.all(lum >= 0.0) and np.all(lum <= 1.0))
         # Gradient should increase along columns
         self.assertLess(lum[30, 5], lum[30, 55])
+
+    def test_preserve_aspect_adds_padding_instead_of_stretching(self):
+        portrait = np.zeros((80, 40, 3), dtype=np.uint8)
+        portrait[:, :, 0] = 255
+        portrait_path = self.tmp_path / "portrait.png"
+        Image.fromarray(portrait).save(portrait_path)
+
+        rgb, _lum, metadata = load_and_resample_image(
+            image_path=portrait_path,
+            target_width_mm=40.0,
+            target_height_mm=40.0,
+            pitch_mm=1.0,
+            aspect_mode="preserve",
+            return_metadata=True,
+        )
+        self.assertEqual(rgb.shape, (41, 41, 3))
+        self.assertEqual(metadata["source_size_px"], [40, 80])
+        # Portrait remains narrow with white side padding; it is not widened.
+        self.assertTrue(np.all(rgb[20, 0] > 0.99))
+        self.assertGreater(rgb[20, 20, 0], 0.99)
+        self.assertLess(rgb[20, 20, 1], 0.01)
 
     def test_richardson_lucy_deconvolution(self):
         # Create a step edge

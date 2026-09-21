@@ -11,6 +11,7 @@ import trimesh
 from blender_core.lithophane import (
     ColorMode,
     LithophaneSpec,
+    MountType,
     ShapeType,
     build_3mf_package,
     decompose_cmykw_layers,
@@ -77,39 +78,14 @@ class TestLithophaneColor(unittest.TestCase):
         self.assertTrue(np.all(cyan_zone_magenta < 0.01), "Magenta must be near zero in cyan zone")
         self.assertTrue(np.all(cyan_zone_yellow < 0.01), "Yellow must be near zero in cyan zone")
 
-    def test_cmykw_multi_volume_assembly_and_3mf(self):
+    def test_zero_thickness_color_bodies_are_not_release_geometry(self):
         layers = decompose_cmykw_layers(self.rgb_grid, self.spec)
-
-        mesh_volumes = {}
-        for layer_name, layer_thick in layers.items():
-            sub_spec = LithophaneSpec.from_dict(self.spec.to_dict())
-            sub_spec.add_mouse_ears = False
-            sub_spec.buttress.enabled = False
-            v, f = generate_lithophane_mesh(layer_thick, sub_spec)
-            mesh_volumes[layer_name] = (v, f)
-
-            # Check individual shell watertightness
-            m = trimesh.Trimesh(vertices=v, faces=f)
-            self.assertTrue(m.is_watertight, f"Multi-body layer '{layer_name}' must be watertight")
-            self.assertGreater(m.volume, 0.0)
-
-        # Build 3MF
-        threemf_path = self.tmp_path / "cmykw_ams_test.3mf"
-        filament_mapping = {"white": 1, "cyan": 2, "magenta": 3, "yellow": 4}
-        build_3mf_package(mesh_volumes, threemf_path, filament_mapping=filament_mapping, layer_height=0.08)
-
-        self.assertTrue(threemf_path.is_file())
-        with zipfile.ZipFile(threemf_path, "r") as zf:
-            model_xml = zf.read("3D/3dmodel.model").decode("utf-8")
-            # Must declare all 4 objects and assigned extruders
-            self.assertIn('name="white"', model_xml)
-            self.assertIn('name="cyan"', model_xml)
-            self.assertIn('name="magenta"', model_xml)
-            self.assertIn('name="yellow"', model_xml)
-            self.assertIn('extruder="1"', model_xml)
-            self.assertIn('extruder="2"', model_xml)
-            self.assertIn('extruder="3"', model_xml)
-            self.assertIn('extruder="4"', model_xml)
+        cyan_spec = LithophaneSpec.from_dict(self.spec.to_dict())
+        cyan_spec.mount_type = MountType.NONE
+        cyan_spec.border_width_mm = 0.0
+        v, f = generate_lithophane_mesh(layers["cyan"], cyan_spec)
+        mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
+        self.assertGreater(np.count_nonzero(mesh.area_faces <= 1e-10), 0)
 
 
 if __name__ == "__main__":

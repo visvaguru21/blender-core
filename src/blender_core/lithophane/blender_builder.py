@@ -24,8 +24,8 @@ def build_lithophane_in_blender(
 ) -> Any:
     """
     Imports the generated 2-manifold lithophane into the active Blender session.
-    Configures metric units, creates a dedicated collection, and applies physically
-    calibrated Random Walk Subsurface Scattering materials.
+    Configures metric units, creates a dedicated collection, and applies an
+    illustrative Random Walk Subsurface Scattering material.
     """
     import bpy
     import bmesh
@@ -59,7 +59,8 @@ def build_lithophane_in_blender(
     bm.to_mesh(mesh_data)
     bm.free()
 
-    # 4. Create and assign physically calibrated SSS material
+    # 4. Create and assign an illustrative SSS material. These values are not
+    # optical calibration evidence for a printed filament spool.
     mat_name = f"MAT_Lithophane_{filament.filament_id}"
     mat = bpy.data.materials.get(mat_name)
     if mat is None:
@@ -224,7 +225,7 @@ def audit_lithophane_evaluated_geometry(obj: Any) -> Dict[str, Any]:
         degenerate = sum(face.calc_area() <= 1e-8 for face in bm.faces)
         volume = bm.calc_volume(signed=True)
 
-        passed = bool(bm.faces) and (non_manifold == 0) and (boundary == 0) and (degenerate == 0) and (volume > 0)
+        passed = bool(bm.faces) and (non_manifold == 0) and (boundary == 0) and (inconsistent == 0) and (degenerate == 0) and (volume > 0)
 
         coords = [v.co for v in bm.verts]
         dims = [

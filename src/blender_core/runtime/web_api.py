@@ -766,149 +766,277 @@ def get_lithophane_filaments() -> List[Dict[str, Any]]:
 
 
 def get_lithophane_presets() -> List[Dict[str, Any]]:
-    """Pre-configured standard manufacturing presets."""
-    return [
-        {
-            "id": "flat_framed_100",
-            "name": "Flat Framed Standard (100x100mm)",
-            "shape": "flat",
-            "width_mm": 100.0,
-            "height_mm": 100.0,
-            "min_thickness_mm": 0.8,
-            "max_thickness_mm": 3.0,
-            "mount_type": "frame_border",
-            "border_width_mm": 3.0,
-        },
-        {
-            "id": "curved_arc_120",
-            "name": "Self-Standing Curved Arc (120°)",
-            "shape": "curved_arc",
-            "width_mm": 120.0,
-            "height_mm": 90.0,
-            "radius_mm": 60.0,
-            "arc_angle_deg": 120.0,
-            "min_thickness_mm": 0.8,
-            "max_thickness_mm": 3.0,
-            "mount_type": "frame_border",
-            "border_width_mm": 3.0,
-        },
-        {
-            "id": "cylinder_tealight",
-            "name": "360° Cylinder Tea-Light Lantern",
-            "shape": "cylinder",
-            "width_mm": 150.0,
-            "height_mm": 80.0,
-            "radius_mm": 40.0,
-            "min_thickness_mm": 0.8,
-            "max_thickness_mm": 2.8,
-            "mount_type": "frame_border",
-            "border_width_mm": 2.5,
-        },
-        {
-            "id": "instax_stand_rebate",
-            "name": "Photo Stand Rebate Plate (Instax Mini)",
-            "shape": "flat",
-            "width_mm": 65.0,
-            "height_mm": 90.0,
-            "min_thickness_mm": 0.8,
-            "max_thickness_mm": 2.8,
-            "mount_type": "dual_rail_rebate",
-            "border_width_mm": 2.5,
-        },
-    ]
+    """Return selectable, calibration, gated, and legacy versioned presets."""
+    from ..lithophane import get_preset_catalog
+    return get_preset_catalog(include_legacy=True)
 
 
 def generate_lithophane_job(
     image_data: Union[bytes, str, Path],
     spec_dict: Dict[str, Any],
     repo_root: Path,
+    *,
+    run_blender: bool = False,
 ) -> Dict[str, Any]:
-    """Execute lithophane generation job from REST API."""
+    """Execute a validated monochrome panel job and audit the published STL."""
     import base64
+    import binascii
+    from hashlib import sha256
+    import io
+    import numpy as np
     import uuid
     from ..lithophane import (
         ColorMode,
         LithophaneSpec,
+        MountType,
+        ShapeType,
+        audit_mesh,
+        audit_stl,
         build_3mf_package,
-        decompose_cmykw_layers,
         export_binary_stl,
         generate_lithophane_mesh,
         get_filament_profile,
         process_image_to_thickness,
     )
+    from PIL import Image, UnidentifiedImageError
 
     repo_root = Path(repo_root).resolve()
-    task_id = f"litho_{uuid.uuid4().hex[:8]}"
-    outdir = repo_root / "artifacts" / task_id / "rev1"
-    outdir.mkdir(parents=True, exist_ok=True)
-
     if not image_data:
-        from PIL import Image
-        img = Image.new("RGB", (300, 300), (240, 240, 240))
-        img_path = outdir / "source_image.png"
-        img.save(img_path)
-    elif isinstance(image_data, str) and (image_data.startswith("data:image") or ";base64," in image_data):
-        header, b64_str = image_data.split(";base64,", 1)
-        raw_bytes = base64.b64decode(b64_str)
-        img_path = outdir / "source_image.png"
-        img_path.write_bytes(raw_bytes)
-    elif isinstance(image_data, (bytes, bytearray)):
-        img_path = outdir / "source_image.png"
-        img_path.write_bytes(image_data)
-    elif isinstance(image_data, (str, Path)) and Path(image_data).is_file():
-        img_path = Path(image_data)
-    else:
-        from PIL import Image
-        img = Image.new("RGB", (300, 300), (240, 240, 240))
-        img_path = outdir / "source_image.png"
-        img.save(img_path)
-
+        raise ValueError("A source photograph is required; no placeholder model was generated")
     spec = LithophaneSpec.from_dict(spec_dict)
-    filament = get_filament_profile(spec.filament_id)
+    if spec.shape not in (ShapeType.FLAT, ShapeType.CURVED_ARC):
+        raise ValueError(
+            f"Shape '{spec.shape.value}' is gated until its seam/opening geometry passes release checks"
+        )
+    if spec.color_mode != ColorMode.MONOCHROME:
+        raise ValueError("Color mode is gated until non-overlapping material bodies pass QA")
+    if spec.mount_type not in (MountType.NONE, MountType.FRAME_BORDER):
+        raise ValueError(f"Mount '{spec.mount_type.value}' is not geometry-verified")
+    if spec.buttress.enabled or spec.add_mouse_ears:
+        raise ValueError(
+            "Modeled fins and mouse ears are gated until joined-component checks pass; "
+            "use a slicer brim or separate verified stand"
+        )
 
-    thickness_grid, rgb_grid = process_image_to_thickness(img_path, spec, filament)
-
-    if spec.color_mode == ColorMode.CMYKW_SUBTRACTIVE:
-        layers = decompose_cmykw_layers(rgb_grid, spec)
-        mesh_volumes = {}
-        for layer_name, layer_thick in layers.items():
-            sub_spec = LithophaneSpec.from_dict(spec.to_dict())
-            sub_spec.add_mouse_ears = (layer_name == "white")
-            v, f = generate_lithophane_mesh(layer_thick, sub_spec)
-            mesh_volumes[layer_name] = (v, f)
-
-        p_3mf = outdir / "lithophane_cmykw_ams.3mf"
-        filament_mapping = {"white": 1, "cyan": 2, "magenta": 3, "yellow": 4}
-        build_3mf_package(mesh_volumes, p_3mf, filament_mapping=filament_mapping, layer_height=spec.layer_height_mm)
-        threemf_rel = str(p_3mf.relative_to(repo_root))
-
-        p_stl = outdir / "lithophane_white_substrate.stl"
-        export_binary_stl(mesh_volumes["white"][0], mesh_volumes["white"][1], p_stl)
-        stl_rel = str(p_stl.relative_to(repo_root))
-
-        vert_count = sum(len(v) for v, _ in mesh_volumes.values())
-        face_count = sum(len(f) for _, f in mesh_volumes.values())
+    if isinstance(image_data, str):
+        if not image_data.startswith("data:image/") or ";base64," not in image_data:
+            raise ValueError("REST image input must be an image data URL")
+        _, encoded = image_data.split(";base64,", 1)
+        try:
+            raw_bytes = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise ValueError("Image data URL contains invalid base64 data") from exc
+    elif isinstance(image_data, (bytes, bytearray)):
+        raw_bytes = bytes(image_data)
     else:
-        verts, faces = generate_lithophane_mesh(thickness_grid, spec)
-        vert_count = len(verts)
-        face_count = len(faces)
+        raise TypeError("Image input must be encoded image bytes or a data URL")
 
-        p_stl = outdir / "lithophane_model.stl"
-        export_binary_stl(verts, faces, p_stl)
-        stl_rel = str(p_stl.relative_to(repo_root))
+    if not raw_bytes:
+        raise ValueError("The uploaded image is empty")
+    if len(raw_bytes) > 24 * 1024 * 1024:
+        raise ValueError("Decoded image exceeds the 24 MiB lithophane input limit")
 
-        p_3mf = outdir / "lithophane_bambu.3mf"
-        build_3mf_package({"lithophane": (verts, faces)}, p_3mf, layer_height=spec.layer_height_mm)
-        threemf_rel = str(p_3mf.relative_to(repo_root))
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as probe:
+            source_format = (probe.format or "").upper()
+            source_size = probe.size
+            if source_format not in {"PNG", "JPEG", "WEBP"}:
+                raise ValueError(f"Unsupported image format '{source_format or 'unknown'}'")
+            if source_size[0] <= 0 or source_size[1] <= 0:
+                raise ValueError("Image dimensions must be positive")
+            if source_size[0] * source_size[1] > 40_000_000:
+                raise ValueError("Decoded image exceeds the 40 megapixel safety limit")
+            probe.verify()
+    except UnidentifiedImageError as exc:
+        raise ValueError("Uploaded data is not a recognized image") from exc
+
+    suffix = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp"}[source_format]
+    task_id = f"litho_{uuid.uuid4().hex[:8]}"
+    task_dir = repo_root / "artifacts" / task_id
+    outdir = task_dir / "rev1"
+    outdir.mkdir(parents=True, exist_ok=False)
+    img_path = outdir / f"source_image{suffix}"
+    img_path.write_bytes(raw_bytes)
+
+    filament = get_filament_profile(spec.filament_id, strict=True)
+    thickness_grid, rgb_grid, image_meta = process_image_to_thickness(
+        img_path, spec, filament, return_metadata=True
+    )
+    image_meta["source_sha256"] = sha256(raw_bytes).hexdigest()
+    image_meta["normalized_rgb_sha256"] = sha256(rgb_grid.tobytes()).hexdigest()
+    image_meta["thickness_field_sha256"] = sha256(thickness_grid.tobytes()).hexdigest()
+    normalized_path = outdir / "normalized_image.png"
+    Image.fromarray((np.clip(rgb_grid, 0.0, 1.0) * 255.0).round().astype("uint8"), mode="RGB").save(normalized_path)
+
+    verts, faces = generate_lithophane_mesh(thickness_grid, spec)
+    expected_width = None
+    if spec.shape == ShapeType.FLAT:
+        expected_width = spec.width_mm + (
+            2.0 * spec.border_width_mm if spec.mount_type == MountType.FRAME_BORDER else 0.0
+        )
+    expected_height = spec.height_mm + (
+        2.0 * spec.border_width_mm if spec.mount_type == MountType.FRAME_BORDER else 0.0
+    )
+    memory_qa = audit_mesh(
+        verts,
+        faces,
+        expected_width_mm=expected_width,
+        expected_height_mm=expected_height,
+    )
+    if memory_qa["status"] != "PASS":
+        failed_state = {
+            "task_id": task_id,
+            "status": "FAILED",
+            "spec": spec.to_dict(),
+            "image": image_meta,
+            "qa": {"generated_mesh": memory_qa},
+        }
+        state_text = json.dumps(failed_state, indent=2)
+        (outdir / "state.json").write_text(state_text, encoding="utf-8")
+        (task_dir / "state.json").write_text(state_text, encoding="utf-8")
+        raise ValueError("Generated mesh failed geometry QA: " + "; ".join(memory_qa["errors"]))
+
+    blender_report = None
+    blender_mesh_qa = None
+    if run_blender:
+        blender_bin = os.environ.get("BLENDER_BIN", "/opt/homebrew/bin/blender")
+        worker_script = repo_root / "scripts" / "blender_lithophane_validate.py"
+        if not Path(blender_bin).is_file():
+            raise ValueError(f"Required Blender executable is unavailable: {blender_bin}")
+        if not worker_script.is_file():
+            raise ValueError(f"Blender lithophane worker is unavailable: {worker_script}")
+
+        mesh_input = outdir / "input_mesh.npz"
+        spec_input = outdir / "resolved_spec.json"
+        np.savez_compressed(mesh_input, vertices=verts, faces=faces)
+        spec_input.write_text(json.dumps(spec.to_dict(), indent=2), encoding="utf-8")
+        command = [
+            blender_bin,
+            "--background",
+            "--python-exit-code", "1",
+            "--python", str(worker_script),
+            "--",
+            "--repo-root", str(repo_root),
+            "--mesh", str(mesh_input),
+            "--spec", str(spec_input),
+            "--output-dir", str(outdir),
+        ]
+        try:
+            completed = subprocess.run(
+                command,
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError("Blender evaluated-mesh validation exceeded 120 seconds") from exc
+        if completed.returncode != 0:
+            detail = (completed.stderr or completed.stdout or "unknown Blender failure").strip()
+            raise ValueError(f"Blender evaluated-mesh validation failed: {detail[-1000:]}")
+
+        blender_report = json.loads((outdir / "blender_geometry_audit.json").read_text(encoding="utf-8"))
+        evaluated_data = np.load(outdir / "blender_evaluated_mesh.npz")
+        verts = evaluated_data["vertices"]
+        faces = evaluated_data["faces"]
+        blender_mesh_qa = audit_mesh(
+            verts,
+            faces,
+            expected_width_mm=expected_width,
+            expected_height_mm=expected_height,
+        )
+        if blender_report.get("status") != "PASS" or blender_mesh_qa["status"] != "PASS":
+            raise ValueError("Blender evaluated mesh failed geometry QA")
+
+    p_stl = outdir / "lithophane_model.stl"
+    export_binary_stl(verts, faces, p_stl)
+    export_qa = audit_stl(
+        p_stl,
+        expected_width_mm=expected_width,
+        expected_height_mm=expected_height,
+    )
+    if export_qa["status"] != "PASS":
+        raise ValueError("Published STL failed reload QA: " + "; ".join(export_qa.get("errors", [])))
+
+    p_3mf = outdir / "lithophane_geometry.3mf"
+    build_3mf_package({"lithophane": (verts, faces)}, p_3mf, layer_height=spec.layer_height_mm)
+    stl_rel = str(p_stl.relative_to(repo_root))
+    threemf_rel = str(p_3mf.relative_to(repo_root))
+    threemf_bytes = p_3mf.read_bytes()
 
     state = {
         "task_id": task_id,
+        "revision": "rev1",
+        "status": "COMPLETED",
         "spec": spec.to_dict(),
         "filament": filament.to_dict(),
-        "vertex_count": vert_count,
-        "face_count": face_count,
+        "image": image_meta,
+        "vertex_count": len(verts),
+        "face_count": len(faces),
         "stl_path": stl_rel,
         "threemf_path": threemf_rel,
+        "artifacts": [
+            {
+                "kind": "stl",
+                "path": stl_rel,
+                "bytes": export_qa["artifact_bytes"],
+                "sha256": export_qa["sha256"],
+                "gate": "PASS",
+            },
+            {
+                "kind": "geometry_3mf",
+                "path": threemf_rel,
+                "bytes": len(threemf_bytes),
+                "sha256": sha256(threemf_bytes).hexdigest(),
+                "gate": "BLOCKED",
+                "note": "Geometry package generated; target-slicer import was not executed",
+            },
+        ],
+        "qa": {
+            "generated_mesh": memory_qa,
+            "blender_audit": blender_report,
+            "blender_evaluated_mesh": blender_mesh_qa,
+            "published_stl": export_qa,
+        },
+        "gates": {
+            "specification": "PASS",
+            "image_normalization": "PASS",
+            "topology_and_dimensions": "PASS",
+            "geometry": "BLOCKED",
+            "stl_reload": "PASS",
+            "blender_evaluated_export": "PASS" if run_blender else "BLOCKED",
+            "self_intersection": "BLOCKED",
+            "slicer_import": "BLOCKED",
+            "physical_optics": "BLOCKED",
+        },
+        "limitations": [
+            "Filament optical coefficients are uncalibrated for the user's spool",
+            *([] if run_blender else ["No Blender evaluated-mesh run was requested for this job"]),
+            "3MF slicer interpretation and physical print quality remain unverified",
+        ],
     }
-    (outdir / "state.json").write_text(json.dumps(state, indent=2))
+    normalized_bytes = normalized_path.read_bytes()
+    state["artifacts"].append({
+        "kind": "normalized_image",
+        "path": str(normalized_path.relative_to(repo_root)),
+        "bytes": len(normalized_bytes),
+        "sha256": sha256(normalized_bytes).hexdigest(),
+        "gate": "PASS",
+    })
+    if run_blender:
+        blend_path = outdir / "lithophane_checked.blend"
+        blend_bytes = blend_path.read_bytes()
+        state["artifacts"].append({
+            "kind": "blend",
+            "path": str(blend_path.relative_to(repo_root)),
+            "bytes": len(blend_bytes),
+            "sha256": sha256(blend_bytes).hexdigest(),
+            "gate": "PASS",
+        })
+    state_text = json.dumps(state, indent=2)
+    for state_path in (outdir / "state.json", task_dir / "state.json"):
+        temp_path = state_path.with_suffix(".json.tmp")
+        temp_path.write_text(state_text, encoding="utf-8")
+        os.replace(temp_path, state_path)
     return state

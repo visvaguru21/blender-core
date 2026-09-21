@@ -1,6 +1,7 @@
 """High-quality production-grade image-to-lithophane engine for blender-core."""
 
 from .spec import (
+    AspectMode,
     ButtressSpec,
     ColorMode,
     FilamentProfile,
@@ -35,6 +36,8 @@ from .calibration import (
     generate_step_wedge_card,
     solve_extinction_coefficient,
 )
+from .qa import audit_mesh, audit_stl
+from .presets import get_preset_catalog, get_selectable_preset
 
 try:
     from .blender_builder import (
@@ -49,6 +52,7 @@ except ImportError:
     audit_lithophane_evaluated_geometry = None
 
 __all__ = [
+    "AspectMode",
     "ButtressSpec",
     "ColorMode",
     "FilamentProfile",
@@ -75,6 +79,10 @@ __all__ = [
     "generate_step_wedge_card",
     "solve_extinction_coefficient",
     "export_calibration_card_stl",
+    "audit_mesh",
+    "audit_stl",
+    "get_preset_catalog",
+    "get_selectable_preset",
     "build_lithophane_in_blender",
     "setup_dual_lighting_and_render_evidence",
     "audit_lithophane_evaluated_geometry",

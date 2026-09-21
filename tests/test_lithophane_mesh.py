@@ -51,16 +51,17 @@ class TestLithophaneMesh(unittest.TestCase):
         mesh = trimesh.Trimesh(vertices=verts, faces=faces)
 
         self.assertTrue(mesh.is_watertight, "Flat lithophane must be strictly watertight 2-manifold")
+        self.assertTrue(mesh.is_winding_consistent, "Flat lithophane must have consistent outward winding")
         self.assertGreater(mesh.volume, 0.0, "Volume must be strictly positive")
 
-        # Bounds: X in [0, 60], Z in [0, 40], Y in [0, max_thickness]
+        # v2 dimensions describe image area; the 3 mm frame is external.
         bounds = mesh.bounds
         dx = bounds[1, 0] - bounds[0, 0]
         dy = bounds[1, 1] - bounds[0, 1]
         dz = bounds[1, 2] - bounds[0, 2]
 
-        self.assertAlmostEqual(dx, 60.0, delta=0.5)
-        self.assertAlmostEqual(dz, 40.0, delta=0.5)
+        self.assertAlmostEqual(dx, 66.0, delta=0.05)
+        self.assertAlmostEqual(dz, 46.0, delta=0.05)
         self.assertGreaterEqual(dy, 2.4)
 
     def test_curved_arc_mesh_watertightness(self):
@@ -76,6 +77,7 @@ class TestLithophaneMesh(unittest.TestCase):
         mesh = trimesh.Trimesh(vertices=verts, faces=faces)
 
         self.assertTrue(mesh.is_watertight, "Curved arc lithophane must be strictly watertight")
+        self.assertTrue(mesh.is_winding_consistent, "Curved arc lithophane must have consistent outward winding")
         self.assertGreater(mesh.volume, 0.0, "Volume must be strictly positive")
 
     def test_cylinder_mesh_watertightness(self):
@@ -90,6 +92,7 @@ class TestLithophaneMesh(unittest.TestCase):
         mesh = trimesh.Trimesh(vertices=verts, faces=faces)
 
         self.assertTrue(mesh.is_watertight, "360° cylinder must be strictly watertight without boundary seams")
+        self.assertTrue(mesh.is_winding_consistent, "Cylinder must have consistent outward winding")
         self.assertGreater(mesh.volume, 0.0, "Volume must be strictly positive")
 
     def test_globe_mesh_watertightness(self):
@@ -102,6 +105,7 @@ class TestLithophaneMesh(unittest.TestCase):
         mesh = trimesh.Trimesh(vertices=verts, faces=faces)
 
         self.assertTrue(mesh.is_watertight, "Globe lithophane must be strictly watertight")
+        self.assertTrue(mesh.is_winding_consistent, "Globe must have consistent outward winding")
         self.assertGreater(mesh.volume, 0.0, "Volume must be strictly positive")
 
     def test_anti_wobble_buttress_fins(self):
@@ -149,6 +153,8 @@ class TestLithophaneMesh(unittest.TestCase):
         reloaded = trimesh.load(str(stl_path))
         self.assertEqual(len(reloaded.faces), len(faces))
         self.assertTrue(reloaded.is_watertight)
+        self.assertTrue(reloaded.is_winding_consistent)
+        self.assertGreater(reloaded.volume, 0.0)
 
     def test_bambu_3mf_packaging(self):
         spec = LithophaneSpec(shape=ShapeType.FLAT, width_mm=40.0, height_mm=40.0, add_mouse_ears=False, buttress=ButtressSpec(enabled=False))
@@ -170,6 +176,7 @@ class TestLithophaneMesh(unittest.TestCase):
         verts, faces = generate_step_wedge_card()
         mesh = trimesh.Trimesh(vertices=verts, faces=faces)
         self.assertTrue(mesh.is_watertight, "Calibration step-wedge must be watertight")
+        self.assertTrue(mesh.is_winding_consistent)
         self.assertGreater(mesh.volume, 0.0)
 
 
