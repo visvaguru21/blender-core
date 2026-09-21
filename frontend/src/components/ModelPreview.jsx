@@ -1,11 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
-import { fittedCamera, project, pickSurface } from "../modelGeometry";
+import {
+  fittedCamera,
+  comparePainterFaces,
+  objectInventoryKey,
+  pickSurface,
+  project,
+  shouldResetCamera,
+  triangleRenderDepth,
+} from "../modelGeometry";
 
 export default function ModelPreview({ scene, plan, onPick, pin, before }) {
   const canvas = useRef(null),
-    drag = useRef(null);
+    drag = useRef(null),
+    inventoryKey = useRef(objectInventoryKey(scene.objects));
   const [camera, setCamera] = useState(() => fittedCamera(scene.objects));
   const objects = before?.objects || scene.objects;
+  useEffect(() => {
+    if (before) return;
+    const decision = shouldResetCamera(inventoryKey.current, objects, false);
+    inventoryKey.current = decision.key;
+    if (decision.reset) setCamera(fittedCamera(objects));
+  }, [objects, before]);
   useEffect(() => {
     const ctx = canvas.current.getContext("2d"),
       faces = [];
@@ -18,16 +33,14 @@ export default function ModelPreview({ scene, plan, onPick, pin, before }) {
       obj.triangles.forEach((t) =>
         faces.push({
           p: t.map((i) => p[i]),
+          renderDepth: triangleRenderDepth(t.map((i) => p[i])),
           marker: obj.marker,
           selected:
             obj.id === plan?.object_id && t.some((i) => affected.has(i)),
         }),
       );
     }
-    faces.sort(
-      (a, b) =>
-        b.p.reduce((s, p) => s + p[2], 0) - a.p.reduce((s, p) => s + p[2], 0),
-    );
+    faces.sort(comparePainterFaces);
     for (const face of faces) {
       ctx.beginPath();
       face.p.forEach((p, i) =>

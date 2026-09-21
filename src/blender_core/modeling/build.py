@@ -167,7 +167,13 @@ def _construct(plan, iteration):
 
 
 def execute(request):
-    from .scene import snapshot, _check_revision, _state, _save
+    from .scene import (
+        _assert_response_fits,
+        _check_revision,
+        _save,
+        _state,
+        snapshot,
+    )
 
     plan = request["plan"]
     # Verify plan integrity including evidence and limits; never execute arbitrary client steps.
@@ -181,6 +187,7 @@ def execute(request):
     if request.get("confirm_assumptions") is not True:
         raise ValueError("Review and confirm assumptions before building")
     before = snapshot()
+    _assert_response_fits(before)
     _check_revision(request, before)
     state = _state()
     if state.get("pending"):
@@ -306,7 +313,11 @@ def execute(request):
         checkpoint = dict(
             id=__import__("uuid").uuid4().hex,
             kind="build",
-            status="verified",
+            status=(
+                "failed"
+                if any(value == "FAIL" for value in validation.values())
+                else "verified"
+            ),
             object_id=target["id"],
             before_revision=before["revision"],
             after_revision=after["revision"],
@@ -319,7 +330,9 @@ def execute(request):
         )
         state["pending"] = checkpoint
         _save(state)
-        return dict(scene=snapshot(), checkpoint=checkpoint, status="review")
+        response = dict(scene=snapshot(), checkpoint=checkpoint, status="review")
+        _assert_response_fits(response)
+        return response
     except Exception:
         state.pop("pending", None)
         _save(state)

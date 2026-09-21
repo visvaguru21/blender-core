@@ -6,14 +6,96 @@ Blender restarts. No generated Python or external services are used by this API.
 
 import json
 import math
+import numbers
 import uuid
 import bpy
 from mathutils import Vector
+from blender_core.mcp.bridge_protocol import encode_message, make_response
 from .geometry import digest, vector, positive, surface_region, segment_distance
 
 KEY = "blender_core_modeling_v1"
 MAX_VERTICES = 18000
 MAX_TRIANGLES = 30000
+MAX_CHANNEL_ITEMS = 200000
+RUNTIME_NORMAL_ATTRIBUTES = {".normal", ".vertex_normal", ".corner_normal"}
+
+
+def _assert_response_fits(value):
+    """Reject an oversized bridge result before a mutation can escape."""
+    # Leave room for the real request id and framing overhead.
+    encode_message(make_response("x" * 128, "success", result=value))
+
+
+def _mesh_channel_fingerprint(obj):
+    """Hash editable mesh channels that geometry snapshots do not otherwise expose."""
+    if obj.type != "MESH":
+        return None
+    mesh = obj.data
+    payload = {
+        "polygons": [
+            (int(poly.material_index), bool(poly.use_smooth)) for poly in mesh.polygons
+        ],
+        "uv_layers": [],
+        "attributes": [],
+        "vertex_groups": [],
+    }
+    item_count = len(payload["polygons"])
+    for layer in mesh.uv_layers:
+        if item_count + len(layer.data) > MAX_CHANNEL_ITEMS:
+            raise ValueError("Mesh channel fingerprint limit exceeded")
+        values = [(float(item.uv.x), float(item.uv.y)) for item in layer.data]
+        item_count += len(values)
+        payload["uv_layers"].append((layer.name, values))
+    for attribute in mesh.attributes:
+        if attribute.name in RUNTIME_NORMAL_ATTRIBUTES:
+            continue
+        if item_count + len(attribute.data) > MAX_CHANNEL_ITEMS:
+            raise ValueError("Mesh channel fingerprint limit exceeded")
+        values = []
+        for item in attribute.data:
+            for field in ("vector", "color", "value", "string"):
+                try:
+                    value = getattr(item, field)
+                except (AttributeError, TypeError, RuntimeError):
+                    continue
+                values.append(_stable_channel_value(value))
+                break
+            else:
+                raise ValueError(
+                    f"Unsupported mesh attribute data type: {attribute.name}"
+                )
+        item_count += len(values)
+        payload["attributes"].append(
+            (attribute.name, attribute.domain, attribute.data_type, values)
+        )
+    for group in obj.vertex_groups:
+        if item_count + len(mesh.vertices) > MAX_CHANNEL_ITEMS:
+            raise ValueError("Mesh channel fingerprint limit exceeded")
+        values = []
+        for vertex_index in range(len(mesh.vertices)):
+            try:
+                values.append(float(group.weight(vertex_index)))
+            except RuntimeError:
+                values.append(None)
+        item_count += len(values)
+        payload["vertex_groups"].append((group.name, int(group.index), values))
+    return digest(payload)
+
+
+def _stable_channel_value(value):
+    if isinstance(value, (str, bool, int)):
+        return value
+    if isinstance(value, numbers.Real):
+        value = float(value)
+        if not math.isfinite(value):
+            raise ValueError("Mesh channel contains a non-finite number")
+        return value
+    if isinstance(value, (bytes, bytearray)):
+        return tuple(value)
+    try:
+        return tuple(_stable_channel_value(item) for item in value)
+    except TypeError as exc:
+        raise ValueError("Unsupported mesh channel value") from exc
 
 
 def _state():
@@ -136,6 +218,7 @@ def snapshot():
                 marker=obj.get("blender_core_marker"),
                 editable=bool(editable),
                 materials=materials,
+                mesh_channel_fingerprint=_mesh_channel_fingerprint(obj),
                 paths=(
                     [
                         [
@@ -393,6 +476,7 @@ def apply(request):
         )
     obj = _object(planned["object_id"])
     before = snapshot()
+    _assert_response_fits(before)
     original = obj.data
     # Original mesh is the checkpoint; editing a copy leaves it intact, including attributes.
     candidate = original.copy()
@@ -417,18 +501,20 @@ def apply(request):
         factor = _factor()
         amount = planned["operation"]["distance_mm"]
         changed = []
+        displacement_errors = []
+        displacement_tolerance = max(1e-4, abs(float(amount)) * 0.005)
         for key, weight in planned["weights"].items():
             i = int(key)
             normal = (normals @ original.vertices[i].normal).normalized()
             delta = inverse @ (normal * (float(amount) * weight / factor))
             candidate.vertices[i].co += delta
-            changed.append(
-                (
-                    obj.matrix_world.to_3x3()
-                    @ (candidate.vertices[i].co - original.vertices[i].co)
-                ).length
-                * factor
-            )
+            actual_world_mm = (
+                obj.matrix_world.to_3x3()
+                @ (candidate.vertices[i].co - original.vertices[i].co)
+            ) * factor
+            expected_world_mm = normal * (float(amount) * float(weight))
+            changed.append(actual_world_mm.length)
+            displacement_errors.append((actual_world_mm - expected_world_mm).length)
         candidate.update()
         obj.data = candidate
         bpy.context.view_layer.update()
@@ -450,9 +536,10 @@ def apply(request):
         if (
             target_after["triangles"] != target_before["triangles"]
             or max(changed, default=0) <= 1e-7
+            or max(displacement_errors, default=float("inf")) > displacement_tolerance
         ):
             raise RuntimeError(
-                "Topology changed or no measurable displacement occurred"
+                "Topology changed, no measurable displacement occurred, or displacement exceeded tolerance"
             )
         checkpoint.update(
             status="verified",
@@ -462,6 +549,8 @@ def apply(request):
                 preservation="PASS",
                 displacement="PASS",
                 max_displacement_mm=max(changed),
+                max_displacement_error_mm=max(displacement_errors, default=0),
+                displacement_tolerance_mm=displacement_tolerance,
                 topology_unchanged="PASS",
                 self_intersection="BLOCKED",
                 instruction_semantics="BLOCKED",
@@ -469,7 +558,9 @@ def apply(request):
         )
         state["pending"] = checkpoint
         _save(state)
-        return dict(status="review", checkpoint=checkpoint, scene=snapshot())
+        response = dict(status="review", checkpoint=checkpoint, scene=snapshot())
+        _assert_response_fits(response)
+        return response
     except Exception:
         obj.data = original
         original.use_fake_user = original_fake_user
@@ -477,6 +568,11 @@ def apply(request):
         state.pop("pending", None)
         _save(state)
         raise
+
+
+def _has_failed_validation(checkpoint):
+    validation = checkpoint.get("validation", {})
+    return any(value == "FAIL" for value in validation.values())
 
 
 def finish(request, undo=False):
@@ -529,9 +625,12 @@ def finish(request, undo=False):
             obj.data = candidate
             raise
         checkpoint["status"] = "restored"
+        original.use_fake_user = checkpoint.get("original_fake_user", False)
         if candidate.users == 0:
             bpy.data.meshes.remove(candidate)
     else:
+        if _has_failed_validation(checkpoint):
+            raise ValueError("Cannot accept a checkpoint with failed validation gates")
         checkpoint["status"] = "accepted"
     if state.get("pending"):
         state.setdefault("history", []).append(checkpoint)
@@ -577,7 +676,9 @@ def marker(request):
 
 def dispatch(action, request):
     if action == "snapshot":
-        return snapshot()
+        result = snapshot()
+        _assert_response_fits(result)
+        return result
     if action == "build_plan":
         from .planner import make_plan
 
@@ -593,7 +694,9 @@ def dispatch(action, request):
     if action == "apply":
         return apply(request)
     if action == "accept":
-        return finish(request)
+        result = finish(request)
+        _assert_response_fits(result)
+        return result
     if action == "undo":
         return finish(request, undo=True)
     if action == "marker":

@@ -1,10 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  editableModelObjects,
+  failedValidationEntries,
+  objectInventoryKey,
   pickSurface,
   project,
   objText,
   requestGuard,
+  selectableSurfaceHit,
+  shouldResetCamera,
+  visibleModelObjects,
 } from "../src/modelGeometry.js";
 const camera = {
   width: 100,
@@ -30,6 +36,45 @@ const back = {
   id: "back",
   vertices: front.vertices.map(([x, y, z]) => [x, y + 5, z]),
 };
+const painterTop = {
+  ...front,
+  id: "painter-top",
+  vertices: front.vertices.map(([x, , z]) => [x, 10, z]),
+};
+const interpolatedTop = {
+  ...front,
+  id: "interpolated-top",
+  vertices: [
+    [-1, 100, -1],
+    [1, 100, -1],
+    [0, -100, 1],
+  ],
+};
+const tiedMeanTrueNearest = {
+  ...front,
+  id: "tied-mean-true-nearest",
+  vertices: [
+    [-1, 30, -1],
+    [1, 30, -1],
+    [0, -30, 1],
+  ],
+};
+const tiedMeanPainterTop = {
+  ...front,
+  id: "tied-mean-painter-top",
+  vertices: [
+    [-1, 0, -1],
+    [1, 0, -1],
+    [0, 30, 1],
+  ],
+};
+const scene = {
+  objects: [
+    { ...front, editable: false },
+    { ...back, editable: true },
+    { ...back, id: "guide", marker: "box", editable: false },
+  ],
+};
 test("nearest visible surface wins regardless of object order", () => {
   for (const objects of [
     [front, back],
@@ -40,6 +85,104 @@ test("nearest visible surface wins regardless of object order", () => {
     assert.deepEqual(hit.barycentric, [0.25, 0.25, 0.5]);
     assert.deepEqual(hit.point_mm, [0, -2, 0]);
   }
+});
+test("surface picking preserves true nearest depth for simple overlap", () => {
+  const hit = pickSurface([painterTop, back], camera, [50, 50]);
+  assert.equal(hit.object_id, "back");
+  assert.equal(hit.depth, 3);
+  assert.equal(hit.ambiguous, false);
+});
+test("crossing triangle disagreement is rejected instead of returning a pin", () => {
+  const hit = pickSurface([painterTop, interpolatedTop], camera, [50, 50]);
+  assert.equal(hit.object_id, "interpolated-top");
+  assert.equal(hit.depth, 0);
+  assert.equal(hit.ambiguous, true);
+  const result = selectableSurfaceHit(
+    {
+      objects: [
+        { ...painterTop, editable: true },
+        { ...interpolatedTop, editable: true },
+      ],
+    },
+    hit,
+  );
+  assert.equal(result.hit, null);
+  assert.match(result.message, /rotate to isolate/);
+});
+test("coincident editable objects are rejected instead of returning a pin", () => {
+  const duplicate = { ...front, id: "duplicate", editable: true };
+  const hit = pickSurface(
+    [{ ...front, editable: true }, duplicate],
+    camera,
+    [50, 50],
+  );
+  assert.equal(hit.ambiguous, true);
+  const result = selectableSurfaceHit(
+    { objects: [{ ...front, editable: true }, duplicate] },
+    hit,
+  );
+  assert.equal(result.hit, null);
+  assert.match(result.message, /Overlapping surfaces/);
+});
+test("painter-depth ties use later painted face when checking ambiguity", () => {
+  const hit = pickSurface(
+    [tiedMeanTrueNearest, tiedMeanPainterTop],
+    camera,
+    [50, 50],
+  );
+  assert.equal(hit.object_id, "tied-mean-true-nearest");
+  assert.equal(hit.ambiguous, true);
+  const result = selectableSurfaceHit(
+    {
+      objects: [
+        { ...tiedMeanTrueNearest, editable: true },
+        { ...tiedMeanPainterTop, editable: true },
+      ],
+    },
+    hit,
+  );
+  assert.equal(result.hit, null);
+  assert.match(result.message, /rotate to isolate/);
+});
+test("noneditable visible surfaces block selection without picking behind them", () => {
+  const hit = pickSurface(scene.objects, camera, [50, 50]);
+  assert.equal(hit.object_id, "front");
+  const result = selectableSurfaceHit(scene, hit);
+  assert.equal(result.hit, null);
+  assert.match(result.message, /preview-only/);
+});
+test("editable target helpers keep renderable objects separate from edit targets", () => {
+  assert.deepEqual(
+    visibleModelObjects(scene).map((o) => o.id),
+    ["front", "back"],
+  );
+  assert.deepEqual(
+    editableModelObjects(scene).map((o) => o.id),
+    ["back"],
+  );
+  assert.deepEqual(
+    selectableSurfaceHit(scene, { ...pickSurface([back], camera, [50, 50]) })
+      .hit.object_id,
+    "back",
+  );
+});
+test("camera reset helper refits only on replacement unless comparison is preserved", () => {
+  const key = objectInventoryKey([front]);
+  assert.deepEqual(shouldResetCamera(key, [front], false), {
+    key,
+    reset: false,
+  });
+  const changed = shouldResetCamera(key, [front, back], false);
+  assert.equal(changed.key, objectInventoryKey([front, back]));
+  assert.equal(changed.reset, true);
+  assert.equal(shouldResetCamera(key, [front, back], true).reset, false);
+});
+test("failed validation entries identify blocking FAIL gates", () => {
+  assert.deepEqual(failedValidationEntries(null), []);
+  assert.deepEqual(failedValidationEntries({ preservation: "PASS" }), []);
+  assert.deepEqual(failedValidationEntries({ dimensions: "FAIL" }), [
+    ["dimensions", "FAIL"],
+  ]);
 });
 test("projection and picking preserve world coordinates with pan and zoom", () => {
   const c = { ...camera, pan: [10, 20], scale: 5 };

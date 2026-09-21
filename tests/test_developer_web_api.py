@@ -158,7 +158,10 @@ def test_get_repo_tools_blender(repo_root):
     assert tools["mcp_schemas_source"] == "src/blender_core/mcp/blender_server.py"
     assert tools["bridge"]["protocol"] == "blender-core.bridge.v1"
     assert isinstance(tools["bridge"]["available"], bool)
-    assert tools["blender_scripts_count"] >= 16
+    # A clean checkout contains 15 scripts; workstation-only helpers are not
+    # part of the discovery contract. Require a supported helper and real paths.
+    assert "smart_remesh_ops.py" in {item["script_name"] for item in tools["blender_scripts"]}
+    assert all((repo_root / item["path"]).is_file() for item in tools["blender_scripts"])
     assert len(tools["mcp_tools"]) == tools["mcp_tools_count"]
     assert len(tools["blender_scripts"]) == tools["blender_scripts_count"]
 

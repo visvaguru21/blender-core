@@ -32,8 +32,17 @@ export function barycentric2D(p, a, b, c) {
   const v = ((c[1] - a[1]) * (p[0] - c[0]) + (a[0] - c[0]) * (p[1] - c[1])) / d;
   return u >= 0 && v >= 0 && u + v <= 1 ? [u, v, 1 - u - v] : null;
 }
+export function triangleRenderDepth(points) {
+  return points.reduce((sum, point) => sum + point[2], 0) / points.length;
+}
+export function comparePainterFaces(a, b) {
+  return b.renderDepth - a.renderDepth;
+}
+const DEPTH_EPSILON = 1e-7;
 export function pickSurface(objects, camera, point) {
-  let hit = null;
+  let hit = null,
+    painterHit = null;
+  const candidates = [];
   for (const obj of objects) {
     if (obj.marker || obj.hidden) continue;
     const projected = obj.vertices.map((v) => project(v, camera));
@@ -42,19 +51,81 @@ export function pickSurface(objects, camera, point) {
         bary = barycentric2D(point, ...coords);
       if (!bary) return;
       const depth = coords.reduce((s, v, i) => s + v[2] * bary[i], 0);
-      if (!hit || depth < hit.depth)
-        hit = {
-          object_id: obj.id,
-          triangle_index: index,
-          barycentric: bary,
-          depth,
-          point_mm: [0, 1, 2].map((a) =>
-            tri.reduce((s, j, i) => s + obj.vertices[j][a] * bary[i], 0),
-          ),
-        };
+      const renderDepth = triangleRenderDepth(coords);
+      const candidate = {
+        object_id: obj.id,
+        triangle_index: index,
+        barycentric: bary,
+        depth,
+        renderDepth,
+        point_mm: [0, 1, 2].map((a) =>
+          tri.reduce((s, j, i) => s + obj.vertices[j][a] * bary[i], 0),
+        ),
+      };
+      candidates.push(candidate);
+      if (!hit || depth < hit.depth) hit = candidate;
+      if (!painterHit || renderDepth <= painterHit.renderDepth)
+        painterHit = candidate;
     });
   }
+  if (hit) {
+    const equalDepthOverlap = candidates.some(
+      (candidate) =>
+        candidate !== hit &&
+        candidate.object_id !== hit.object_id &&
+        Math.abs(candidate.depth - hit.depth) <= DEPTH_EPSILON,
+    );
+    hit.ambiguous =
+      equalDepthOverlap ||
+      Boolean(
+        painterHit &&
+          (painterHit.object_id !== hit.object_id ||
+            painterHit.triangle_index !== hit.triangle_index),
+      );
+  }
   return hit;
+}
+export function editableModelObjects(scene) {
+  return (scene?.objects || []).filter(
+    (o) => !o.marker && o.triangles.length && o.editable,
+  );
+}
+export function visibleModelObjects(scene) {
+  return (scene?.objects || []).filter((o) => !o.marker && o.triangles.length);
+}
+export function selectableSurfaceHit(scene, hit) {
+  if (!hit) return { hit: null, message: "" };
+  if (hit.ambiguous)
+    return {
+      hit: null,
+      message:
+        "Overlapping surfaces cannot be selected reliably in this view; rotate to isolate the target.",
+    };
+  const obj = scene?.objects.find((o) => o.id === hit.object_id);
+  if (!obj?.editable)
+    return {
+      hit: null,
+      message:
+        "That visible surface is preview-only. Make it an editable single-user mesh in Blender, then refresh.",
+    };
+  return { hit, message: "" };
+}
+export function failedValidationEntries(validation) {
+  if (!validation) return [];
+  return Object.entries(validation).filter(([, value]) => value === "FAIL");
+}
+export function objectInventoryKey(objects) {
+  return objects
+    .filter((o) => !o.marker && !o.hidden)
+    .map((o) => `${o.id}:${o.vertices.length}:${o.triangles.length}`)
+    .join("|");
+}
+export function shouldResetCamera(previousKey, nextObjects, preserveCamera) {
+  const nextKey = objectInventoryKey(nextObjects);
+  return {
+    key: nextKey,
+    reset: Boolean(previousKey && previousKey !== nextKey && !preserveCamera),
+  };
 }
 export function fittedCamera(objects, width = 900, height = 520) {
   const vertices = objects

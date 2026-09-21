@@ -58,6 +58,18 @@ preview = dispatch(
 assert preview["checkpoint"]["validation"]["preservation"] == "PASS"
 assert 0 < preview["checkpoint"]["validation"]["max_displacement_mm"] <= 0.201
 assert preview["scene"]["revision"] != snap["revision"]
+# Independent expected displacement: the fixture began as a flat XY grid, so
+# its world normal is the known Euler rotation of +Z despite nonuniform scale.
+after_record = next(o for o in preview["scene"]["objects"] if o["id"] == uid)
+fixture_normal = target.rotation_euler.to_matrix() @ Vector((0, 0, 1))
+for index, weight in plan["weights"].items():
+    index = int(index)
+    observed = Vector(after_record["vertices"][index]) - Vector(
+        record["vertices"][index]
+    )
+    expected = fixture_normal * (0.2 * weight)
+    assert (observed - expected).length < 0.001
+
 assert next(
     o for o in preview["scene"]["objects"] if o["name"] == protected.name
 ) == next(o for o in snap["objects"] if o["name"] == protected.name)
@@ -356,3 +368,148 @@ assert all(
 )
 dispatch("undo", dict(revision=result["scene"]["revision"]))
 print("METRE_SCENE_CALIBRATION_PASS")
+
+# Reject acceptance when actual measured dimensions fail their requested tolerance.
+bpy.context.scene.unit_settings.scale_length = 0.001
+before = snapshot()
+plan = make_plan(
+    dict(
+        description="Strict tolerance box",
+        technique="box",
+        dimensions_mm=[10.123456789, 10.123456789, 20.123456789],
+        tolerance_mm=1e-12,
+    )
+)
+result = dispatch(
+    "build", dict(revision=before["revision"], plan=plan, confirm_assumptions=True)
+)
+assert result["checkpoint"]["validation"]["dimensions"] == "FAIL"
+try:
+    dispatch("accept", dict(revision=result["scene"]["revision"]))
+except ValueError:
+    pass
+else:
+    raise AssertionError("A build with failed measured dimensions was accepted")
+assert snapshot()["pending"] is not None
+assert (
+    dispatch("undo", dict(revision=snapshot()["revision"]))["revision"]
+    == before["revision"]
+)
+
+# UV edits must invalidate both planned selections and undo, without losing newer work.
+bpy.ops.mesh.primitive_grid_add(
+    x_subdivisions=8, y_subdivisions=8, size=10, location=(50, 0, 0)
+)
+attribute_target = bpy.context.object
+attribute_target.name = "Attribute preservation fixture"
+if not attribute_target.data.uv_layers:
+    attribute_target.data.uv_layers.new(name="UVMap")
+attribute_target.data.uv_layers.active.data[0].uv = (0.25, 0.25)
+snap = snapshot()
+record = next(o for o in snap["objects"] if o["name"] == attribute_target.name)
+request = dict(
+    revision=snap["revision"],
+    instruction="Offset while preserving UVs",
+    operation=dict(type="surface_offset", distance_mm=0.2),
+    selection=dict(
+        type="surface",
+        object_id=record["id"],
+        coordinate_space="BLENDER_WORLD_MM_Z_UP",
+        triangle_index=30,
+        barycentric=[1 / 3] * 3,
+        radius_mm=4,
+    ),
+)
+attribute_target.data.uv_layers.active.data[0].uv = (0.5, 0.25)
+try:
+    dispatch("plan", request)
+except ValueError as exc:
+    assert "Stale" in str(exc)
+else:
+    raise AssertionError("UV edits did not invalidate the selection revision")
+attribute_target.data.uv_layers.active.data[0].uv = (0.25, 0.25)
+request["revision"] = snapshot()["revision"]
+planned = dispatch("plan", request)
+original_fake = attribute_target.data.use_fake_user
+preview = dispatch(
+    "apply",
+    dict(request=request, plan_id=planned["plan_id"], confirm=True, confirm_broad=True),
+)
+candidate = attribute_target.data
+candidate.uv_layers.active.data[0].uv = (0.5, 0.25)
+try:
+    dispatch("undo", dict(revision=snapshot()["revision"]))
+except ValueError:
+    pass
+else:
+    raise AssertionError("Undo overwrote a newer UV edit")
+assert attribute_target.data == candidate
+assert tuple(candidate.uv_layers.active.data[0].uv) == (0.5, 0.25)
+candidate.uv_layers.active.data[0].uv = (0.25, 0.25)
+dispatch("undo", dict(revision=snapshot()["revision"]))
+assert attribute_target.data.use_fake_user == original_fake
+print(
+    "REVIEW_REGRESSIONS_PASS: failed dimensional gate acceptance, UV revision/undo protection, original mesh retention flag"
+)
+
+# A serialization failure after real mutation must not escape with committed geometry.
+from blender_core.modeling import scene as scene_module
+from blender_core.mcp.bridge_protocol import BridgeProtocolError
+
+real_budget_check = scene_module._assert_response_fits
+
+
+def reject_mutated_response(value):
+    if isinstance(value, dict) and value.get("checkpoint") is not None:
+        raise BridgeProtocolError("Injected oversized mutation reply")
+    return real_budget_check(value)
+
+
+before = snapshot()
+request["revision"] = before["revision"]
+planned = dispatch("plan", request)
+meshes_before = len(bpy.data.meshes)
+scene_module._assert_response_fits = reject_mutated_response
+try:
+    try:
+        dispatch(
+            "apply",
+            dict(
+                request=request,
+                plan_id=planned["plan_id"],
+                confirm=True,
+                confirm_broad=True,
+            ),
+        )
+    except BridgeProtocolError as exc:
+        assert "oversized" in str(exc)
+    else:
+        raise AssertionError("Response-budget failure was not exercised")
+finally:
+    scene_module._assert_response_fits = real_budget_check
+assert snapshot()["revision"] == before["revision"]
+assert snapshot()["pending"] is None
+assert len(bpy.data.meshes) == meshes_before
+
+plan = make_plan(
+    dict(description="Reply budget box", technique="box", dimensions_mm=[10, 10, 20])
+)
+scene_module._assert_response_fits = reject_mutated_response
+try:
+    try:
+        dispatch(
+            "build",
+            dict(revision=before["revision"], plan=plan, confirm_assumptions=True),
+        )
+    except BridgeProtocolError as exc:
+        assert "oversized" in str(exc)
+    else:
+        raise AssertionError("Build response-budget failure was not exercised")
+finally:
+    scene_module._assert_response_fits = real_budget_check
+assert snapshot()["revision"] == before["revision"]
+assert snapshot()["pending"] is None
+assert len(bpy.data.meshes) == meshes_before
+print(
+    "OVERSIZED_REPLY_ROLLBACK_PASS: edit and build serialization failure leaves no mutation or candidate mesh"
+)

@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { modelingRequest } from "../modelingRequest";
-import { objText, requestGuard } from "../modelGeometry";
+import {
+  editableModelObjects,
+  failedValidationEntries,
+  objText,
+  requestGuard,
+  selectableSurfaceHit,
+  visibleModelObjects,
+} from "../modelGeometry";
 import "./modeling.css";
 import BuildPanel from "./BuildPanel";
 import ModelPreview from "./ModelPreview";
@@ -23,7 +30,8 @@ export default function ModelingStudio() {
   const [target, setTarget] = useState(""),
     [guides, setGuides] = useState([]),
     [markerId, setMarkerId] = useState(""),
-    [markerKind, setMarkerKind] = useState("box");
+    [markerKind, setMarkerKind] = useState("box"),
+    [selectionMessage, setSelectionMessage] = useState("");
   const guard = useRef(requestGuard());
   useEffect(() => () => guard.current.invalidate(), []);
   const run = async (action, payload, done) => {
@@ -59,6 +67,8 @@ export default function ModelingStudio() {
     setShowBefore(false);
     setGuides([]);
     setTarget("");
+    setMarkerId("");
+    setSelectionMessage("");
   };
   const request = () => ({
     revision: scene.revision,
@@ -77,17 +87,33 @@ export default function ModelingStudio() {
     },
   });
   const select = (hit) => {
-    setPin(hit);
+    const result = selectableSurfaceHit(scene, hit);
+    setSelectionMessage(result.message);
+    setPin(result.hit);
+    if (!result.hit) {
+      invalidate();
+      return;
+    }
     setGuides([]);
     invalidate();
   };
-  const modelObjects =
-    scene?.objects.filter((o) => !o.marker && o.triangles.length) || [];
+  const modelObjects = visibleModelObjects(scene);
+  const editableObjects = editableModelObjects(scene);
+  const targetEditable = editableObjects.some((o) => o.id === target);
+  const activePinEditable =
+    pin && editableObjects.some((o) => o.id === pin.object_id);
   const canPlan =
     scene &&
     !scene.pending &&
-    (pin || (guides.length && target)) &&
+    ((activePinEditable && !guides.length) ||
+      (guides.length && targetEditable)) &&
     instruction.trim();
+  const markerSelected = scene?.objects.some(
+    (o) => o.id === markerId && !o.marker,
+  );
+  const validationFailures = failedValidationEntries(
+    scene?.pending?.validation,
+  );
   const download = (data) => {
     const url = URL.createObjectURL(
       new Blob([objText(data)], { type: "text/plain" }),
@@ -158,6 +184,11 @@ export default function ModelingStudio() {
                   onPick={busy || scene.pending ? () => {} : select}
                 />
               )}
+              {selectionMessage && (
+                <p role="alert" style={{ color: "#fbbf24" }}>
+                  {selectionMessage}
+                </p>
+              )}
               {before && scene.pending && (
                 <label>
                   <input
@@ -176,7 +207,7 @@ export default function ModelingStudio() {
                     ? "editable"
                     : "preview only: modifiers, shape keys or shared data"}{" "}
                   <button
-                    disabled={busy || !!scene.pending}
+                    disabled={busy || !!scene.pending || !o.editable}
                     onClick={() =>
                       select({
                         object_id: o.id,
@@ -206,7 +237,7 @@ export default function ModelingStudio() {
                         .triangles.length - 1
                     }
                     value={pin.triangle_index}
-                    disabled={busy || !!scene.pending}
+                    disabled={busy || !!scene.pending || !activePinEditable}
                     onChange={(e) => {
                       const obj = scene.objects.find(
                           (o) => o.id === pin.object_id,
@@ -374,13 +405,19 @@ export default function ModelingStudio() {
                     intersections. Inspect the result.
                   </p>
                   <button
-                    disabled={busy}
+                    disabled={busy || validationFailures.length > 0}
                     onClick={() =>
                       run("accept", { revision: scene.revision }, load)
                     }
                   >
                     Accept edit
                   </button>{" "}
+                  {validationFailures.length > 0 && (
+                    <p role="alert" style={{ color: "#fca5a5" }}>
+                      Cannot accept while validation has failed:{" "}
+                      {validationFailures.map(([key]) => key).join(", ")}.
+                    </p>
+                  )}
                   <button
                     disabled={busy}
                     onClick={() =>
@@ -478,7 +515,7 @@ export default function ModelingStudio() {
                 </select>
               </label>
               <button
-                disabled={!markerId}
+                disabled={!markerSelected}
                 onClick={() =>
                   run(
                     "marker",
@@ -508,8 +545,9 @@ export default function ModelingStudio() {
                 >
                   <option value="">Choose target</option>
                   {modelObjects.map((o) => (
-                    <option key={o.id} value={o.id}>
+                    <option key={o.id} value={o.id} disabled={!o.editable}>
                       {o.name}
+                      {o.editable ? "" : " (preview only)"}
                     </option>
                   ))}
                 </select>
