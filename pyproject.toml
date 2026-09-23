@@ -40,6 +40,9 @@ dashboard = [
     "pillow",
     "trimesh",
 ]
+jev = [
+    "typesafe-sdk",
+]
 
 [project.scripts]
 blender-core-mcp = "blender_core.mcp.blender_server:main"
