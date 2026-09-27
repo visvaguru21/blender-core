@@ -16,7 +16,7 @@ The whitelist-style `.gitignore` ignores many project directories, Blender scene
 | --- | --- | --- |
 | Low | Read-only inventories, classification, proposed plans | Allowed on demand; no repository writes |
 | Moderate | Documentation edits, narrow ignore adjustments, approved reproducible artifacts | Exact approval and recovery required; engine supports only tracked documentation edits and exact ignored untracked file deletion |
-| High | Source or directory moves, tracked deletion, any untracked deletion, build/CI/package paths, local data | Never implicitly authorized; untracked artifact deletion remains high risk even when reproducible; engine rejects other high-risk mutations |
+| High | Source or directory moves, tracked deletion, any untracked deletion, build/CI/package paths, local data | Never implicitly authorized; untracked artifact deletion and directory moves require exact plan approval and recovery; engine supports only the narrow local project move described below |
 
 Do not refactor application logic, develop features, upgrade dependencies, regenerate lockfiles, migrate frameworks, broadly format files, change public APIs, rewrite Git history, delete branches/stashes/worktrees, or impose a new architecture. An audit may suggest a narrow ignore improvement; adding a pattern requires a future separately reviewed capability.
 
@@ -26,7 +26,9 @@ Every action has a unique identifier; exact source path and destination if appli
 
 Deletion requires a documented cleanup procedure or confirmed regeneration mechanism, explicit confirmation the output is not in use, and preservation of important inputs. Neither age, naming, identical bytes, nor a failed search establishes safety. The initial engine backs up approved deleted files; any future backup-free operation would require explicit acknowledgment that recovery is unavailable.
 
-For structural proposals investigate imports/exports, package/build configuration, tests/fixtures, CI/deployment, shell/developer commands, documentation links, asset loading, generators, runtime discovery, and convention-based loading. Record potential external consumers and operational use. Text search alone cannot prove unusedness. Source/directory moves are not yet executable; enabling them requires separately approved implementation and reliable reference validation, including case-only rename and collision handling.
+For structural proposals investigate imports/exports, package/build configuration, tests/fixtures, CI/deployment, shell/developer commands, documentation links, asset loading, generators, runtime discovery, and convention-based loading. Record potential external consumers and operational use. Text search alone cannot prove unusedness.
+
+The executable move scope is limited to ignored repository-root model projects moving to `projects/<same-name>/`. Plans fingerprint every regular file and directory, refuse nested repositories, symlinks, hard links, special files, cross-device moves, and destination collisions, and recheck contents immediately before and after each atomic rename. Keep a same-name root symlink for compatibility and explicitly ignore only those symlink names. Batch limits are 21 paths; a single external journal records each completed step and supports conflict-checked reverse renames. Require an approved private recovery store, a clean Git state, exact reference review, and explicit confirmation no selected project is being written by Blender, a build, watcher, or another process. A root symlink helps old paths resolve but does not guarantee tools that reject symlinks or hard-code path semantics will work. Validate every project and report unresolved external consumers. Arbitrary source package or directory moves remain disabled.
 
 ## Working state and concurrency
 

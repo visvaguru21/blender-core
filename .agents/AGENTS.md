@@ -104,9 +104,9 @@ Do not start printer jobs, upload private assets, expose bridge services, or ins
 
 ## Project Isolation
 
-For each Blender MCP model, use a repository-root hyphenated project slug:
+For each Blender MCP model, use a hyphenated project slug under `projects/`:
 
-    <project-name>/
+    projects/<project-name>/
       blender/       # Model-specific Blender scripts
       config/        # Parameters, variants, profiles
       output/        # Working .blend and requested exports

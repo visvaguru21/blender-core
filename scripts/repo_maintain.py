@@ -278,7 +278,9 @@ def policy_hash(root):
 
 def plan(root, actions, protected=()):
     protected = normalize_protected(root, protected)
-    require(isinstance(actions, list) and len(actions) <= 1, "One coherent action per executable plan; empty inventory plans allowed")
+    require(isinstance(actions, list) and len(actions) <= 21, "Plan supports at most 21 explicit actions")
+    require(not actions or len(actions) == 1 or all(a.get("operation") == "move" for a in actions),
+            "Batch plans may contain only one operation type")
     tracked = tracked_paths(root)
     submodules = [os.fsdecode(x.split(b"\t", 1)[1]) for x in
                   git(root, "ls-files", "--stage", "-z").split(b"\0") if x.startswith(b"160000 ")]
@@ -290,6 +292,8 @@ def plan(root, actions, protected=()):
         require(path.exists(), "Action requires an existing source")
         require(not any(p == "." or a["source"] == p or a["source"].startswith(p.rstrip("/") + "/") for p in protected), "Active development path")
         require(a.get("operation") in ("edit", "delete", "leave unchanged", "move"), "Unsupported operation")
+        if a.get("operation") != "move":
+            require(not a.get("destination"), "Only move actions may have destinations")
         for field in ("reason", "evidence", "references", "validation", "recovery"):
             require(a.get(field), "Missing action evidence: " + field)
         require(isinstance(a["validation"], list) and all(isinstance(x, str) and x for x in a["validation"]), "Validation must name required checks")
@@ -450,9 +454,12 @@ def _apply_plan(value, approval, store):
     require(str(root) == value["root"], "Repository boundary changed")
     # Reconstruct all action constraints, so a hand-edited plan cannot bypass policy.
     rebuilt = plan(root, value["actions"], value["protected_paths"])
-    require(len(rebuilt["actions"]) == 1, "Executable plan needs exactly one action")
+    require(len(rebuilt["actions"]) == len(value["actions"]), "Executable plan action count changed")
     attest(approval, value)
     check_ready(root, value)
+    if value["actions"] and all(a["operation"] == "move" for a in value["actions"]):
+        return _apply_move_batch(value, approval, store, root)
+    require(len(value["actions"]) == 1, "Only a homogeneous directory-move batch can contain multiple actions")
     a = value["actions"][0]
     require(a["operation"] != "leave unchanged", "No write necessary")
     if a["operation"] == "edit":
@@ -522,6 +529,74 @@ def _apply_plan(value, approval, store):
             "next": "Review scoped diff, run required checks, then verify with --validation JSON"}
 
 
+def _apply_move_batch(value, approval, store, root):
+    require(approval.get("artifact_not_in_use") is True, "Every project must be confirmed not in use")
+    baseline = approval.get("baseline", {})
+    for action in value["actions"]:
+        require(all(baseline.get(check) == "pass" for check in action["validation"]),
+                "Every required baseline check must pass before apply")
+    require(len(list(store.glob("run-*"))) < 20, "Retention cap reached; review records/backups manually")
+    destination_root = root / "projects"
+    require(not destination_root.is_symlink(), "projects directory is a symlink")
+    if destination_root.exists():
+        require(destination_root.is_dir(), "projects destination is not a directory")
+    else:
+        destination_root.mkdir(mode=0o755)
+        sync_directory(root)
+    run = store / ("run-" + uuid.uuid4().hex)
+    run.mkdir(mode=0o700)
+    sync_directory(store)
+    operations = [{"id": a["id"], "source": a["source"], "destination": a["destination"],
+                   "operation": "move", "status": "approved-not-yet-applied"} for a in value["actions"]]
+    manifest = {"schema": 1, "run_id": run.name, "plan": value, "approval": approval,
+                "status": "prepared", "operations": operations, "baseline": baseline,
+                "validation": {}, "storage": {"gross_removed_bytes": 0, "backup_bytes": 0,
+                    "net_reclaimed_bytes": 0, "note": "Same-filesystem atomic moves; compatibility links retain original paths"},
+                "recovery": "Conflict-checked inverse same-filesystem renames; original paths retained as symlinks",
+                "skipped_or_failed": []}
+    save_json(run / "manifest.json", manifest)
+    try:
+        for index, action in enumerate(value["actions"]):
+            require(state(root) == value["state"],
+                    "Concurrent Git/worktree change during move batch")
+            source = safe_path(root, action["source"])
+            destination = safe_path(root, action["destination"])
+            require(not destination.exists() and not destination.is_symlink(), "Destination appeared after planning")
+            current = directory_fingerprint(source)
+            require(current["sha256"] == action["tree_manifest"]["sha256"], "Project changed since planning")
+            require(source.stat().st_dev == destination_root.stat().st_dev, "Cross-filesystem move refused")
+            os.rename(source, destination)
+            operations[index]["status"] = "renamed-awaiting-compatibility-link"
+            save_json(run / "manifest.json", manifest)
+            alias_tmp = root / ("." + action["source"] + ".steward-link")
+            require(not alias_tmp.exists() and not alias_tmp.is_symlink(), "Temporary link collision")
+            alias_target = os.path.relpath(destination, root)
+            os.symlink(alias_target, alias_tmp, target_is_directory=True)
+            require(not source.exists() and not source.is_symlink(), "Source path recreated during move")
+            os.rename(alias_tmp, source)
+            sync_directory(root)
+            sync_directory(destination_root)
+            require(directory_fingerprint(destination)["sha256"] == action["tree_manifest"]["sha256"],
+                    "Moved tree differs from its approved inventory")
+            require((root / action["source"]).is_symlink() and
+                    (root / action["source"]).resolve() == destination.resolve(), "Compatibility link validation failed")
+            require(ignored_path(root, action["source"]), "Compatibility link would appear as untracked Git work")
+            operations[index]["status"] = "performed"
+            operations[index]["after_sha256"] = action["tree_manifest"]["sha256"]
+            manifest["status"] = "partially-applied"
+            save_json(run / "manifest.json", manifest)
+        manifest["status"] = "applied-awaiting-validation"
+        manifest["after_state"] = state(root)
+        save_json(run / "manifest.json", manifest)
+    except BaseException as error:
+        manifest["status"] = "interrupted-or-failed"
+        manifest["skipped_or_failed"] = [type(error).__name__]
+        save_json(run / "manifest.json", manifest)
+        raise
+    return {"status": manifest["status"], "run_id": run.name, "run_directory": str(run),
+            "operations": operations, "next": "Review moved project paths and legacy path links; validate before further maintenance"}
+
+
 def read_run(directory):
     run = Path(directory).absolute()
     require(not any(p.is_symlink() for p in [run, *run.parents]), "Symlink recovery path")
@@ -532,9 +607,13 @@ def read_run(directory):
     root = root_at(value["root"])
     external_store(root, run)
     require(manifest["run_id"] == run.name, "Run identity mismatch")
-    require(len(value["actions"]) == 1, "Invalid run action count")
-    backup = (run / "before.bin").read_bytes()
-    require(digest(backup) == value["actions"][0]["fingerprint"]["sha256"], "Recovery checksum mismatch")
+    require(value["actions"], "Invalid empty run")
+    if all(a["operation"] == "move" for a in value["actions"]):
+        require(not (run / "before.bin").exists(), "Unexpected content backup in move run")
+    else:
+        require(len(value["actions"]) == 1, "Invalid run action count")
+        backup = (run / "before.bin").read_bytes()
+        require(digest(backup) == value["actions"][0]["fingerprint"]["sha256"], "Recovery checksum mismatch")
     return run, manifest, root
 
 
@@ -547,6 +626,8 @@ def verify_run(directory, validation=None):
 def _verify_run(directory, validation=None):
     run, m, root = read_run(directory)
     require(m["status"] not in ("undone", "undo-prepared"), "Run already undone or recovery in progress")
+    if all(a["operation"] == "move" for a in m["plan"]["actions"]):
+        return _verify_move_run(run, m, root, validation)
     a = m["plan"]["actions"][0]
     path = safe_path(root, a["source"])
     expected = m["expected_after_sha256"]
@@ -571,6 +652,39 @@ def _verify_run(directory, validation=None):
     return result
 
 
+def _verify_move_run(run, m, root, validation):
+    actions = m["plan"]["actions"]
+    checks = validation if validation is not None else m["validation"]
+    require(isinstance(checks, dict) and all(v in ("pass", "fail", "not-run") for v in checks.values()), "Invalid validation status map")
+    moved, scope_ok = [], True
+    for action, operation in zip(actions, m["operations"]):
+        destination = safe_path(root, action["destination"])
+        alias = root / action["source"]
+        is_moved = destination.exists() and (alias.is_symlink() or not alias.exists())
+        moved.append({"source": action["source"], "destination": action["destination"], "moved": is_moved})
+        if is_moved:
+            scope_ok &= destination.is_dir() and directory_fingerprint(destination)["sha256"] == action["tree_manifest"]["sha256"]
+            if alias.is_symlink():
+                scope_ok &= alias.resolve() == destination.resolve()
+            else:
+                scope_ok &= not alias.exists() and operation["status"] == "renamed-awaiting-compatibility-link"
+        else:
+            scope_ok &= (safe_path(root, action["source"]).is_dir() and not destination.exists() and not destination.is_symlink())
+    current = state(root)
+    scope_ok &= current == m.get("after_state") and current["clean"] and not current["operations"]
+    required = sorted({check for a in actions for check in a["validation"]})
+    passed = scope_ok and bool(moved) and all(item["moved"] for item in moved) and all(checks.get(c) == "pass" for c in required)
+    result = {"status": "verified" if passed else "verification-incomplete-or-failed", "run_id": m["run_id"],
+              "moves": moved, "approved_git_scope_only": scope_ok, "validation": checks,
+              "not_run": [c for c in required if c not in checks], "baseline": m["baseline"],
+              "storage": m["storage"], "limitations": ["External checks are operator attestations",
+              "Compatibility links are required for old paths", "Running external consumers cannot be inferred"]}
+    if validation is not None:
+        m["validation"], m["status"] = checks, result["status"]
+        save_json(run / "manifest.json", m)
+    return result
+
+
 def undo_run(directory, approval):
     run, m, root = read_run(directory)
     attest(approval, m["plan"], "undo")
@@ -587,6 +701,8 @@ def _undo_run(directory, approval):
     current = state(root)
     require(current["head"] == value["state"]["head"] and not current["operations"], "Git history/operation changed; manual review required")
     a = value["actions"][0]
+    if all(item["operation"] == "move" for item in value["actions"]):
+        return _undo_move_run(run, m, root)
     require(all(p["path"] == a["source"] and p["status"] == " M" for p in status_paths(root)), "Unrelated/staged work; defer undo")
     path = safe_path(root, a["source"])
     actual = fingerprint(path) if path.exists() else None
@@ -625,6 +741,57 @@ def _undo_run(directory, approval):
     save_json(run / "manifest.json", m)
     return {"status": "undone", "run_id": m["run_id"], "restored": a["source"],
             "limitation": "Content and mode restored; original timestamps/inode not promised; backups retained"}
+
+
+def _undo_move_run(run, manifest, root):
+    actions = manifest["plan"]["actions"]
+    source_names = {a["source"] for a in actions}
+    require(state(root)["head"] == manifest["plan"]["state"]["head"] and not state(root)["operations"],
+            "Git history/operation changed; refuse move undo")
+    require(all(item["path"] in source_names and item["status"] == "??" for item in status_paths(root)),
+            "Unrelated Git work appeared; defer move undo")
+    for action, operation in zip(actions, manifest["operations"]):
+        source = root / action["source"]
+        destination = safe_path(root, action["destination"])
+        link_tmp = root / ("." + action["source"] + ".steward-link")
+        if link_tmp.is_symlink():
+            require(link_tmp.resolve() == destination.resolve(), "Unexpected temporary compatibility link; refusing undo")
+            link_tmp.unlink()
+        else:
+            require(not link_tmp.exists(), "Temporary path occupied; refusing undo")
+        if destination.exists():
+            require(destination.is_dir() and directory_fingerprint(destination)["sha256"] == action["tree_manifest"]["sha256"],
+                    "Moved project changed after migration; refusing move undo")
+            require(not source.exists() or (source.is_symlink() and source.resolve() == destination.resolve()),
+                    "Compatibility path changed; refusing move undo")
+        else:
+            require(source.is_dir() and not source.is_symlink() and not destination.exists() and not destination.is_symlink(),
+                    "Partial batch has a source/destination collision")
+    manifest["status"] = "undo-prepared"
+    save_json(run / "manifest.json", manifest)
+    for action, operation in reversed(list(zip(actions, manifest["operations"]))):
+        source = root / action["source"]
+        destination = safe_path(root, action["destination"])
+        if not destination.exists():
+            continue
+        temp = root / ("." + action["source"] + ".steward-undo")
+        require(not temp.exists() and not temp.is_symlink(), "Undo temporary path collision")
+        if source.is_symlink():
+            os.rename(destination, temp)
+            source.unlink()
+            os.rename(temp, source)
+        else:
+            os.rename(destination, source)
+        sync_directory(root)
+        sync_directory(destination.parent)
+        operation["status"] = "reversed"
+        save_json(run / "manifest.json", manifest)
+    manifest["status"] = "undone"
+    manifest["restored_state"] = state(root)
+    save_json(run / "manifest.json", manifest)
+    return {"status": "undone", "run_id": manifest["run_id"],
+            "restored": [a["source"] for a in actions],
+            "limitation": "Files were atomically renamed back and compatibility links removed; timestamps are not recorded"}
 
 
 def main(argv=None):

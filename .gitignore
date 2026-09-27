@@ -104,3 +104,27 @@ Blender-AI-OS/logs/
 Blender-AI-OS/memory/
 Blender-AI-OS/products/
 Blender-AI-OS/projects/
+
+# Root-level compatibility links retained after moving local model projects
+# under projects/. Ignore exact names so the links remain local as they were.
+/Jeeva-idol
+/anandavelane-desk-organizer-bob
+/baby-krishna-ganesha
+/bank-of-baroda-desk-organizer
+/brinda-derm-doc
+/dentist-pen-holder
+/dr-brinda-keychain
+/elephant-jigsaw
+/executive-desk-organizer
+/giraffe-jigsaw
+/healthy-skin-happy-you
+/iniya-model-edit
+/philips-lamp-lithophane-base
+/pritish-desk-organizer
+/pritish-desk-organizer-curvy-thin-ribs
+/pritish-desk-organizer-v2
+/rabbit-jigsaw
+/strawberry-model
+/textured-model-fix
+/twist-lock-scallop-box
+/vacuum-impeller

@@ -43,7 +43,7 @@ Recent relevant Git landmarks (commit subjects are historical evidence, not proo
 
 ## 4. Directory and File Structure
 
-The tree below annotates the **core checkout**. The repository also has many local project directories (`*-desk-organizer`, jigsaws, lithophane bases, `Jeeva-idol`, etc.), `scratch/`, `artifacts/`, generated STLs, caches, virtual environments, and build output. They are task artifacts rather than shared application code. The root `.gitignore` is allowlist-based; `docs/` is tracked, while new root files and most project directories are ignored. Thus this file lives under `docs/`.
+The tree below annotates the **core checkout**. Local model projects belong under `projects/<project-name>/`; `scratch/` and `artifacts/` hold experiments and generated task output. These are task artifacts rather than shared application code. The root `.gitignore` is allowlist-based; `docs/` is tracked, while `projects/` and model outputs remain local. During the root-project migration, exact root-level compatibility symlinks may remain so existing project paths still resolve.
 
 ```text
 blender-core/
@@ -57,8 +57,6 @@ blender-core/
 ├── README.md                   Current high-level entry and supported setup
 ├── pyproject.toml              Python package, extras, MCP command, pytest config
 ├── opencode.json               OpenCode instructions/skill discovery
-├── PHASE_C_README.md           Historical lifecycle CLI summary
-├── PHASE_D_README.md           Historical multi-backend codegen summary
 ├── docs/                       Scope, status, architecture audit, workflow and subsystem guides
 │   ├── SCOPE.md                Most current explicit supported-product boundary
 │   ├── IMPLEMENTATION_STATUS.md Runtime implementation inventory and limitations
@@ -70,6 +68,7 @@ blender-core/
 │   ├── RECONSTRUCTION_MODE.md  Opt-in BREP reconstruction design
 │   ├── FUSION_MCP_GUIDE.md     Historical Fusion integration guide
 │   └── REPO_OVERVIEW.md        This source-grounded knowledge file
+├── projects/                   Local model projects; each uses an independent project slug
 ├── src/blender_core/           Main importable Python package
 │   ├── mcp/                    MCP facade, socket protocol, in-Blender bridge, Fusion client
 │   ├── modeling/               Blender snapshot, planning, build, localized edit/checkpoint

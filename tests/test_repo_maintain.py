@@ -37,7 +37,7 @@ class StewardTests(unittest.TestCase):
         self.write("README.md", "Original documentation\n")
         self.write("docs/guide.md", "Guide\n")
         self.write("source.py", "VALUE = 1\n")
-        self.write(".gitignore", "cache/\n")
+        self.write(".gitignore", "cache/\n/a-model\n/b-model\n/projects/\n")
         self.write(steward.POLICY, "Draft fixture policy; approval required.\n")
         self.git("add", ".")
         self.git("commit", "-qm", "Fixture")
@@ -73,6 +73,18 @@ class StewardTests(unittest.TestCase):
         action.update(updates)
         return action
 
+    def move_action(self, source="a-model", **updates):
+        action = {
+            "source": source, "destination": "projects/" + source, "operation": "move",
+            "reason": "Group local model projects under the approved directory",
+            "evidence": "Model project folder with scripts, references, and outputs",
+            "references": "Legacy paths retained with an in-repository symlink",
+            "validation": ["project-integrity", "legacy-path"],
+            "recovery": "Same-filesystem inverse rename after destination hash and link conflict checks",
+        }
+        action.update(updates)
+        return action
+
     def approval(self, plan, **updates):
         value = {
             "policy_approved": True, "policy_sha256": plan["policy_sha256"],
@@ -84,6 +96,84 @@ class StewardTests(unittest.TestCase):
         }
         value.update(updates)
         return value
+
+    def test_directory_move_preserves_tree_and_legacy_path_and_scoped_undo(self):
+        self.write("a-model/README.md", "Model\n")
+        self.write("a-model/scripts/build.py", "VALUE=42\n")
+        self.write("a-model/reports/status.json", '{"ok":true}\n')
+        plan = steward.plan(self.root, [self.move_action()])
+        approval = self.approval(plan, artifact_not_in_use=True,
+                                 baseline={"project-integrity": "pass", "legacy-path": "pass"})
+        result = steward.apply_plan(plan, approval, self.store)
+        run = Path(result["run_directory"])
+        destination = self.root / "projects/a-model"
+        alias = self.root / "a-model"
+        self.assertEqual(result["status"], "applied-awaiting-validation")
+        self.assertTrue(destination.is_dir())
+        self.assertTrue(alias.is_symlink())
+        self.assertEqual(alias.resolve(), destination.resolve())
+        self.assertEqual((alias / "scripts/build.py").read_text(), "VALUE=42\n")
+        verification = steward.verify_run(run, {"project-integrity": "pass", "legacy-path": "pass"})
+        self.assertEqual(verification["status"], "verified")
+        undone = steward.undo_run(run, self.approval(plan, operation="undo", run_id=run.name,
+            artifact_not_in_use=True, baseline={"project-integrity": "pass", "legacy-path": "pass"}))
+        self.assertEqual(undone["status"], "undone")
+        self.assertTrue((self.root / "a-model").is_dir())
+        self.assertFalse(alias.is_symlink())
+        self.assertFalse(destination.exists())
+        self.assertEqual((self.root / "a-model/scripts/build.py").read_text(), "VALUE=42\n")
+
+    def test_move_rejects_stale_contents_destination_collisions_and_links(self):
+        self.write("a-model/README.md", "Before\n")
+        plan = steward.plan(self.root, [self.move_action()])
+        self.write("a-model/README.md", "Concurrent edit\n")
+        with self.assertRaisesRegex(steward.Refused, "Stale plan"):
+            steward.apply_plan(plan, self.approval(plan, artifact_not_in_use=True,
+                baseline={"project-integrity": "pass", "legacy-path": "pass"}), self.store)
+        self.assertTrue((self.root / "a-model").is_dir())
+        self.assertFalse(self.store.exists())
+        (self.root / "projects").mkdir()
+        (self.root / "projects/a-model").mkdir()
+        with self.assertRaisesRegex(steward.Refused, "Destination collision"):
+            steward.plan(self.root, [self.move_action()])
+
+    def test_move_refuses_symlinks_and_nonignored_projects(self):
+        (self.root / "a-model").mkdir()
+        (self.root / "a-model/link").symlink_to(self.base, target_is_directory=True)
+        with self.assertRaisesRegex(steward.Refused, "symlink"):
+            steward.plan(self.root, [self.move_action()])
+        (self.root / "a-model/link").unlink()
+        (self.root / "a-model/content.txt").write_text("tracked source")
+        self.git("add", "-f", "a-model", root=self.root)
+        with self.assertRaisesRegex(steward.Refused, "ignored local"):
+            steward.plan(self.root, [self.move_action()])
+
+    def test_interrupted_move_batch_can_safely_undo_completed_member(self):
+        self.write("a-model/README.md", "Alpha\n")
+        self.write("b-model/README.md", "Beta\n")
+        plan = steward.plan(self.root, [self.move_action("a-model"), self.move_action("b-model")])
+        approval = self.approval(plan, artifact_not_in_use=True,
+                                 baseline={"project-integrity": "pass", "legacy-path": "pass"})
+        rename = steward.os.rename
+        def interrupt_second(source, destination):
+            if Path(source) == self.root / "b-model":
+                raise OSError("simulated concurrent destination failure")
+            return rename(source, destination)
+
+        with mock.patch.object(steward.os, "rename", side_effect=interrupt_second):
+            with self.assertRaisesRegex(OSError, "simulated concurrent"):
+                steward.apply_plan(plan, approval, self.store)
+        run, = self.store.glob("run-*")
+        self.assertTrue((self.root / "projects/a-model").is_dir())
+        self.assertTrue((self.root / "a-model").is_symlink())
+        self.assertTrue((self.root / "b-model").is_dir())
+        self.assertFalse((self.root / "projects/b-model").exists())
+        undone = steward.undo_run(run, self.approval(plan, operation="undo", run_id=run.name,
+            artifact_not_in_use=True, baseline={"project-integrity": "pass", "legacy-path": "pass"}))
+        self.assertEqual(undone["status"], "undone")
+        self.assertTrue((self.root / "a-model").is_dir())
+        self.assertFalse((self.root / "a-model").is_symlink())
+        self.assertTrue((self.root / "b-model").is_dir())
 
     def worktree(self):
         target = self.base / "linked"
@@ -186,7 +276,7 @@ class StewardTests(unittest.TestCase):
                 steward.safe_path(self.root, path)
         self.assertEqual((outside / "valuable.txt").read_text(), "private local work")
 
-    def test_moves_and_destination_collisions_remain_disabled(self):
+    def test_edit_destination_and_move_destination_are_exact(self):
         for action in (
             self.doc_action(operation="move", destination="docs/guide.md"),
             self.doc_action(destination="docs/guide.md"),
@@ -326,7 +416,7 @@ class StewardTests(unittest.TestCase):
     def test_ignored_artifact_concurrent_edit_detected_without_git_status_change(self):
         plan = self.artifact_plan()
         self.write("cache/output.txt", "active generator output")
-        with self.assertRaisesRegex(steward.Refused, "file changed"):
+        with self.assertRaisesRegex(steward.Refused, "source changed"):
             steward.apply_plan(plan, self.approval(plan, artifact_not_in_use=True), self.store)
         self.assertEqual((self.root / "cache/output.txt").read_text(), "active generator output")
 
