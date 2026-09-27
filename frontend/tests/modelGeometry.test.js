@@ -151,6 +151,12 @@ test("noneditable visible surfaces block selection without picking behind them",
   assert.equal(result.hit, null);
   assert.match(result.message, /preview-only/);
 });
+test("comment mode can pin preview-only geometry without claiming it is editable", () => {
+  const hit = pickSurface(scene.objects, camera, [50, 50]);
+  const result = selectableSurfaceHit(scene, hit, false);
+  assert.equal(result.hit.object_id, "front");
+  assert.match(result.message, /Comment pin saved/);
+});
 test("editable target helpers keep renderable objects separate from edit targets", () => {
   assert.deepEqual(
     visibleModelObjects(scene).map((o) => o.id),

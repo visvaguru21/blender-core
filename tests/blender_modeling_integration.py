@@ -51,6 +51,25 @@ plan = annotated["plan"]
 assert tri[0] not in plan["affected_vertices"]
 assert len(plan["affected_vertices"]) < len(target.data.vertices)
 assert snapshot()["annotations"][0]["instruction"] == request["instruction"]
+commented = dispatch(
+    "comment",
+    dict(
+        revision=snapshot()["revision"],
+        instruction="Make this exact region wider; preserve the attachment",
+        selection=dict(
+            type="surface",
+            object_id=uid,
+            coordinate_space="BLENDER_WORLD_MM_Z_UP",
+            triangle_index=len(record["triangles"]) // 2,
+            barycentric=[1 / 3] * 3,
+            radius_mm=5,
+        ),
+    ),
+)
+assert commented["annotation"]["kind"] == "spatial_comment"
+assert commented["annotation"]["target"]["object_name"] == target.name
+assert len(commented["annotation"]["selection"]["point_mm"]) == 3
+assert commented["region"]["affected_vertices"]
 preview = dispatch(
     "apply",
     dict(request=request, plan_id=plan["plan_id"], confirm=True, confirm_broad=True),
@@ -80,7 +99,7 @@ bpy.ops.wm.save_as_mainfile(filepath=str(out / "fixture.blend"))
 bpy.ops.wm.open_mainfile(filepath=str(out / "fixture.blend"))
 restored = dispatch("undo", {"revision": snapshot()["revision"]})
 assert restored["revision"] == snap["revision"]
-assert len(restored["annotations"]) == 1
+assert len(restored["annotations"]) == 2
 # Accepted edits remain recoverable.
 plan = dispatch("plan", request)
 preview = dispatch(

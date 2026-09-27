@@ -9,7 +9,15 @@ import {
   triangleRenderDepth,
 } from "../modelGeometry";
 
-export default function ModelPreview({ scene, plan, onPick, pin, before }) {
+export default function ModelPreview({
+  scene,
+  plan,
+  onPick,
+  pin,
+  before,
+  annotations = [],
+  backendLabel = "Actual Blender geometry",
+}) {
   const canvas = useRef(null),
     drag = useRef(null),
     inventoryKey = useRef(objectInventoryKey(scene.objects));
@@ -65,6 +73,28 @@ export default function ModelPreview({ scene, plan, onPick, pin, before }) {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
+    annotations
+      .map((annotation, index) => ({ annotation, index }))
+      .filter(
+        ({ annotation }) =>
+          annotation.revision === scene.revision &&
+          annotation.selection?.point_mm,
+      )
+      .forEach(({ annotation, index }) => {
+        const p = project(annotation.selection.point_mm, camera);
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 10, 0, Math.PI * 2);
+        ctx.fillStyle = "#7c3aed";
+        ctx.fill();
+        ctx.strokeStyle = "#ddd6fe";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(index + 1), p[0], p[1]);
+      });
     if (pin?.point_mm) {
       const p = project(pin.point_mm, camera);
       ctx.beginPath();
@@ -75,7 +105,7 @@ export default function ModelPreview({ scene, plan, onPick, pin, before }) {
       ctx.lineWidth = 3;
       ctx.stroke();
     }
-  }, [objects, camera, plan, pin]);
+  }, [objects, camera, plan, pin, annotations, scene.revision]);
   const pos = (e) => {
     const r = canvas.current.getBoundingClientRect();
     return [
@@ -84,7 +114,7 @@ export default function ModelPreview({ scene, plan, onPick, pin, before }) {
     ];
   };
   return (
-    <section aria-label="Actual Blender geometry preview">
+      <section aria-label={`${backendLabel} preview`}>
       <canvas
         ref={canvas}
         width={camera.width}
@@ -165,8 +195,8 @@ export default function ModelPreview({ scene, plan, onPick, pin, before }) {
       />
       <p>
         Click a visible surface to pin it. Drag to orbit · Shift-drag to pan ·
-        Scroll to zoom. Amber: affected triangles. Blue: protected geometry.
-        Magenta: guides.
+        Scroll to zoom. Purple: saved comment. Amber: proposed change.
+        Blue: protected geometry. Magenta: guides.
       </p>
       <button onClick={() => setCamera(fittedCamera(objects))}>
         Fit model

@@ -59,6 +59,11 @@ Paste the printed token into the dashboard footer before starting a mutation
 job. Set `BLENDER_CORE_DASHBOARD_TOKEN` or pass `--auth-token` for a stable
 development token.
 
+User-model uploads accept up to 128 MB by default. Set
+`BLENDER_CORE_MAX_UPLOAD_BYTES` to change the source-mesh limit and
+`BLENDER_CORE_MAX_REQUEST_BYTES` to change the JSON request envelope (192 MB by
+default, allowing for base64 expansion).
+
 The incremental runtime architecture and its explicit remaining limitations are
 tracked in [Implementation Status](docs/IMPLEMENTATION_STATUS.md).
 

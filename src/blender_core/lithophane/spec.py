@@ -92,6 +92,7 @@ class LithophaneSpec:
     algorithm_version: str = "lithophane-v2"
     preset_id: Optional[str] = None
     preset_version: Optional[int] = None
+    lamp_adapter_id: Optional[str] = None
     shape: ShapeType = ShapeType.FLAT
     width_mm: float = 100.0
     height_mm: float = 100.0
@@ -243,6 +244,29 @@ class LithophaneSpec:
                 f"mount_type '{self.mount_type.value}' is not geometry-verified; "
                 "use 'frame_border' or 'none'"
             )
+        if self.lamp_adapter_id is not None:
+            if self.lamp_adapter_id != "philips_joyvision_27_32_v1":
+                raise ValueError("Unknown lamp_adapter_id; use 'philips_joyvision_27_32_v1' or null")
+            # This version deliberately releases one panel envelope. The fitted
+            # collar must never be scaled to accommodate another panel or lamp.
+            supported = (
+                self.shape == ShapeType.CURVED_ARC
+                and self.width_mm == 90.0 and self.height_mm == 120.0
+                and self.arc_angle_deg == 120.0
+                and self.mount_type == MountType.FRAME_BORDER
+                and self.border_width_mm == 3.0 and self.frame_thickness_mm == 3.0
+                and self.max_thickness_mm <= 3.0
+                and self.pitch_mm in (0.25, 0.35)
+                and self.color_mode == ColorMode.MONOCHROME
+                and not self.buttress.enabled and not self.add_mouse_ears
+            )
+            if not supported:
+                raise ValueError(
+                    "Philips JoyVision adapter v1 requires a 90 x 120 mm monochrome panel, "
+                    "120 degree curved arc, 3 mm external frame and frame thickness, "
+                    "maximum relief thickness <= 3 mm, 0.25 or 0.35 mm sampling, "
+                    "and no modeled fins or mouse ears"
+                )
         if self.aspect_mode not in (AspectMode.PRESERVE, AspectMode.CROP):
             raise ValueError("aspect_mode must be 'preserve' or 'crop' for spec_version 2")
         if self.shape == ShapeType.CURVED_ARC:

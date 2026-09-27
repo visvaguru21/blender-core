@@ -1,14 +1,22 @@
 # Supported Scope
 
-This repository is currently scoped to a Blender-first workflow:
+This repository supports two local geometry authorities with explicit contracts:
 
 `request -> Blender MCP -> active Blender scene -> evaluated geometry -> snapshot/render/export`
 
-The supported product path is creating and modifying 3D scenes and models in
-Blender through a configured Blender MCP connection. Blender is the geometry
-authority. A supported workflow must identify the active scene, preserve a
-before-change snapshot, apply an explicit change, inspect the evaluated result,
-and record the resulting artifacts.
+or:
+
+`request -> build123d CAD spec -> task-owned artifact -> portal viewer/comment -> regenerated artifact`
+
+or:
+
+`user mesh upload -> task-owned normalized artifact -> portal spatial comment -> reversible offset preview -> accept/export`
+
+The Blender path remains the authority for mesh/scene editing. The build123d
+path is the authority for bounded, dimensioned parametric solids and persists
+STL artifacts plus revision-bound spatial comments. Comments do not silently
+mutate a build123d model; the next parametric regeneration must map them to a
+named feature or dimension.
 
 ## In scope
 
@@ -17,13 +25,17 @@ and record the resulting artifacts.
 - Reusable, parameterized Blender scripts and scene assets.
 - Evaluated-geometry checks, render evidence, export round trips, and snapshots.
 - Artifact paths, hashes, task identity, and lightweight evidence records.
+- build123d box, cylinder, and sphere generation through the portal CAD tab.
+- build123d artifact snapshots, STL downloads, and revision-bound spatial comments.
+- User-owned STL/OBJ/PLY/OFF uploads, millimetre normalization, surface-pinned
+  comments, and reversible radius-limited spatial offset previews in the portal.
 
 ## Out of scope for the active product path
 
 The following remain in the checkout as historical or experimental material, but
 must not be presented as supported production workflows:
 
-- OpenSCAD and build123d as alternate geometry authorities.
+- OpenSCAD as an alternate geometry authority.
 - Fusion 360 MCP/HTTP integration.
 - ParamaCraft Studio, editable executable templates, and its web server.
 - The standalone `optimizer/` and `tools/print_opt/` optimization pipelines.
@@ -36,7 +48,8 @@ must not be presented as supported production workflows:
   reference and Playwright compatibility, and is not itself a supported production
   workflow.
 - The Antigravity/Chrome capture bridge as a reconstruction system.
-- Generic multi-backend code generation and backend-selection routing.
+- Generic multi-backend code generation and backend-selection routing outside the
+  explicitly supported build123d portal path.
 - Blueprint reconstruction claims that are not executed through Blender MCP.
 
 These paths are not deleted in this scope change. They are retained only for
@@ -46,7 +59,7 @@ features and documentation should not add dependencies on them.
 ## Scope gate
 
 An implementation is not considered part of the supported product unless it can
-be exercised through the Blender-MCP path and produces inspectable Blender scene
-state plus independently verifiable artifacts. Simulated slicer metrics,
-placeholder FEA, source-string generation, and unexecuted recommendations do not
-meet this gate.
+be exercised through one of the two supported paths and produces inspectable
+scene/artifact state plus independently verifiable artifacts. Simulated slicer
+metrics, placeholder FEA, source-string generation, and unexecuted
+recommendations do not meet this gate.

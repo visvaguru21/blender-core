@@ -33,7 +33,6 @@ Route by the user's intended outcome, including indirect phrasing:
 | Geometric rewards, RL environments, learned or searched orientations | `reinforcement-learning-cad` |
 | Antigravity customization types, discovery, precedence | `agy-customizations` |
 | Antigravity surface-specific usage and documentation | `antigravity-guide` |
-| TypeSafe Jev decisions, structured routing, classification, scoring | `typesafe-ai` |
 
 Use one primary skill and only necessary supporting skills. Do not turn a simple render into a manufacturing pipeline, a single-part edit into orchestration, or a documentation question into tool execution.
 

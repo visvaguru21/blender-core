@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 from .bridge_protocol import BridgeClient
@@ -50,10 +51,12 @@ def blender_scene() -> str:
 
 @mcp.tool()
 def blender_modeling(action: str, request: str = "{}") -> str:
-    """Revision-bound snapshot, plan, annotate, apply, accept, undo, marker, export, build_plan and build.
+    """Revision-bound snapshot, spatial comment, plan, apply, review, export and build workflow.
 
     Call snapshot first. Surface selections use object_id, triangle_index,
-    barycentric coordinates, radius_mm and BLENDER_WORLD_MM_Z_UP. Apply requires
+    barycentric coordinates, radius_mm and BLENDER_WORLD_MM_Z_UP. Snapshot
+    annotations with kind=spatial_comment are user-grounded edit requests; keep
+    their target and protected region when proposing an operation. Apply requires
     the reviewed plan_id and explicit confirmation. No arbitrary generated code.
     """
     try:
@@ -63,6 +66,26 @@ def blender_modeling(action: str, request: str = "{}") -> str:
             return json.dumps({"success": True, "result": result})
         finally:
             client.close()
+    except Exception as exc:
+        return json.dumps({"success": False, "error": str(exc)})
+
+
+@mcp.tool()
+def build123d_modeling(action: str, request: str = "{}") -> str:
+    """Generate build123d CAD artifacts and save revision-bound spatial comments.
+
+    Actions are build, snapshot, and comment. build accepts a bounded
+    technique (box, cylinder, or sphere) with dimensions_mm. comment accepts a
+    surface selection in BUILD123D_WORLD_MM_Z_UP and never mutates geometry.
+    """
+    try:
+        from blender_core.build123d_backend import Build123dBackend
+
+        repo_root = Path(__file__).resolve().parents[3]
+        result = Build123dBackend(repo_root / "artifacts").dispatch(
+            action, json.loads(request)
+        )
+        return json.dumps({"success": True, "result": result})
     except Exception as exc:
         return json.dumps({"success": False, "error": str(exc)})
 

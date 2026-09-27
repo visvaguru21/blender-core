@@ -65,7 +65,7 @@ from blender_core.runtime.security import (
 FRONTEND_DIST_ROOT = (WORKSPACE_ROOT / "frontend" / "dist").resolve()
 ARTIFACTS_ROOT = (WORKSPACE_ROOT / "artifacts").resolve()
 MAX_REQUEST_BODY_BYTES = int(
-    os.environ.get("BLENDER_CORE_MAX_REQUEST_BYTES", str(32 * 1024 * 1024))
+    os.environ.get("BLENDER_CORE_MAX_REQUEST_BYTES", str(192 * 1024 * 1024))
 )
 
 
@@ -185,6 +185,13 @@ class Handler(BaseHTTPRequestHandler):
             self._json(get_repo_tools_blender(WORKSPACE_ROOT))
         elif path == "/api/repo/artifacts":
             self._json({"artifacts": get_repo_artifacts(WORKSPACE_ROOT)})
+        elif path == "/api/user-model/limits":
+            try:
+                from blender_core.user_model_backend import MAX_SOURCE_BYTES
+
+                self._json({"max_upload_bytes": MAX_SOURCE_BYTES})
+            except ImportError as exc:
+                self._json({"status": "blocked", "error": str(exc)}, 503)
 
         # Lithophane Studio Endpoints
         elif path == "/api/lithophane/filaments":
@@ -220,6 +227,9 @@ class Handler(BaseHTTPRequestHandler):
             fname = "bambu_settings.json" if fmt == "bambu_json" else "prusa_config.ini"
             self._send_file(content.encode("utf-8"), mime, fname)
         elif path.startswith("/artifacts/"):
+            if path.startswith("/artifacts/user_models/") and not self._authorized():
+                self._json({"error": "Authentication required"}, 401)
+                return
             rel = urllib.parse.unquote(path[len("/artifacts/"):])
             try:
                 full_path = resolve_in_scope(ARTIFACTS_ROOT, Path(rel), must_exist=True)
@@ -282,7 +292,21 @@ class Handler(BaseHTTPRequestHandler):
 
         if path.startswith("/api/modeling/"):
             action = path.removeprefix("/api/modeling/")
-            if action not in {"snapshot", "plan", "annotate", "apply", "accept", "undo", "marker", "unmarker", "delete_annotation", "export", "build_plan", "build"}:
+            if action not in {
+                "snapshot",
+                "plan",
+                "annotate",
+                "comment",
+                "apply",
+                "accept",
+                "undo",
+                "marker",
+                "unmarker",
+                "delete_annotation",
+                "export",
+                "build_plan",
+                "build",
+            }:
                 return self._json({"error": "Unsupported modeling action"}, 404)
             try:
                 payload = self._read_json()
@@ -303,6 +327,38 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"status": "blocked", "error": str(exc)}, 503)
             except (ValueError, KeyError, TypeError) as exc:
                 return self._json({"status": "failed", "error": str(exc)}, 422)
+        elif path.startswith("/api/build123d/"):
+            action = path.removeprefix("/api/build123d/")
+            if action not in {"build", "snapshot", "comment"}:
+                return self._json({"error": "Unsupported build123d action"}, 404)
+            try:
+                from blender_core.build123d_backend import Build123dBackend
+
+                payload = self._read_json()
+                if not isinstance(payload, dict):
+                    raise ValueError("Request must be an object")
+                result = Build123dBackend(ARTIFACTS_ROOT).dispatch(action, payload)
+                return self._json(result)
+            except (ValueError, KeyError, TypeError) as exc:
+                return self._json({"status": "failed", "error": str(exc)}, 422)
+            except (ImportError, RuntimeError) as exc:
+                return self._json({"status": "blocked", "error": str(exc)}, 503)
+        elif path.startswith("/api/user-model/"):
+            action = path.removeprefix("/api/user-model/")
+            if action not in {"upload", "snapshot", "comment", "plan", "apply", "accept", "undo"}:
+                return self._json({"error": "Unsupported user model action"}, 404)
+            try:
+                from blender_core.user_model_backend import UserModelBackend
+
+                payload = self._read_json()
+                if not isinstance(payload, dict):
+                    raise ValueError("Request must be an object")
+                result = UserModelBackend(ARTIFACTS_ROOT).dispatch(action, payload)
+                return self._json(result)
+            except (ValueError, KeyError, TypeError) as exc:
+                return self._json({"status": "failed", "error": str(exc)}, 422)
+            except (ImportError, RuntimeError) as exc:
+                return self._json({"status": "blocked", "error": str(exc)}, 503)
         elif path == "/api/repo/benchmarks/run":
             return self._run_benchmark_async()
         elif path == "/api/optimize":

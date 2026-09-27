@@ -118,8 +118,11 @@ def generate_flat_mesh(
     X: width [0, W]
     Z: height [0, H]
     Y: thickness [0, t(z, x)] with front relief at Y=t and flat back datum at Y=0.
+    Source rows/columns read normally from the relief side (+Y), with Z up.
     """
-    grid = apply_frame_border(thickness_grid, spec)
+    # From +Y with Z up, screen-right is -X. Reverse only the column
+    # mapping; keep the source grid and the shell's coordinates/winding intact.
+    grid = np.fliplr(apply_frame_border(thickness_grid, spec))
     rows, cols = grid.shape
     panel_width, panel_height = _open_panel_dimensions(spec)
 
@@ -171,8 +174,11 @@ def generate_curved_arc_mesh(
     R: inner radius (datum back face)
     R + t(z, theta): outer radius (front relief face)
     Z: height [0, H] standing on Z=0
+    Source rows/columns read normally from the outer relief side, with Z up.
     """
-    grid = apply_frame_border(thickness_grid, spec)
+    # Increasing theta moves toward +X (screen-left from the +Y relief side).
+    # Reverse the image columns without changing the arc or shell winding.
+    grid = np.fliplr(apply_frame_border(thickness_grid, spec))
     rows, cols = grid.shape
     panel_width, panel_height = _open_panel_dimensions(spec)
 
@@ -500,6 +506,12 @@ def generate_lithophane_mesh(
         faces: (M, 3) int32 array of triangular face indices
     """
     spec.validate()
+
+    if spec.lamp_adapter_id is not None:
+        raise ValueError(
+            "Lamp adapters require generate_lithophane_job(..., run_blender=True); "
+            "the mesh-only generator cannot publish an assembled lamp panel"
+        )
 
     if spec.shape == ShapeType.FLAT:
         return generate_flat_mesh(thickness_grid, spec)

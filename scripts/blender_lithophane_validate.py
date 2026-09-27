@@ -35,6 +35,16 @@ def main() -> int:
     spec = LithophaneSpec.from_dict(json.loads(Path(args.spec).read_text(encoding="utf-8")))
     mesh_data = np.load(args.mesh)
     obj = build_lithophane_in_blender(mesh_data["vertices"], mesh_data["faces"], spec)
+    if spec.lamp_adapter_id is not None:
+        from blender_core.lithophane.lamp_adapter import attach_lamp_adapter
+
+        adapter_report = attach_lamp_adapter(obj, spec)
+        (output_dir / "lamp_adapter_audit.json").write_text(
+            json.dumps(adapter_report, indent=2), encoding="utf-8"
+        )
+        if adapter_report.get("status") != "PASS":
+            print("LAMP_ADAPTER_AUDIT:" + json.dumps(adapter_report))
+            return 2
     report = audit_lithophane_evaluated_geometry(obj)
     (output_dir / "blender_geometry_audit.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     if report["status"] != "PASS":

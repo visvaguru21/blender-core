@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import io
+import json
+import base64
 from pathlib import Path
 
 import pytest
@@ -135,3 +137,86 @@ def test_modeling_reports_disconnection_and_stale_conflicts(dashboard_roots, mon
 def test_modeling_rejects_nonobject_payload(dashboard_roots):
     status,_=request('POST','/api/modeling/plan',body=b'[]',headers={'X-Blender-Core-Token':'test-token'})
     assert status == 422
+
+
+def test_build123d_portal_build_and_comment_route(dashboard_roots, monkeypatch):
+    pytest.importorskip("build123d")
+    monkeypatch.setattr(web_ui, "MAX_REQUEST_BODY_BYTES", 1024 * 1024)
+    headers = {
+        "Content-Type": "application/json",
+        "X-Blender-Core-Token": "test-token",
+    }
+    status, body = request(
+        "POST",
+        "/api/build123d/build",
+        body=json.dumps(
+            {
+                "technique": "box",
+                "dimensions_mm": [20, 30, 40],
+                "description": "HTTP build123d fixture",
+            }
+        ).encode(),
+        headers=headers,
+    )
+    assert status == 200
+    built = json.loads(body)
+    scene = built["scene"]
+    obj = scene["objects"][0]
+    status, body = request(
+        "POST",
+        "/api/build123d/comment",
+        body=json.dumps(
+            {
+                "task_id": built["task_id"],
+                "revision": scene["revision"],
+                "instruction": "Widen this region",
+                "selection": {
+                    "type": "surface",
+                    "coordinate_space": "BUILD123D_WORLD_MM_Z_UP",
+                    "object_id": obj["id"],
+                    "triangle_index": 0,
+                    "barycentric": [1 / 3, 1 / 3, 1 / 3],
+                    "radius_mm": 50,
+                },
+            }
+        ).encode(),
+        headers=headers,
+    )
+    assert status == 200
+    assert json.loads(body)["scene"]["annotations"][0]["kind"] == "spatial_comment"
+
+
+def test_user_model_upload_route_requires_auth_and_returns_viewer_scene(dashboard_roots, monkeypatch):
+    import trimesh
+
+    monkeypatch.setattr(web_ui, "MAX_REQUEST_BODY_BYTES", 1024 * 1024)
+    status, body = request("GET", "/api/user-model/limits")
+    assert status == 200
+    from blender_core.user_model_backend import MAX_SOURCE_BYTES
+    assert json.loads(body)["max_upload_bytes"] == MAX_SOURCE_BYTES
+    source = io.BytesIO()
+    trimesh.creation.box(extents=[10, 10, 10]).export(source, file_type="stl")
+    headers = {
+        "Content-Type": "application/json",
+        "X-Blender-Core-Token": "test-token",
+    }
+    payload = {
+        "filename": "uploaded.stl",
+        "data_base64": base64.b64encode(source.getvalue()).decode("ascii"),
+        "scale_to_mm": 1,
+    }
+    status, body = request(
+        "POST",
+        "/api/user-model/upload",
+        body=json.dumps(payload).encode(),
+        headers=headers,
+    )
+    assert status == 200
+    uploaded = json.loads(body)
+    assert uploaded["scene"]["capabilities"]["user_model_upload"] is True
+    assert uploaded["scene"]["objects"][0]["editable"] is True
+    artifact_path = uploaded["artifact"]["url"]
+    assert request("GET", artifact_path)[0] == 401
+    assert request("GET", artifact_path, headers=headers)[0] == 200
+    assert request("POST", "/api/user-model/upload", body=b"{}", headers={})[0] == 401
+    assert request("POST", "/api/user-model/unknown", body=b"{}", headers=headers)[0] == 404

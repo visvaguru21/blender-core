@@ -22,23 +22,29 @@ def main():
         print("Error: build123d not installed. Install with: pip install build123d", file=sys.stderr)
         return 1
 
-    # Run script in its directory so relative paths work
+    output_path = os.path.abspath(args.out)
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    # Run script in its directory so relative paths work while allowing the
+    # generated script to honor the caller's explicit output destination.
     script_dir = os.path.dirname(os.path.abspath(args.script)) or "."
     old_cwd = os.getcwd()
+    previous_output = os.environ.get("BLENDER_CORE_BUILD123D_OUTPUT")
     try:
+        os.environ["BLENDER_CORE_BUILD123D_OUTPUT"] = output_path
         os.chdir(script_dir)
         runpy.run_path(args.script, run_name="__main__")
     finally:
         os.chdir(old_cwd)
+        if previous_output is None:
+            os.environ.pop("BLENDER_CORE_BUILD123D_OUTPUT", None)
+        else:
+            os.environ["BLENDER_CORE_BUILD123D_OUTPUT"] = previous_output
 
-    # If script didn't export, try exporting the last created part
-    if not os.path.exists(args.out):
-        print(f"Warning: {args.out} not created by script; attempting manual export...", file=sys.stderr)
-        # This is a fallback; most scripts should export themselves.
-        print("No automatic fallback implemented; ensure script calls export_stl().", file=sys.stderr)
+    if not os.path.exists(output_path):
+        print(f"Warning: {output_path} was not created by script.", file=sys.stderr)
         return 1
 
-    print(f"[build123d] wrote {args.out}")
+    print(f"[build123d] wrote {output_path}")
     return 0
 
 if __name__ == "__main__":

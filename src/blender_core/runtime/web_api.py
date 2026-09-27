@@ -782,6 +782,7 @@ def generate_lithophane_job(
     import base64
     import binascii
     from hashlib import sha256
+    from dataclasses import replace
     import io
     import numpy as np
     import uuid
@@ -804,6 +805,8 @@ def generate_lithophane_job(
     if not image_data:
         raise ValueError("A source photograph is required; no placeholder model was generated")
     spec = LithophaneSpec.from_dict(spec_dict)
+    if spec.lamp_adapter_id is not None and not run_blender:
+        raise ValueError("The lamp adapter requires Blender assembly validation; enable run_blender or --blender")
     if spec.shape not in (ShapeType.FLAT, ShapeType.CURVED_ARC):
         raise ValueError(
             f"Shape '{spec.shape.value}' is gated until its seam/opening geometry passes release checks"
@@ -868,7 +871,10 @@ def generate_lithophane_job(
     normalized_path = outdir / "normalized_image.png"
     Image.fromarray((np.clip(rgb_grid, 0.0, 1.0) * 255.0).round().astype("uint8"), mode="RGB").save(normalized_path)
 
-    verts, faces = generate_lithophane_mesh(thickness_grid, spec)
+    # The pure mesh generator produces the photo panel; the Blender worker
+    # assembles an explicitly requested adapter before any export is published.
+    panel_spec = replace(spec, lamp_adapter_id=None) if spec.lamp_adapter_id else spec
+    verts, faces = generate_lithophane_mesh(thickness_grid, panel_spec)
     expected_width = None
     if spec.shape == ShapeType.FLAT:
         expected_width = spec.width_mm + (
@@ -898,6 +904,7 @@ def generate_lithophane_job(
 
     blender_report = None
     blender_mesh_qa = None
+    adapter_report = None
     if run_blender:
         blender_bin = os.environ.get("BLENDER_BIN", "/opt/homebrew/bin/blender")
         worker_script = repo_root / "scripts" / "blender_lithophane_validate.py"
@@ -927,11 +934,12 @@ def generate_lithophane_job(
                 cwd=str(repo_root),
                 capture_output=True,
                 text=True,
-                timeout=120,
+                timeout=300 if spec.lamp_adapter_id else 120,
                 check=False,
             )
         except subprocess.TimeoutExpired as exc:
-            raise ValueError("Blender evaluated-mesh validation exceeded 120 seconds") from exc
+            limit = 300 if spec.lamp_adapter_id else 120
+            raise ValueError(f"Blender evaluated-mesh validation exceeded {limit} seconds") from exc
         if completed.returncode != 0:
             detail = (completed.stderr or completed.stdout or "unknown Blender failure").strip()
             raise ValueError(f"Blender evaluated-mesh validation failed: {detail[-1000:]}")
@@ -948,6 +956,10 @@ def generate_lithophane_job(
         )
         if blender_report.get("status") != "PASS" or blender_mesh_qa["status"] != "PASS":
             raise ValueError("Blender evaluated mesh failed geometry QA")
+        if spec.lamp_adapter_id is not None:
+            adapter_report = json.loads((outdir / "lamp_adapter_audit.json").read_text(encoding="utf-8"))
+            if adapter_report.get("status") != "PASS":
+                raise ValueError("Lamp adapter failed fitted-collar preservation or assembly checks")
 
     p_stl = outdir / "lithophane_model.stl"
     export_binary_stl(verts, faces, p_stl)
@@ -1017,6 +1029,28 @@ def generate_lithophane_job(
         ],
     }
     normalized_bytes = normalized_path.read_bytes()
+    if adapter_report is not None:
+        state["lamp_adapter"] = {
+            "id": spec.lamp_adapter_id,
+            "name": "Philips JoyVision 27/32 mm collar",
+            "assembly": "fused_single_piece",
+            "physical_assembly_validation": "unverified",
+            "audit": adapter_report,
+        }
+        state["qa"]["lamp_adapter"] = adapter_report
+        state["gates"]["collar_preservation"] = "PASS"
+        state["limitations"].append(
+            "The collar reproduces the previously fitted Philips JoyVision profile; "
+            "the new assembly's physical fit, strength and lighting remain unverified"
+        )
+        for kind, filename in (("lamp_adapter_audit", "lamp_adapter_audit.json"),
+                               ("resolved_spec", "resolved_spec.json")):
+            path = outdir / filename
+            payload = path.read_bytes()
+            state["artifacts"].append({
+                "kind": kind, "path": str(path.relative_to(repo_root)),
+                "bytes": len(payload), "sha256": sha256(payload).hexdigest(), "gate": "PASS",
+            })
     state["artifacts"].append({
         "kind": "normalized_image",
         "path": str(normalized_path.relative_to(repo_root)),

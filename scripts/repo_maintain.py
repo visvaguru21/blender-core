@@ -1,0 +1,595 @@
+#!/usr/bin/env python3
+"""On-demand Repository Steward. Standard library only; audit writes only stdout.
+
+This is a cooperative maintenance tool, not a sandbox against hostile writers.
+All writes require policy/plan attestation and exclusive access. No shell payloads
+from plans or reports are executed. Structural moves are deliberately disabled.
+"""
+import argparse
+from contextlib import contextmanager
+try:
+    import fcntl
+except ImportError:  # Read-only auditing does not require Unix mutation primitives.
+    fcntl = None
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import uuid
+
+
+POLICY = ".agents/skills/repo-maintain/references/policy.md"
+OPS = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge",
+       "rebase-apply", "BISECT_LOG", "sequencer", "index.lock")
+GENERATED = {"__pycache__", ".pytest_cache", "node_modules", ".venv", "venv", "dist", "build"}
+SENSITIVE = re.compile(r"(^|/)(\.env(?:\..*)?|.*(?:secret|credential|private.key).*|id_rsa|id_ed25519)(/|$)|\.(db|sqlite3?|pem|key|p12)$", re.I)
+MAX_BYTES = 8 * 1024 * 1024
+
+
+class Refused(ValueError):
+    pass
+
+
+def require(value, message):
+    if not value:
+        raise Refused(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+
+
+def git(root, *args, check=True):
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
+    result = subprocess.run(["git", "-C", str(root), *args], env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if check and result.returncode:
+        raise Refused("Git inspection failed: " + " ".join(args[:2]))
+    return result.stdout
+
+
+def root_at(path):
+    root = Path(git(path, "rev-parse", "--show-toplevel").decode().strip()).resolve()
+    return root
+
+
+def git_path(root, name):
+    value = Path(os.fsdecode(git(root, "rev-parse", "--git-path", name)).strip())
+    return value if value.is_absolute() else root / value
+
+
+def state(root):
+    raw = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+    return {"head": git(root, "rev-parse", "HEAD").decode().strip(),
+            "status_sha256": digest(raw), "clean": not raw,
+            "operations": [name for name in OPS if git_path(root, name).exists()]}
+
+
+def status_paths(root):
+    fields = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all").split(b"\0")
+    output, i = [], 0
+    while i < len(fields) and fields[i]:
+        item = fields[i]
+        output.append({"status": item[:2].decode(), "path": os.fsdecode(item[3:])})
+        if b"R" in item[:2] or b"C" in item[:2]:
+            i += 1
+            output.append({"status": "rename-source", "path": os.fsdecode(fields[i])})
+        i += 1
+    return output
+
+
+def tracked_paths(root):
+    return {os.fsdecode(p) for p in git(root, "ls-files", "-z").split(b"\0") if p}
+
+
+def normalize_protected(root, paths):
+    result = set()
+    for name in paths:
+        require(isinstance(name, str) and name and ".." not in Path(name).parts, "Invalid protected path")
+        path = Path(os.path.abspath(root / name))
+        require(path.is_relative_to(root), "Protected path must be within repository")
+        result.add(path.relative_to(root).as_posix())
+    return sorted(result)
+
+
+def safe_path(root, name):
+    require(isinstance(name, str) and name and "\0" not in name, "Invalid path")
+    parts = Path(name).parts
+    require(not Path(name).is_absolute() and all(p not in ("..", ".git") for p in parts), "Path outside boundary")
+    require(Path(name).as_posix() == name and name != ".", "Path must be canonical repository-relative")
+    cursor = root
+    for part in parts:
+        cursor = cursor / part
+        require(not cursor.is_symlink(), "Symlink boundary: " + name)
+        if cursor.is_dir():
+            require(not os.path.lexists(cursor / ".git"), "Nested repository boundary: " + name)
+    require(not SENSITIVE.search(name), "Protected sensitive/local-data path")
+    return cursor
+
+
+def fingerprint(path):
+    before = path.lstat()
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1, "Only regular, non-hardlinked files supported")
+    require(before.st_size <= MAX_BYTES, "Mutation file exceeds bounded backup limit (8 MiB)")
+    data = path.read_bytes()
+    after = path.lstat()
+    require((before.st_ino, before.st_size, before.st_mtime_ns) ==
+            (after.st_ino, after.st_size, after.st_mtime_ns), "Concurrent file edit")
+    return {"sha256": digest(data), "bytes": len(data), "mode": stat.S_IMODE(after.st_mode),
+            "mtime_ns": after.st_mtime_ns, "inode": after.st_ino,
+            "allocated_bytes": after.st_blocks * 512 if hasattr(after, "st_blocks") else None}
+
+
+def scan(root):
+    files, excluded, errors = [], [], []
+    def walk(directory):
+        try:
+            entries = sorted(os.scandir(directory), key=lambda e: e.name)
+        except OSError:
+            errors.append(directory.relative_to(root).as_posix())
+            return
+        for entry in entries:
+            rel = Path(entry.path).relative_to(root).as_posix()
+            try:
+                if entry.name == ".git":
+                    excluded.append({"path": rel, "reason": "Git metadata (reported separately)"})
+                elif entry.is_symlink():
+                    excluded.append({"path": rel, "reason": "symlink; target not followed"})
+                elif entry.is_dir(follow_symlinks=False):
+                    if os.path.lexists(Path(entry.path) / ".git"):
+                        excluded.append({"path": rel, "reason": "nested repository/worktree"})
+                    else:
+                        walk(Path(entry.path))
+                elif entry.is_file(follow_symlinks=False):
+                    st = entry.stat(follow_symlinks=False)
+                    files.append({"path": rel, "bytes": st.st_size,
+                                  "allocated_bytes": st.st_blocks * 512 if hasattr(st, "st_blocks") else None})
+                else:
+                    excluded.append({"path": rel, "reason": "special file"})
+            except OSError:
+                errors.append(rel)
+    walk(root)
+    return files, excluded, errors
+
+
+def audit(root, protected=()):
+    protected = normalize_protected(root, protected)
+    before = state(root)
+    files, excluded, errors = scan(root)
+    tracked = tracked_paths(root)
+    untracked = [f["path"] for f in files if f["path"] not in tracked]
+    ignored = set()
+    if untracked:
+        result = subprocess.run(["git", "-C", str(root), "check-ignore", "-z", "--stdin"],
+                                input=b"\0".join(os.fsencode(p) for p in untracked) + b"\0",
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                env=dict(os.environ, GIT_OPTIONAL_LOCKS="0"))
+        require(result.returncode in (0, 1), "Ignore inspection failed")
+        ignored = {os.fsdecode(p) for p in result.stdout.split(b"\0") if p}
+    totals, findings, hashes = {}, [], {}
+    for file in files:
+        name = file["path"]
+        file["tracking"] = "tracked" if name in tracked else "ignored" if name in ignored else "untracked"
+        bucket = name.split("/")[0]
+        total = totals.setdefault(bucket, {"bytes": 0, "allocated_bytes": 0, "files": 0})
+        for key in ("bytes", "allocated_bytes"):
+            if file[key] is None:
+                total[key] = None
+            elif total[key] is not None:
+                total[key] += file[key]
+        total["files"] += 1
+        if name in tracked and any(p in GENERATED for p in Path(name).parts):
+            findings.append({"kind": "tracked-generated-candidate", "path": name,
+                             "certainty": "hypothesis", "evidence": "Tracked path contains a conventional generated directory; provenance not established"})
+        # Bounded duplicate inspection: no secret/local-data content, dependencies or large blobs.
+        if name in tracked and 0 < file["bytes"] <= 1024 * 1024 and not SENSITIVE.search(name) and not any(p in GENERATED for p in Path(name).parts):
+            try:
+                p = safe_path(root, name)
+                h = fingerprint(p)["sha256"]
+                hashes.setdefault(h, []).append(name)
+            except (OSError, Refused):
+                errors.append(name)
+    duplicates = [sorted(group) for group in hashes.values() if len(group) > 1]
+    conventions = sorted(f["path"] for f in files if
+                         Path(f["path"]).name in {"AGENTS.md", "README.md", "pyproject.toml", "package.json", ".gitignore", ".gitattributes", "Makefile", "tox.ini", "pytest.ini"}
+                         and not any(p in GENERATED for p in Path(f["path"]).parts))
+    conventions.extend(sorted(f["path"] for f in files if f["path"].startswith(".github/workflows/")))
+    after = state(root)
+    return {"schema": 1, "summary": {"status": "audited", "root": str(root),
+            "scope": "Regular working-tree files including ignored artifacts; no symlink traversal", "excluded": excluded},
+            "working_state": before, "working_paths": status_paths(root), "protected_paths": sorted(protected),
+            "boundaries": {"worktrees": git(root, "worktree", "list", "--porcelain").decode().splitlines(),
+                           "submodules": [os.fsdecode(x.split(b"\t", 1)[1]) for x in git(root, "ls-files", "--stage", "-z").split(b"\0") if x.startswith(b"160000 ")]},
+            "conventions": conventions,
+            "findings": {"confirmed": ["Inventory only; no disposal safety inferred"],
+                         "suspected": findings, "identical_content_review": sorted(duplicates),
+                         "deliberately_untouched": "All repository files and local artifacts"},
+            "storage": {"logical_bytes": sum(f["bytes"] for f in files),
+                        "allocated_bytes_sum": sum(f["allocated_bytes"] for f in files) if all(f["allocated_bytes"] is not None for f in files) else None,
+                        "allocation_caveat": "Null means unavailable; per-file block sum can double-count hardlinks/shared extents; not free-space measurement",
+                        "top_level": totals, "largest_files": sorted(files, key=lambda f: (-f["bytes"], f["path"]))[:40],
+                        "git_objects_separate": git(root, "count-objects", "-v").decode().splitlines(),
+                        "git_metadata_limit": "Object count/size only; shared history may serve other worktrees; no traversal or reclamation",
+                        "net_reclaimed_bytes": 0},
+            "validation": {"checks_passed": ["Read-only Git commands; no repository writes requested"],
+                           "checks_failed": [], "checks_not_run": ["Application tests/builds (audit must not generate outputs)"],
+                           "consistent_git_snapshot": before == after, "unreadable_or_changed_paths": sorted(set(errors))},
+            "changes": [], "recovery": {"run_id": None, "method": "No mutations"},
+            "decisions_needed": ["Review policy before enabling writes", "Confirm active development paths and exclusive access for any apply"],
+            "unresolved": ["Monorepo ownership and runtime discovery require manifest review", "Duplicate hashing limited to tracked non-sensitive candidates <=1 MiB; not a secret detector", "Duplicate content is not deletion evidence", "File age and missing references do not prove obsolescence", "Running-process ownership is not established", "Filesystem inventory is not an atomic snapshot"]}
+
+
+def policy_hash(root):
+    return fingerprint(safe_path(root, POLICY))["sha256"]
+
+
+def plan(root, actions, protected=()):
+    protected = normalize_protected(root, protected)
+    require(isinstance(actions, list) and len(actions) <= 1, "One coherent action per executable plan; empty inventory plans allowed")
+    tracked = tracked_paths(root)
+    submodules = [os.fsdecode(x.split(b"\t", 1)[1]) for x in
+                  git(root, "ls-files", "--stage", "-z").split(b"\0") if x.startswith(b"160000 ")]
+    planned = []
+    for source in actions:
+        a = dict(source)
+        require(not any(a["source"] == p or a["source"].startswith(p + "/") for p in submodules), "Submodule boundary")
+        path = safe_path(root, a["source"])
+        require(path.is_file(), "Action requires an existing file")
+        require(not any(p == "." or a["source"] == p or a["source"].startswith(p.rstrip("/") + "/") for p in protected), "Active development path")
+        require(a.get("operation") in ("edit", "delete", "leave unchanged"), "Moves/structural changes are not enabled")
+        require(not a.get("destination"), "Destination collisions/moves are not supported")
+        for field in ("reason", "evidence", "references", "validation", "recovery"):
+            require(a.get(field), "Missing action evidence: " + field)
+        require(isinstance(a["validation"], list) and all(isinstance(x, str) and x for x in a["validation"]), "Validation must name required checks")
+        if a["operation"] == "edit":
+            require(not re.match(r"(?i)(requirements.*|constraints.*|CMakeLists)\.txt$", path.name), "Build/dependency configuration is not documentation")
+            require(a["source"] in tracked and path.suffix.lower() in (".md", ".rst", ".txt") and
+                    (path.parent == root or a["source"].startswith("docs/")), "Only existing tracked root/docs documentation edits enabled")
+            require(path.parent != root or path.suffix.lower() == ".md" or path.stem.lower() in
+                    {"readme", "contributing", "changelog", "license", "notice", "authors", "security", "code_of_conduct"},
+                    "Root text/reStructuredText file is not recognized documentation")
+            require(isinstance(a.get("content"), str) and len(a["content"].encode()) <= MAX_BYTES, "Bounded UTF-8 replacement content required")
+            require(path.read_text(encoding="utf-8") != a["content"], "No-op edit; use leave unchanged")
+            a["category"], a["risk"] = "cosmetic", "moderate"
+        elif a["operation"] == "delete":
+            require(a["source"] not in tracked and git(root, "check-ignore", "--", a["source"], check=False), "Only exact ignored, untracked artifacts may be deleted")
+            require(a.get("regeneration") and a.get("disposable_artifact") is True, "Confirmed regeneration evidence required")
+            a["category"], a["risk"] = "disk-space", "high"
+        else:
+            a["category"], a["risk"] = "review", "low"
+        a["id"] = "action-" + digest(canonical(source))[:16]
+        a["fingerprint"] = fingerprint(path)
+        a["approval_status"] = "pending"
+        a["destination"] = None
+        a["expected_gross_removed_bytes"] = a["fingerprint"]["bytes"] if a["operation"] == "delete" else 0
+        a["expected_net_reclaimed_bytes"] = 0  # recovery copy retained
+        planned.append(a)
+    value = {"schema": 1, "root": str(root), "state": state(root), "policy_sha256": policy_hash(root),
+             "protected_paths": sorted(protected), "actions": planned, "status": "planned"}
+    value["plan_id"] = digest(canonical(value))
+    return value
+
+
+def check_plan(value):
+    unsigned = {k: v for k, v in value.items() if k != "plan_id"}
+    require(value.get("plan_id") == digest(canonical(unsigned)), "Plan digest mismatch")
+
+
+def load_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def save_json(path, value):
+    # Journal is durable before touching a repository file.
+    temp = path.with_suffix(".tmp")
+    with temp.open("w", encoding="utf-8") as stream:
+        json.dump(value, stream, sort_keys=True, indent=2)
+        stream.write("\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temp, path)
+    sync_directory(path.parent)
+
+
+def sync_directory(path):
+    descriptor = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def attest(approval, value, operation="apply"):
+    require(approval.get("policy_approved") is True and approval.get("policy_sha256") == value["policy_sha256"], "Explicit approval of exact policy required")
+    require(approval.get("plan_id") == value["plan_id"] and approval.get("operation") == operation, "Exact plan/operation approval required")
+    require(approval.get("action_ids") == [a["id"] for a in value["actions"]], "Exact action approval required")
+    require(approval.get("exclusive_access") is True and approval.get("coordinator") and approval.get("active_paths") == [], "Exclusive access and active-path coordination required")
+    require(approval.get("recovery_acknowledged") is True, "Recovery coverage acknowledgment required")
+
+
+def external_store(root, path):
+    absolute = Path(path).absolute()
+    for component in [absolute, *absolute.parents]:
+        require(not component.is_symlink(), "Recovery store cannot traverse symlinks")
+    absolute = absolute.resolve()
+    require(not absolute.is_relative_to(root) and not root.is_relative_to(absolute), "Recovery store must be outside repository")
+    require(not any((p / ".git").exists() for p in [absolute, *absolute.parents]), "Recovery store must be outside all Git repositories")
+    return absolute
+
+
+def check_ready(root, value):
+    require(state(root) == value["state"], "Stale plan: Git state changed")
+    require(value["state"]["clean"] and not value["state"]["operations"], "Dirty or in-progress Git state; audit only")
+    require(policy_hash(root) == value["policy_sha256"], "Policy changed")
+    for a in value["actions"]:
+        require(fingerprint(safe_path(root, a["source"])) == a["fingerprint"], "Stale plan: file changed")
+
+
+@contextmanager
+def store_lock(store):
+    """Serialize cooperative steward processes sharing the agreed recovery store."""
+    require(fcntl is not None and os.name == "posix", "Recovery operations require supported Unix locking; use read-only audit on this platform")
+    lock = store / "steward.lock"
+    require(not lock.is_symlink(), "Symlink lock file")
+    with lock.open("a+b") as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise Refused("Another steward owns the recovery store") from error
+        try:
+            yield
+        finally:
+            fcntl.flock(stream, fcntl.LOCK_UN)
+
+
+def apply_plan(value, approval, store):
+    require(fcntl is not None and os.name == "posix", "Apply requires supported Unix locking; use read-only audit on this platform")
+    check_plan(value)
+    attest(approval, value)
+    root = root_at(value["root"])
+    check_ready(root, value)
+    store = external_store(root, store)
+    require(approval.get("store") == str(store), "Exact external recovery store must be approved")
+    store.mkdir(parents=True, exist_ok=True, mode=0o700)
+    require(stat.S_IMODE(store.stat().st_mode) & 0o077 == 0, "Recovery store must be private (mode 700)")
+    with store_lock(store):
+        for previous in sorted(store.glob("run-*")):
+            require(not previous.is_symlink() and (previous / "manifest.json").is_file(), "Incomplete recovery run; inspect before continuing")
+            record = load_json(previous / "manifest.json")
+            require(record.get("plan", {}).get("root") != str(root) or
+                    record.get("status") in ("verified", "undone"),
+                    "Previous batch requires successful validation or recovery before continuing")
+        return _apply_plan(value, approval, store)
+
+
+def _apply_plan(value, approval, store):
+    check_plan(value)
+    root = root_at(value["root"])
+    require(str(root) == value["root"], "Repository boundary changed")
+    # Reconstruct all action constraints, so a hand-edited plan cannot bypass policy.
+    rebuilt = plan(root, value["actions"], value["protected_paths"])
+    require(len(rebuilt["actions"]) == 1, "Executable plan needs exactly one action")
+    attest(approval, value)
+    check_ready(root, value)
+    a = value["actions"][0]
+    require(a["operation"] != "leave unchanged", "No write necessary")
+    if a["operation"] == "edit":
+        gitdir = Path(os.fsdecode(git(root, "rev-parse", "--absolute-git-dir")).strip()).resolve()
+        common = Path(os.fsdecode(git(root, "rev-parse", "--git-common-dir")).strip())
+        common = (root / common).resolve()
+        require((root / ".git").is_file() and gitdir != common, "Documentation writes require an isolated linked worktree")
+    else:
+        require(approval.get("artifact_not_in_use") is True, "Artifact process ownership must be confirmed")
+    required_checks = a["validation"]
+    baseline = approval.get("baseline", {})
+    require(all(baseline.get(c) == "pass" for c in required_checks), "Required baseline checks must pass before apply")
+    store = external_store(root, store)
+    require(approval.get("store") == str(store), "Exact external recovery store must be approved")
+    store.mkdir(parents=True, exist_ok=True, mode=0o700)
+    require(stat.S_IMODE(store.stat().st_mode) & 0o077 == 0, "Recovery store must be private (mode 700)")
+    require(len(list(store.glob("run-*"))) < 20, "Retention cap reached; review records/backups manually")
+    run = store / ("run-" + uuid.uuid4().hex)
+    run.mkdir(mode=0o700)
+    sync_directory(store)
+    path = safe_path(root, a["source"])
+    backup = path.read_bytes()
+    require(digest(backup) == a["fingerprint"]["sha256"], "Concurrent edit before backup")
+    with (run / "before.bin").open("xb") as stream:
+        stream.write(backup)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.chmod(run / "before.bin", 0o600)
+    expected = None if a["operation"] == "delete" else digest(a["content"].encode())
+    manifest = {"schema": 1, "run_id": run.name, "plan": value, "status": "prepared",
+                "approval": approval,
+                "operations": [{"id": a["id"], "source": a["source"], "operation": a["operation"], "status": "approved-not-yet-applied"}],
+                "expected_after_sha256": expected, "baseline": baseline, "validation": {},
+                "recovery": "before.bin; scoped restore after fingerprint/conflict checks",
+                "storage": {"gross_removed_bytes": 0, "backup_bytes": len(backup),
+                            "net_reclaimed_bytes": None,
+                            "note": "Recovery bytes retained; allocated/free-space change not measured"},
+                "skipped_or_failed": []}
+    save_json(run / "manifest.json", manifest)
+    try:
+        check_ready(root, value)
+        # No check-then-write API can exclude uncooperative external writers.
+        # Exclusive coordination is a mandatory approval condition.
+        if a["operation"] == "delete":
+            path.unlink()
+            manifest["storage"]["gross_removed_bytes"] = len(backup)
+        else:
+            with path.open("r+b") as stream:
+                require(digest(stream.read()) == a["fingerprint"]["sha256"], "Concurrent edit at write")
+                stream.seek(0)
+                stream.write(a["content"].encode())
+                stream.truncate()
+                stream.flush()
+                os.fsync(stream.fileno())
+        sync_directory(path.parent)
+        manifest["status"] = "applied-awaiting-validation"
+        manifest["operations"][0]["status"] = "performed"
+        manifest["after_fingerprint"] = fingerprint(path) if path.exists() else None
+        manifest["after_state"] = state(root)
+        save_json(run / "manifest.json", manifest)
+    except BaseException as error:
+        manifest["status"] = "interrupted-or-failed"
+        manifest["skipped_or_failed"] = [type(error).__name__]
+        save_json(run / "manifest.json", manifest)
+        raise
+    return {"status": manifest["status"], "run_id": run.name, "run_directory": str(run),
+            "next": "Review scoped diff, run required checks, then verify with --validation JSON"}
+
+
+def read_run(directory):
+    run = Path(directory).absolute()
+    require(not any(p.is_symlink() for p in [run, *run.parents]), "Symlink recovery path")
+    require(not (run / "manifest.json").is_symlink() and not (run / "before.bin").is_symlink(), "Symlink recovery files")
+    manifest = load_json(run / "manifest.json")
+    value = manifest["plan"]
+    check_plan(value)
+    root = root_at(value["root"])
+    external_store(root, run)
+    require(manifest["run_id"] == run.name, "Run identity mismatch")
+    require(len(value["actions"]) == 1, "Invalid run action count")
+    backup = (run / "before.bin").read_bytes()
+    require(digest(backup) == value["actions"][0]["fingerprint"]["sha256"], "Recovery checksum mismatch")
+    return run, manifest, root
+
+
+def verify_run(directory, validation=None):
+    run, _, _ = read_run(directory)
+    with store_lock(run.parent):
+        return _verify_run(directory, validation)
+
+
+def _verify_run(directory, validation=None):
+    run, m, root = read_run(directory)
+    require(m["status"] not in ("undone", "undo-prepared"), "Run already undone or recovery in progress")
+    a = m["plan"]["actions"][0]
+    path = safe_path(root, a["source"])
+    expected = m["expected_after_sha256"]
+    actual = fingerprint(path) if path.exists() else None
+    content_ok = (actual is None if expected is None else actual is not None and actual["sha256"] == expected and actual["mode"] == a["fingerprint"]["mode"])
+    current = state(root)
+    changed = status_paths(root)
+    scope_ok = all(p["path"] == a["source"] and p["status"] == " M" for p in changed)
+    scope_ok = scope_ok and current["head"] == m["plan"]["state"]["head"] and not current["operations"]
+    checks = validation if validation is not None else m["validation"]
+    require(isinstance(checks, dict) and all(v in ("pass", "fail", "not-run") for v in checks.values()), "Invalid validation status map")
+    required = a["validation"]
+    passed = content_ok and scope_ok and all(checks.get(c) == "pass" for c in required)
+    result = {"status": "verified" if passed else "verification-incomplete-or-failed", "run_id": m["run_id"],
+              "content_matches": content_ok, "approved_git_scope_only": scope_ok,
+              "validation": checks, "not_run": [c for c in required if c not in checks],
+              "baseline": m["baseline"], "storage": m["storage"],
+              "limitations": ["External checks are operator attestations", "Ignored local files outside the action are not monitored", "Tests do not prove structural safety"]}
+    if validation is not None:
+        m["validation"], m["status"] = checks, result["status"]
+        save_json(run / "manifest.json", m)
+    return result
+
+
+def undo_run(directory, approval):
+    run, m, root = read_run(directory)
+    attest(approval, m["plan"], "undo")
+    with store_lock(run.parent):
+        return _undo_run(directory, approval)
+
+
+def _undo_run(directory, approval):
+    run, m, root = read_run(directory)
+    value = m["plan"]
+    attest(approval, value, "undo")
+    require(approval.get("run_id") == m["run_id"], "Exact undo run approval required")
+    require(policy_hash(root) == value["policy_sha256"], "Policy changed; manual recovery review required")
+    current = state(root)
+    require(current["head"] == value["state"]["head"] and not current["operations"], "Git history/operation changed; manual review required")
+    a = value["actions"][0]
+    require(all(p["path"] == a["source"] and p["status"] == " M" for p in status_paths(root)), "Unrelated/staged work; defer undo")
+    path = safe_path(root, a["source"])
+    actual = fingerprint(path) if path.exists() else None
+    if "after_fingerprint" in m:
+        require(actual == m["after_fingerprint"], "Subsequent edits/destination collision; refuse undo")
+    else:
+        require(actual == a["fingerprint"] or
+                (actual is None and m["expected_after_sha256"] is None),
+                "Interrupted write has ambiguous state; inspect backup and recover manually")
+    if actual == a["fingerprint"]:
+        m["status"] = "undone"
+        m["restored_fingerprint"] = actual
+        save_json(run / "manifest.json", m)
+        return {"status": "already-original", "run_id": m["run_id"]}
+    # Persist intent first; interrupted restoration never triggers a broad reset.
+    m["status"] = "undo-prepared"
+    save_json(run / "manifest.json", m)
+    data = (run / "before.bin").read_bytes()
+    if actual is None:
+        with path.open("xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+    else:
+        with path.open("r+b") as stream:
+            require(digest(stream.read()) == actual["sha256"], "Concurrent edit at undo")
+            stream.seek(0)
+            stream.write(data)
+            stream.truncate()
+            stream.flush()
+            os.fsync(stream.fileno())
+    os.chmod(path, a["fingerprint"]["mode"])
+    sync_directory(path.parent)
+    m["status"] = "undone"
+    m["restored_fingerprint"] = fingerprint(path)
+    save_json(run / "manifest.json", m)
+    return {"status": "undone", "run_id": m["run_id"], "restored": a["source"],
+            "limitation": "Content and mode restored; original timestamps/inode not promised; backups retained"}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--protect", action="append", default=[])
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("audit")
+    p = sub.add_parser("plan")
+    p.add_argument("--actions", help="JSON list of exact proposed actions; omitted produces an empty plan")
+    p = sub.add_parser("apply")
+    p.add_argument("plan")
+    p.add_argument("--approval", required=True)
+    p.add_argument("--store", required=True)
+    p = sub.add_parser("verify")
+    p.add_argument("run")
+    p.add_argument("--validation", help="JSON check-name -> pass/fail/not-run attestation")
+    p = sub.add_parser("undo")
+    p.add_argument("run")
+    p.add_argument("--approval", required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.command in (None, "audit"):
+            result = audit(root_at(args.root), args.protect)
+        elif args.command == "plan":
+            result = plan(root_at(args.root), load_json(args.actions) if args.actions else [], args.protect)
+        elif args.command == "apply":
+            result = apply_plan(load_json(args.plan), load_json(args.approval), args.store)
+        elif args.command == "verify":
+            result = verify_run(args.run, load_json(args.validation) if args.validation else None)
+        else:
+            result = undo_run(args.run, load_json(args.approval))
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result.get("status") != "verification-incomplete-or-failed" else 2
+    except (Refused, OSError, KeyError, TypeError, UnicodeError, json.JSONDecodeError) as error:
+        # Avoid leaking content from payloads, credentials, or operating-system errors.
+        print(json.dumps({"status": "refused", "reason": str(error) if isinstance(error, Refused) else type(error).__name__}), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

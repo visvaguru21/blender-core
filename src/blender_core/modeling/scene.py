@@ -270,6 +270,7 @@ def snapshot():
         pending=state.get("pending"),
         capabilities=dict(
             surface_offset=True,
+            spatial_comments=True,
             marker_regions=True,
             primitive_build=True,
             reference_revolve=True,
@@ -462,6 +463,80 @@ def annotate(request):
     annotations.append(annotation)
     _save(state)
     return dict(annotation=annotation, plan=planned)
+
+
+def comment(request):
+    """Persist a revision-bound surface comment without guessing an operation."""
+    snap = snapshot()
+    _check_revision(request, snap)
+    if _state().get("pending"):
+        raise ValueError("Accept or undo the pending edit before adding a comment")
+
+    instruction = request.get("instruction", "").strip()
+    if not instruction or len(instruction) > 2000:
+        raise ValueError("Attach a comment (1–2000 characters)")
+    selection = request.get("selection", {})
+    if selection.get("type") != "surface":
+        raise ValueError("Spatial comments currently require a visible surface pin")
+    if selection.get("coordinate_space") != "BLENDER_WORLD_MM_Z_UP":
+        raise ValueError("Selection must use Blender world millimetres, Z-up")
+
+    obj = _object(selection.get("object_id"))
+    if obj.get("blender_core_marker"):
+        raise ValueError("A guide cannot receive a model-change comment")
+    record = next(
+        (o for o in snap["objects"] if o["id"] == selection.get("object_id")),
+        None,
+    )
+    if record is None or not record["triangles"]:
+        raise ValueError("The selected model surface no longer exists; select again")
+
+    point, weights = surface_region(
+        record["vertices"],
+        record["triangles"],
+        selection.get("triangle_index"),
+        selection.get("barycentric"),
+        selection.get("radius_mm"),
+    )
+    if not weights:
+        raise ValueError("No vertices inside the commented region; enlarge it")
+
+    normalized_selection = dict(
+        type="surface",
+        coordinate_space="BLENDER_WORLD_MM_Z_UP",
+        object_id=record["id"],
+        triangle_index=int(selection["triangle_index"]),
+        barycentric=vector(selection["barycentric"], "barycentric"),
+        point_mm=point,
+        radius_mm=positive(selection["radius_mm"], "radius_mm"),
+    )
+    annotation = dict(
+        id=uuid.uuid4().hex,
+        kind="spatial_comment",
+        status="open",
+        revision=snap["revision"],
+        instruction=instruction,
+        target=dict(object_id=record["id"], object_name=record["name"]),
+        selection=normalized_selection,
+        region=dict(
+            method="surface_geodesic_radius",
+            affected_vertex_count=len(weights),
+        ),
+    )
+    state = _state()
+    annotations = state.setdefault("annotations", [])
+    if len(annotations) >= 100:
+        raise ValueError("Annotation limit reached; delete an annotation first")
+    annotations.append(annotation)
+    _save(state)
+    return dict(
+        annotation=annotation,
+        region=dict(
+            object_id=record["id"],
+            point_mm=point,
+            affected_vertices=sorted(weights),
+        ),
+    )
 
 
 def apply(request):
@@ -691,6 +766,8 @@ def dispatch(action, request):
         return plan(request)
     if action == "annotate":
         return annotate(request)
+    if action == "comment":
+        return comment(request)
     if action == "apply":
         return apply(request)
     if action == "accept":

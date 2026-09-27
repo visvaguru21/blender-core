@@ -66,6 +66,8 @@ def main():
     parser.add_argument("--mount", choices=[MountType.NONE.value, MountType.FRAME_BORDER.value], default="frame_border", help="Released perimeter option")
     parser.add_argument("--outdir", "-o", type=str, default="artifacts/lithophane_output", help="Output directory")
     parser.add_argument("--blender", action="store_true", help="Require Blender evaluated-mesh audit and save the checked .blend")
+    parser.add_argument("--lamp-adapter", choices=["philips_joyvision_27_32_v1"],
+                        help="Fuse the fitted JoyVision collar; requires the 90x120 mm, 120-degree, framed panel settings and --blender")
     parser.add_argument("--calibrate", action="store_true", help="Generate 8-step calibration wedge card STL")
     parser.add_argument("--solve-mu", type=str, help="Comma-separated 8 measured intensities to solve extinction mu")
 
@@ -102,6 +104,7 @@ def main():
 
     spec = LithophaneSpec(
         shape=ShapeType(args.shape),
+        lamp_adapter_id=args.lamp_adapter,
         width_mm=args.width,
         height_mm=args.height,
         radius_mm=args.radius,

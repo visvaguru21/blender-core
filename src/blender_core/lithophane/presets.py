@@ -52,6 +52,7 @@ def _photo(
     *,
     shape: ShapeType = ShapeType.FLAT,
     angle: float = 90.0,
+    lamp_adapter_id: str | None = None,
     description: str,
 ) -> Dict[str, Any]:
     total_arc = width + 6.0
@@ -61,6 +62,7 @@ def _photo(
         width_mm=width,
         height_mm=height,
         radius_mm=radius,
+        lamp_adapter_id=lamp_adapter_id,
         arc_angle_deg=angle,
     )
     return {
@@ -89,6 +91,10 @@ PHOTO_PRESETS: List[Dict[str, Any]] = [
     _photo("arc_portrait_deep_90x120", "Deep curved portrait", 90, 120, shape=ShapeType.CURVED_ARC, angle=120, description="Deep 120° portrait arc."),
     _photo("arc_landscape_120x90", "Curved landscape", 120, 90, shape=ShapeType.CURVED_ARC, angle=90, description="Desk-size 90° landscape arc."),
     _photo("arc_square_100", "Curved square", 100, 100, shape=ShapeType.CURVED_ARC, angle=90, description="Square 90° arc."),
+    _photo("joyvision_arc_90x120", "Philips JoyVision lamp panel", 90, 120,
+           shape=ShapeType.CURVED_ARC, angle=120,
+           lamp_adapter_id="philips_joyvision_27_32_v1",
+           description="120° panel fused to the fitted 27/32 mm lamp collar. Reprint the whole assembly for each photo."),
 ]
 
 

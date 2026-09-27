@@ -52,6 +52,43 @@
   padding: 10px;
   background: #102239;
 }
+.selection-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  color: #ddd6fe;
+  background: rgba(124, 58, 237, 0.12);
+  border: 1px solid rgba(167, 139, 250, 0.55);
+  border-radius: 8px;
+}
+.selection-card code {
+  color: #c4b5fd;
+}
+.modeling-studio hr {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid #334155;
+}
+.build123d-card {
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+}
+.build123d-download {
+  display: inline-block;
+  margin-top: 10px;
+  color: #38bdf8;
+}
+.build123d-comment {
+  padding: 10px 0;
+  border-bottom: 1px solid #334155;
+  color: #cbd5e1;
+}
 .modeling-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);

@@ -86,8 +86,20 @@ export default function ModelingStudio() {
       protected_vertices: [],
     },
   });
+  const commentRequest = () => ({
+    revision: scene.revision,
+    instruction,
+    selection: {
+      type: "surface",
+      coordinate_space: "BLENDER_WORLD_MM_Z_UP",
+      object_id: pin?.object_id,
+      triangle_index: pin?.triangle_index,
+      barycentric: pin?.barycentric,
+      radius_mm: Number(radius),
+    },
+  });
   const select = (hit) => {
-    const result = selectableSurfaceHit(scene, hit);
+    const result = selectableSurfaceHit(scene, hit, false);
     setSelectionMessage(result.message);
     setPin(result.hit);
     if (!result.hit) {
@@ -102,6 +114,8 @@ export default function ModelingStudio() {
   const targetEditable = editableObjects.some((o) => o.id === target);
   const activePinEditable =
     pin && editableObjects.some((o) => o.id === pin.object_id);
+  const canComment =
+    scene && !scene.pending && pin && instruction.trim() && Number(radius) > 0;
   const canPlan =
     scene &&
     !scene.pending &&
@@ -126,11 +140,12 @@ export default function ModelingStudio() {
   };
   return (
     <div className="modeling-studio">
-      <h2>Model · Select & edit · Validate · Export</h2>
+      <h2>3D model viewer · Comment · Review · Edit</h2>
       <p>
-        Edits run through the local Blender MCP bridge. Start with an existing
-        Blender model. Structured primitive plans and rotational silhouette
-        reconstruction are available below.
+        Orbit the actual Blender geometry, pin the exact surface that needs
+        attention, and attach a comment. The AI receives the object, triangle,
+        world-space point, influence radius, and model revision—so it can
+        propose a localized change instead of guessing.
       </p>
       <button disabled={busy} onClick={() => run("snapshot", {}, load)}>
         Connect / refresh Blender model
@@ -181,8 +196,27 @@ export default function ModelingStudio() {
                   plan={plan || scene.pending?.plan}
                   pin={pin}
                   before={showBefore ? before : null}
+                  annotations={scene.annotations}
                   onPick={busy || scene.pending ? () => {} : select}
                 />
+              )}
+              {pin && (
+                <div
+                  className="selection-card"
+                  aria-label="Selected model region"
+                >
+                  <strong>Selected region</strong>
+                  <span>
+                    {scene.objects.find((o) => o.id === pin.object_id)?.name} ·
+                    triangle {pin.triangle_index}
+                  </span>
+                  <code>
+                    {pin.point_mm
+                      ?.map((value) => Number(value).toFixed(2))
+                      .join(", ")} {" "}
+                    mm
+                  </code>
+                </div>
               )}
               {selectionMessage && (
                 <p role="alert" style={{ color: "#fbbf24" }}>
@@ -207,7 +241,7 @@ export default function ModelingStudio() {
                     ? "editable"
                     : "preview only: modifiers, shape keys or shared data"}{" "}
                   <button
-                    disabled={busy || !!scene.pending || !o.editable}
+                    disabled={busy || !!scene.pending}
                     onClick={() =>
                       select({
                         object_id: o.id,
@@ -261,7 +295,7 @@ export default function ModelingStudio() {
               )}
             </div>
             <div>
-              <h3>Annotation & measured operation</h3>
+              <h3>Comment on this region</h3>
               <fieldset disabled={busy || !!scene.pending}>
                 <p>
                   {pin
@@ -269,18 +303,18 @@ export default function ModelingStudio() {
                     : "Pin a surface or select registered guides below."}
                 </p>
                 <label>
-                  Instruction
+                  Requested change
                   <textarea
                     value={instruction}
                     onChange={(e) => {
                       setInstruction(e.target.value);
                       invalidate();
                     }}
-                    placeholder="Thin this area; preserve the attachments"
+                    placeholder="Example: widen this opening by 2 mm, but keep the outer wall unchanged"
                   />
                 </label>
                 <label>
-                  Influence radius (mm)
+                  Commented region radius (mm)
                   <input
                     type="number"
                     min="0.001"
@@ -292,6 +326,31 @@ export default function ModelingStudio() {
                     }}
                   />
                 </label>
+                <button
+                  disabled={!canComment}
+                  onClick={() =>
+                    run("comment", commentRequest(), (data) => {
+                      setScene((current) => ({
+                        ...current,
+                        annotations: [...current.annotations, data.annotation],
+                      }));
+                      setPin({
+                        ...data.annotation.selection,
+                        point_mm: data.annotation.selection.point_mm,
+                      });
+                      setPlan(null);
+                    })
+                  }
+                >
+                  Save spatial comment for AI
+                </button>
+                <p>
+                  Saving a comment does not mutate Blender. It creates a
+                  revision-bound spatial instruction that is returned in every
+                  modeling snapshot for AI planning and review.
+                </p>
+                <hr />
+                <h3>Supported measured preview</h3>
                 <label>
                   Normal offset (mm)
                   <input
@@ -306,24 +365,18 @@ export default function ModelingStudio() {
                 </label>
                 <p>
                   Negative moves inward, positive outward, with quadratic
-                  falloff. The instruction is retained for review; this
-                  operation does not interpret arbitrary language. All vertices
-                  outside the highlighted region and all other objects are
-                  protected.
+                  falloff. This is the currently supported automatic operation;
+                  arbitrary comments remain instructions for an AI-generated
+                  proposal. All vertices outside the highlighted region and all
+                  other objects are protected.
                 </p>
                 <button
                   disabled={!canPlan}
                   onClick={() =>
-                    run("annotate", request(), (data) => {
-                      setScene((s) => ({
-                        ...s,
-                        annotations: [...s.annotations, data.annotation],
-                      }));
-                      setPlan(data.plan);
-                    })
+                    run("plan", request(), setPlan)
                   }
                 >
-                  Save annotation & preview affected region
+                  Preview measured offset region
                 </button>
               </fieldset>
               {plan && !scene.pending && (
@@ -430,17 +483,22 @@ export default function ModelingStudio() {
               )}
             </div>
           </div>
-          <h3>Annotations</h3>
+          <h3>Spatial comments</h3>
           {!scene.annotations.length && (
             <p>No annotations yet. Pin a surface and describe the change.</p>
           )}
-          {scene.annotations.map((a) => (
+          {scene.annotations.map((a, index) => (
             <div
               key={a.id}
               style={{ padding: 8, borderBottom: "1px solid #334155" }}
             >
               <span>
-                {a.instruction} ·{" "}
+                <strong>#{index + 1}</strong> {a.instruction} ·{" "}
+                {a.target?.object_name ||
+                  scene.objects.find((o) => o.id === a.selection?.object_id)
+                    ?.name ||
+                  "unknown object"}{" "}
+                ·{" "}
                 {a.revision === scene.revision
                   ? "current"
                   : "stale — select again"}
@@ -449,21 +507,27 @@ export default function ModelingStudio() {
                 disabled={
                   busy || a.revision !== scene.revision || !!scene.pending
                 }
-                onClick={() =>
+                onClick={() => {
+                  if (a.kind === "spatial_comment") {
+                    setInstruction(a.instruction);
+                    setRadius(a.selection.radius_mm);
+                    setPin({
+                      ...a.selection,
+                      point_mm: a.selection.point_mm,
+                    });
+                    invalidate();
+                    return;
+                  }
                   run("plan", a, (p) => {
                     setInstruction(a.instruction);
                     setRadius(a.selection.radius_mm);
                     setOffset(a.operation.distance_mm);
                     setPlan(p);
-                    setPin(
-                      p.point_mm
-                        ? { ...a.selection, point_mm: p.point_mm }
-                        : null,
-                    );
-                  })
-                }
+                    setPin(p.point_mm ? { ...a.selection, point_mm: p.point_mm } : null);
+                  });
+                }}
               >
-                Highlight region
+                Focus in viewer
               </button>{" "}
               <button
                 disabled={busy}

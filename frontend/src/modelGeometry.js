@@ -93,7 +93,7 @@ export function editableModelObjects(scene) {
 export function visibleModelObjects(scene) {
   return (scene?.objects || []).filter((o) => !o.marker && o.triangles.length);
 }
-export function selectableSurfaceHit(scene, hit) {
+export function selectableSurfaceHit(scene, hit, requireEditable = true) {
   if (!hit) return { hit: null, message: "" };
   if (hit.ambiguous)
     return {
@@ -102,13 +102,18 @@ export function selectableSurfaceHit(scene, hit) {
         "Overlapping surfaces cannot be selected reliably in this view; rotate to isolate the target.",
     };
   const obj = scene?.objects.find((o) => o.id === hit.object_id);
-  if (!obj?.editable)
+  if (!obj?.editable && requireEditable)
     return {
       hit: null,
       message:
         "That visible surface is preview-only. Make it an editable single-user mesh in Blender, then refresh.",
     };
-  return { hit, message: "" };
+  return {
+    hit,
+    message: obj?.editable
+      ? ""
+      : "Comment pin saved on preview-only geometry. Prepare it as an editable single-user mesh before applying a direct edit.",
+  };
 }
 export function failedValidationEntries(validation) {
   if (!validation) return [];

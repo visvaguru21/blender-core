@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import ModelingStudio from './components/ModelingStudio'
+import Build123dStudio from './components/Build123dStudio'
+import UserModelStudio from './components/UserModelStudio'
 import Header from './components/Header'
 import OverviewTab from './components/OverviewTab'
 import FeatureMatrixTab from './components/FeatureMatrixTab'
@@ -57,6 +59,8 @@ export default function App() {
       {/* Main Tab Content Container */}
       <main style={{ maxWidth: 1400, width: '100%', margin: '24px auto', padding: '0 24px', flex: 1 }}>
         {activeTab === 'modeling' && <ModelingStudio />}
+        {activeTab === 'build123d' && <Build123dStudio />}
+        {activeTab === 'user-model' && <UserModelStudio />}
         {activeTab === 'overview' && <OverviewTab overview={overview} setActiveTab={setActiveTab} />}
         {activeTab === 'features' && <FeatureMatrixTab />}
         {activeTab === 'doctor' && <DoctorTab onStatusUpdate={setDoctorStatus} />}

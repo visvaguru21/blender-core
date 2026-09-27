@@ -11,13 +11,17 @@ import {
   GitBranch,
   CheckCircle2,
   ExternalLink,
-  Sparkles
+  Sparkles,
+  Box,
+  Upload
 } from 'lucide-react'
 
 export default function Header({ activeTab, setActiveTab, overview, doctorStatus }) {
   const [showAdvanced, setShowAdvanced] = useState(false)
   const tabs = [
-    { id: 'modeling', label: 'Model & Edit', icon: Compass },
+    { id: 'modeling', label: '3D Viewer & Comments', icon: Compass },
+    { id: 'build123d', label: 'CAD / build123d', icon: Box },
+    { id: 'user-model', label: 'User Model / Spatial Edit', icon: Upload },
     { id: 'overview', label: 'Overview & Scope', icon: Compass },
     { id: 'features', label: 'Feature Matrix', icon: LayoutGrid, count: '27' },
     { id: 'doctor', label: 'System Doctor', icon: Activity, badge: doctorStatus },
@@ -158,7 +162,7 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
         overflowX: 'auto'
       }}>
         <button aria-expanded={showAdvanced} onClick={() => setShowAdvanced(value => !value)} style={{color:'#cbd5e1',background:'transparent',border:'1px solid #334155',borderRadius:6,padding:'8px 12px'}}>Advanced diagnostics & legacy tools</button>
-        {tabs.filter(tab => showAdvanced || tab.id === 'modeling' || tab.id === activeTab).map((tab) => {
+        {tabs.filter(tab => showAdvanced || tab.id === 'modeling' || tab.id === 'build123d' || tab.id === 'user-model' || tab.id === activeTab).map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
           return (

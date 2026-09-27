@@ -3,13 +3,6 @@
     "playwright": {
       "command": "npx",
       "args": ["playwright", "mcp", "--headless"]
-    },
-    "jev-classifier": {
-      "command": "npx",
-      "args": ["-y", "jev-classifier"],
-      "env": {
-        "JEV_API_KEY": "${TYPESAFE_API_KEY}"
-      }
     }
   }
 }

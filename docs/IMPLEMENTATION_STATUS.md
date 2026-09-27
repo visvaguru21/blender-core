@@ -7,10 +7,11 @@ or that every legacy backend is now evidence-safe.
 ## Current scope
 
 The implementation status below describes retained runtime infrastructure, not
-supported product workflows. The active product scope is Blender-first scene
-creation/modification through Blender MCP, as defined in [Supported Scope](SCOPE.md).
-Legacy CAD backends, ParamaCraft, print optimization, and slicer integrations are
-out of scope until they have independent owners and evidence-backed contracts.
+all supported product workflows. The active product scope includes Blender scene
+creation/modification through Blender MCP and the bounded build123d portal path,
+as defined in [Supported Scope](SCOPE.md). OpenSCAD, ParamaCraft, print
+optimization, and slicer integrations remain out of scope until they have
+independent owners and evidence-backed contracts.
 
 ## Implemented in this slice
 
@@ -40,6 +41,12 @@ out of scope until they have independent owners and evidence-backed contracts.
 - Independent artifact evaluators: `DimensionalEvaluator` (G2 tolerance checks),
   `TopologyEvaluator` (G3 watertight manifold checks), and `ManufacturingEvaluator`
   (G4 print volume and slicer readiness checks) operating directly on task artifacts.
+- A build123d portal backend for bounded box/cylinder/sphere generation, hashed
+  task-owned STL artifacts, viewer-compatible snapshots, and revision-bound
+  spatial comments.
+- A task-owned user-model portal path for STL/OBJ/PLY/OFF uploads, explicit
+  unit scaling, revision-bound surface comments, and reversible spatial offset
+  previews that preserve the original upload.
 - Executable benchmark scenarios: `run_benchmark` and `run_all_benchmarks` executing
   all 10 defined benchmark scenarios with real geometric/error signal evaluation
   and automated metric aggregation via `evaluate_runs`.

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Download, Image as ImageIcon, ShieldCheck, SunMedium, Zap } from 'lucide-react'
 import { apiFetch } from '../api'
+import { buildLithophaneSpec, JOYVISION_ADAPTER_ID, selectLampAdapter } from '../lithophaneAdapter'
 
 const field = {
   width: '100%', padding: '8px 10px', boxSizing: 'border-box',
@@ -33,6 +34,7 @@ export default function LithophaneStudioTab() {
   const [enableDeconv, setEnableDeconv] = useState(false)
   const [enableDither, setEnableDither] = useState(false)
   const [mountType, setMountType] = useState('frame_border')
+  const [lampAdapterId, setLampAdapterId] = useState(null)
   const [activePreset, setActivePreset] = useState('portrait_classic_90x120')
   const [token, setToken] = useState(() => window.localStorage.getItem('blender_core_token') || '')
   const [filaments, setFilaments] = useState([])
@@ -55,6 +57,19 @@ export default function LithophaneStudioTab() {
   const outerWidth = Number(widthMm) + (mountType === 'frame_border' ? 2 * Number(borderWidth) : 0)
   const outerHeight = Number(heightMm) + (mountType === 'frame_border' ? 2 * Number(borderWidth) : 0)
   const derivedRadius = shape === 'curved_arc' ? outerWidth / (Number(arcAngleDeg) * Math.PI / 180) : null
+  const hasLampAdapter = Boolean(lampAdapterId)
+
+  // A response belongs only to the photograph and settings that produced it.
+  useEffect(() => {
+    requestIdRef.current += 1
+    setGenerating(false)
+    setJobResult(null)
+    setError(null)
+  }, [imageBase64, shape, widthMm, heightMm, arcAngleDeg, minThick, maxThick,
+    layerHeight, pitchMm, borderWidth, filamentId, gamma, aspectMode,
+    enableDeconv, enableDither, mountType, lampAdapterId, activePreset])
+
+  useEffect(() => () => { requestIdRef.current += 1 }, [])
 
   useEffect(() => {
     Promise.all([fetch('/api/lithophane/filaments'), fetch('/api/lithophane/presets')])
@@ -150,9 +165,28 @@ export default function LithophaneStudioTab() {
     setEnableDither(Boolean(s.enable_dithering))
     setMountType(s.mount_type)
     setBorderWidth(s.border_width_mm)
+    setLampAdapterId(s.lamp_adapter_id || null)
     setActivePreset(preset.id)
     setJobResult(null)
     setError(null)
+  }
+
+  const changeLampAdapter = adapterId => {
+    const s = selectLampAdapter({
+      shape, widthMm, heightMm, arcAngleDeg, minThick, maxThick, pitchMm,
+      mountType, borderWidth,
+    }, adapterId)
+    setLampAdapterId(s.lampAdapterId)
+    setShape(s.shape)
+    setWidthMm(s.widthMm)
+    setHeightMm(s.heightMm)
+    setArcAngleDeg(s.arcAngleDeg)
+    setMinThick(s.minThick)
+    setMaxThick(s.maxThick)
+    setPitchMm(s.pitchMm)
+    setMountType(s.mountType)
+    setBorderWidth(s.borderWidth)
+    setActivePreset(null)
   }
 
   const saveToken = () => {
@@ -170,20 +204,11 @@ export default function LithophaneStudioTab() {
     setGenerating(true)
     setError(null)
     setJobResult(null)
-    const spec = {
-      spec_version: 2, algorithm_version: 'lithophane-v2',
-      preset_id: activePreset || null, preset_version: activePreset ? 1 : null,
-      shape, width_mm: Number(widthMm), height_mm: Number(heightMm),
-      radius_mm: Number(derivedRadius || 60), arc_angle_deg: Number(arcAngleDeg),
-      min_thickness_mm: Number(minThick), max_thickness_mm: Number(maxThick),
-      layer_height_mm: Number(layerHeight), pitch_mm: Number(pitchMm),
-      filament_id: filamentId, optical_gamma: Number(gamma), aspect_mode: aspectMode,
-      enable_deconvolution: enableDeconv, enable_dithering: enableDither,
-      color_mode: 'monochrome', mount_type: mountType,
-      border_width_mm: mountType === 'frame_border' ? Number(borderWidth) : 0,
-      frame_thickness_mm: Math.max(Number(maxThick), 3),
-      buttress: { enabled: false }, add_mouse_ears: false,
-    }
+    const spec = buildLithophaneSpec({
+      activePreset, shape, widthMm, heightMm, arcAngleDeg, minThick, maxThick,
+      layerHeight, pitchMm, filamentId, gamma, aspectMode, enableDeconv,
+      enableDither, mountType, borderWidth, lampAdapterId,
+    })
     try {
       const response = await apiFetch('/api/lithophane/generate', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -233,6 +258,15 @@ export default function LithophaneStudioTab() {
             {!activePreset && <option value="">Custom settings</option>}
             {availablePresets.map(p => <option key={p.id} value={p.id}>{p.name} — {p.description}</option>)}
           </select>
+          <label style={{ ...label, display: 'block', marginTop: 12 }} htmlFor="lithophane-lamp-adapter">Lamp adapter</label>
+          <select id="lithophane-lamp-adapter" value={lampAdapterId || ''} onChange={e => changeLampAdapter(e.target.value)} style={field}>
+            <option value="">None — panel only</option>
+            <option value={JOYVISION_ADAPTER_ID}>Philips JoyVision — 27 / 32 mm collar</option>
+          </select>
+          {hasLampAdapter && <p style={{ color: '#94a3b8', fontSize: 12, lineHeight: 1.5, marginBottom: 0 }}>
+            Uses the previously fitted 27 / 32 mm collar with a 3 mm collar height. This profile fixes the image at 90 × 120 mm, a 120° curve, and a 3 mm frame.
+            The panel, base, and collar are one piece, so changing the photo requires reprinting the base. The new assembly still needs a physical print and lamp-fit check.
+          </p>}
           <label style={{ ...label, display: 'block', marginTop: 12 }}>Photo fit</label>
           <select value={aspectMode} onChange={e => { setAspectMode(e.target.value); setActivePreset(null) }} style={field}>
             <option value="preserve">Preserve entire photo (pad if needed)</option>
@@ -243,12 +277,12 @@ export default function LithophaneStudioTab() {
         <section style={card}>
           <h3 style={{ color: '#38bdf8', marginTop: 0 }}>2. Size and form</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <label style={label}>Form<select value={shape} onChange={e => { setShape(e.target.value); setActivePreset(null) }} style={field}><option value="flat">Flat panel</option><option value="curved_arc">Curved arc</option></select></label>
-            <label style={label}>Frame<select value={mountType} onChange={e => { setMountType(e.target.value); setActivePreset(null) }} style={field}><option value="frame_border">External frame</option><option value="none">No frame</option></select></label>
-            <label style={label}>Image width (mm)<input type="number" min="10" max="250" value={widthMm} onChange={e => { setWidthMm(e.target.value); setActivePreset(null) }} style={field} /></label>
-            <label style={label}>Image height (mm)<input type="number" min="10" max="250" value={heightMm} onChange={e => { setHeightMm(e.target.value); setActivePreset(null) }} style={field} /></label>
-            {mountType === 'frame_border' && <label style={label}>External frame (mm)<input type="number" min=".5" max="20" step=".5" value={borderWidth} onChange={e => { setBorderWidth(e.target.value); setActivePreset(null) }} style={field} /></label>}
-            {shape === 'curved_arc' && <label style={label}>Bend angle<input type="number" min="10" max="180" step="5" value={arcAngleDeg} onChange={e => { setArcAngleDeg(e.target.value); setActivePreset(null) }} style={field} /></label>}
+            <label style={label}>Form<select disabled={hasLampAdapter} value={shape} onChange={e => { setShape(e.target.value); setActivePreset(null) }} style={field}><option value="flat">Flat panel</option><option value="curved_arc">Curved arc</option></select></label>
+            <label style={label}>Frame<select disabled={hasLampAdapter} value={mountType} onChange={e => { setMountType(e.target.value); setActivePreset(null) }} style={field}><option value="frame_border">External frame</option><option value="none">No frame</option></select></label>
+            <label style={label}>Image width (mm)<input disabled={hasLampAdapter} type="number" min="10" max="250" value={widthMm} onChange={e => { setWidthMm(e.target.value); setActivePreset(null) }} style={field} /></label>
+            <label style={label}>Image height (mm)<input disabled={hasLampAdapter} type="number" min="10" max="250" value={heightMm} onChange={e => { setHeightMm(e.target.value); setActivePreset(null) }} style={field} /></label>
+            {mountType === 'frame_border' && <label style={label}>External frame (mm)<input disabled={hasLampAdapter} type="number" min=".5" max="20" step=".5" value={borderWidth} onChange={e => { setBorderWidth(e.target.value); setActivePreset(null) }} style={field} /></label>}
+            {shape === 'curved_arc' && <label style={label}>Bend angle<input disabled={hasLampAdapter} type="number" min="10" max="180" step="5" value={arcAngleDeg} onChange={e => { setArcAngleDeg(e.target.value); setActivePreset(null) }} style={field} /></label>}
           </div>
           <div style={{ marginTop: 12, color: '#94a3b8', fontSize: 12 }}>Total panel: {outerWidth.toFixed(1)} × {outerHeight.toFixed(1)} mm{derivedRadius && ` · derived inner radius ${derivedRadius.toFixed(1)} mm`}</div>
         </section>
@@ -259,15 +293,15 @@ export default function LithophaneStudioTab() {
             <label style={label}>Candidate material<select value={filamentId} onChange={e => { setFilamentId(e.target.value); setActivePreset(null) }} style={field}>{filaments.map(f => <option key={f.filament_id} value={f.filament_id}>{f.name}</option>)}</select></label>
             <label style={label}>Tone gamma<input type="number" min=".1" max="5" step=".1" value={gamma} onChange={e => { setGamma(e.target.value); setActivePreset(null) }} style={field} /></label>
             <label style={label}>Minimum thickness<input type="number" min=".4" max="2" step=".1" value={minThick} onChange={e => { setMinThick(e.target.value); setActivePreset(null) }} style={field} /></label>
-            <label style={label}>Maximum thickness<input type="number" min=".5" max="6" step=".1" value={maxThick} onChange={e => { setMaxThick(e.target.value); setActivePreset(null) }} style={field} /></label>
+            <label style={label}>Maximum thickness<input type="number" min=".5" max={hasLampAdapter ? 3 : 6} step=".1" value={maxThick} onChange={e => { setMaxThick(e.target.value); setActivePreset(null) }} style={field} /></label>
           </div>
           <div style={{ color: '#fbbf24', fontSize: 12, marginTop: 12 }}>
             {selectedFilament?.provenance || 'Material coefficients are estimates until a printed wedge is measured for your spool and light.'}
           </div>
           <details style={{ marginTop: 14, color: '#cbd5e1' }}><summary>Advanced processing</summary>
             <div style={{ display: 'grid', gap: 10, marginTop: 12, fontSize: 12 }}>
-              <label>Sampling<select value={pitchMm} onChange={e => { setPitchMm(Number(e.target.value)); setActivePreset(null) }} style={field}><option value=".35">Draft — 0.35 mm</option><option value=".25">Standard — 0.25 mm (recommended)</option><option value=".15">Fine — 0.15 mm (slow)</option><option value=".1">Very fine — 0.10 mm (slowest)</option></select></label>
-              <label>Planned slicer layer height<select value={layerHeight} onChange={e => { setLayerHeight(Number(e.target.value)); setActivePreset(null) }} style={field}><option value=".08">0.08 mm</option><option value=".12">0.12 mm</option><option value=".16">0.16 mm</option></select></label>
+              <label>Sampling<select value={pitchMm} onChange={e => { setPitchMm(Number(e.target.value)); setActivePreset(null) }} style={field}><option value={0.35}>Draft — 0.35 mm</option><option value={0.25}>Standard — 0.25 mm (recommended)</option>{!hasLampAdapter && <><option value={0.15}>Fine — 0.15 mm (slow)</option><option value={0.1}>Very fine — 0.10 mm (slowest)</option></>}</select></label>
+              <label>Planned slicer layer height<select value={layerHeight} onChange={e => { setLayerHeight(Number(e.target.value)); setActivePreset(null) }} style={field}><option value={0.08}>0.08 mm</option><option value={0.12}>0.12 mm</option><option value={0.16}>0.16 mm</option></select></label>
               <label><input type="checkbox" checked={enableDeconv} onChange={e => { setEnableDeconv(e.target.checked); setActivePreset(null) }} /> Experimental deconvolution</label>
               <label><input type="checkbox" checked={enableDither} onChange={e => { setEnableDither(e.target.checked); setActivePreset(null) }} /> Experimental thickness quantization</label>
               <span style={{ color: '#94a3b8' }}>Both are off by default because they are process-dependent.</span>
@@ -298,13 +332,16 @@ export default function LithophaneStudioTab() {
         {jobResult && <section style={{ ...card, borderColor: '#0284c7' }}>
           <div style={{ display: 'flex', gap: 8, color: '#f8fafc', fontWeight: 700 }}><CheckCircle2 color="#4ade80" /> Model generated</div>
           <div style={{ color: '#94a3b8', fontSize: 12, margin: '10px 0' }}>Job {jobResult.task_id} · {jobResult.face_count?.toLocaleString()} triangles</div>
+          {jobResult.lamp_adapter && <div style={{ color: '#cbd5e1', fontSize: 12, marginBottom: 12 }}>{jobResult.lamp_adapter.name || 'Philips JoyVision collar adapter'} · physical assembly fit remains unverified.</div>}
+          {jobResult.gates?.collar_preservation && <div style={{ marginBottom: 12 }}><Gate name="Collar geometry" value={jobResult.gates.collar_preservation} /></div>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}><Gate name="Topology" value={jobResult.gates?.topology_and_dimensions} /><Gate name="Self-intersection" value={jobResult.gates?.self_intersection} /><Gate name="STL" value={jobResult.gates?.stl_reload} /><Gate name="Blender" value={jobResult.gates?.blender_evaluated_export} /><Gate name="Slicer" value={jobResult.gates?.slicer_import} /><Gate name="Physical" value={jobResult.gates?.physical_optics} /></div>
           <div style={{ color: '#cbd5e1', fontSize: 12, lineHeight: 1.6, marginBottom: 14 }}><ShieldCheck size={14} style={{ verticalAlign: 'middle' }} /> Published STL: {jobResult.qa?.published_stl?.watertight ? 'watertight' : 'not verified'}, {jobResult.qa?.published_stl?.component_count} component, SHA-256 {jobResult.qa?.published_stl?.sha256?.slice(0, 12)}…</div>
           <div style={{ display: 'flex', gap: 8 }}><a href={`/${jobResult.stl_path}`} download style={{ ...field, textAlign: 'center', textDecoration: 'none', color: '#38bdf8' }}><Download size={14} /> Checked STL</a><a href={`/${jobResult.threemf_path}`} download style={{ ...field, textAlign: 'center', textDecoration: 'none', color: '#fbbf24' }}><Download size={14} /> Geometry 3MF</a></div>
+          {jobResult.artifacts?.filter(artifact => ['resolved_spec', 'lamp_adapter_audit'].includes(artifact.kind)).map(artifact => <a key={artifact.kind} href={`/${artifact.path}`} download style={{ display: 'inline-block', color: '#94a3b8', fontSize: 12, marginTop: 12, marginRight: 16 }}><Download size={12} /> {artifact.kind === 'resolved_spec' ? 'Reusable settings (JSON)' : 'Collar geometry report'}</a>)}
           <div style={{ color: '#fbbf24', fontSize: 11, marginTop: 10 }}>The 3MF has not been slicer-verified; inspect the slice before printing.</div>
         </section>}
 
-        <section style={{ ...card, color: '#94a3b8', fontSize: 12, lineHeight: 1.55 }}><strong style={{ color: '#e2e8f0' }}>Gated for quality:</strong> cylinders, globes, fitted sockets, modeled fins/ears, and CMYW remain unavailable until their own geometry and slicer tests pass.</section>
+        <section style={{ ...card, color: '#94a3b8', fontSize: 12, lineHeight: 1.55 }}><strong style={{ color: '#e2e8f0' }}>Gated for quality:</strong> cylinders, globes, other fitted sockets, modeled fins/ears, and CMYW remain unavailable until their own geometry and slicer tests pass.</section>
       </aside>
     </div>
   </div>
