@@ -128,6 +128,51 @@ def fingerprint(path):
             "allocated_bytes": after.st_blocks * 512 if hasattr(after, "st_blocks") else None}
 
 
+def directory_fingerprint(path):
+    """Content and metadata inventory for an exact directory move; never follows links."""
+    root_stat = path.lstat()
+    require(stat.S_ISDIR(root_stat.st_mode) and not path.is_symlink(), "Move source must be a real directory")
+    files, dirs = [], []
+    def walk(directory):
+        for entry in sorted(os.scandir(directory), key=lambda e: e.name):
+            rel = Path(entry.path).relative_to(path).as_posix()
+            child = Path(entry.path)
+            require(not entry.is_symlink(), "Move tree contains symlink: " + rel)
+            if entry.is_dir(follow_symlinks=False):
+                require(not os.path.lexists(child / ".git"), "Move tree contains nested repository: " + rel)
+                st = entry.stat(follow_symlinks=False)
+                dirs.append({"path": rel, "mode": stat.S_IMODE(st.st_mode)})
+                walk(child)
+            elif entry.is_file(follow_symlinks=False):
+                st = entry.stat(follow_symlinks=False)
+                require(st.st_nlink == 1, "Move tree contains hard-linked file: " + rel)
+                h = hashlib.sha256()
+                with child.open("rb") as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        h.update(block)
+                after = child.lstat()
+                require((st.st_ino, st.st_size, st.st_mtime_ns) ==
+                        (after.st_ino, after.st_size, after.st_mtime_ns), "Concurrent edit during move inventory: " + rel)
+                files.append({"path": rel, "sha256": h.hexdigest(), "bytes": st.st_size,
+                              "mode": stat.S_IMODE(st.st_mode)})
+            else:
+                raise Refused("Move tree contains special file: " + rel)
+    walk(path)
+    files.sort(key=lambda x: x["path"])
+    dirs.sort(key=lambda x: x["path"])
+    return {"sha256": digest(canonical({"files": files, "directories": dirs})),
+            "files": files, "directories": dirs, "file_count": len(files),
+            "directory_count": len(dirs), "bytes": sum(x["bytes"] for x in files),
+            "mode": stat.S_IMODE(root_stat.st_mode), "device": root_stat.st_dev}
+
+
+def ignored_path(root, relative):
+    result = subprocess.run(["git", "-C", str(root), "check-ignore", "-q", "--", relative],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            env=dict(os.environ, GIT_OPTIONAL_LOCKS="0"))
+    return result.returncode == 0
+
+
 def scan(root):
     files, excluded, errors = [], [], []
     def walk(directory):
@@ -242,14 +287,33 @@ def plan(root, actions, protected=()):
         a = dict(source)
         require(not any(a["source"] == p or a["source"].startswith(p + "/") for p in submodules), "Submodule boundary")
         path = safe_path(root, a["source"])
-        require(path.is_file(), "Action requires an existing file")
+        require(path.exists(), "Action requires an existing source")
         require(not any(p == "." or a["source"] == p or a["source"].startswith(p.rstrip("/") + "/") for p in protected), "Active development path")
-        require(a.get("operation") in ("edit", "delete", "leave unchanged"), "Moves/structural changes are not enabled")
-        require(not a.get("destination"), "Destination collisions/moves are not supported")
+        require(a.get("operation") in ("edit", "delete", "leave unchanged", "move"), "Unsupported operation")
         for field in ("reason", "evidence", "references", "validation", "recovery"):
             require(a.get(field), "Missing action evidence: " + field)
         require(isinstance(a["validation"], list) and all(isinstance(x, str) and x for x in a["validation"]), "Validation must name required checks")
-        if a["operation"] == "edit":
+        if a["operation"] == "move":
+            require(path.is_dir() and not path.is_symlink(), "Move is limited to a real source directory")
+            require(a.get("destination") == "projects/" + path.name, "Project directory destination must preserve its name under projects/")
+            require(a["source"] == path.name and "/" not in a["source"], "Only repository-root project directories may move")
+            require(not (root / a["destination"]).exists() and not (root / a["destination"]).is_symlink(), "Destination collision")
+            require(a["source"] not in tracked and ignored_path(root, a["source"]), "Only ignored local project directories may move")
+            require(not any(a["source"] == p or a["source"].startswith(p + "/") for p in
+                            [os.fsdecode(x.split(b"\t", 1)[1]) for x in git(root, "ls-files", "--stage", "-z").split(b"\0") if x.startswith(b"160000 ")]),
+                    "Move source crosses submodule boundary")
+            parent = root / "projects"
+            require(not parent.is_symlink() and (not parent.exists() or parent.is_dir()), "Invalid projects destination parent")
+            if parent.exists():
+                require(parent.stat().st_dev == path.stat().st_dev, "Move must remain on the same filesystem")
+            a["category"], a["risk"] = "structural", "high"
+            a["tree_manifest"] = directory_fingerprint(path)
+            a["expected_gross_removed_bytes"] = 0
+            a["expected_net_reclaimed_bytes"] = 0
+            a["fingerprint"] = {"sha256": a["tree_manifest"]["sha256"], "file_count": a["tree_manifest"]["file_count"],
+                                "directory_count": a["tree_manifest"]["directory_count"], "bytes": a["tree_manifest"]["bytes"]}
+        elif a["operation"] == "edit":
+            require(path.is_file(), "Edit action requires a regular documentation file")
             require(not re.match(r"(?i)(requirements.*|constraints.*|CMakeLists)\.txt$", path.name), "Build/dependency configuration is not documentation")
             require(a["source"] in tracked and path.suffix.lower() in (".md", ".rst", ".txt") and
                     (path.parent == root or a["source"].startswith("docs/")), "Only existing tracked root/docs documentation edits enabled")
@@ -260,17 +324,23 @@ def plan(root, actions, protected=()):
             require(path.read_text(encoding="utf-8") != a["content"], "No-op edit; use leave unchanged")
             a["category"], a["risk"] = "cosmetic", "moderate"
         elif a["operation"] == "delete":
+            require(path.is_file(), "Delete action requires a regular file")
             require(a["source"] not in tracked and git(root, "check-ignore", "--", a["source"], check=False), "Only exact ignored, untracked artifacts may be deleted")
             require(a.get("regeneration") and a.get("disposable_artifact") is True, "Confirmed regeneration evidence required")
             a["category"], a["risk"] = "disk-space", "high"
-        else:
+        elif a["operation"] == "leave unchanged":
+            require(path.is_file(), "Review action requires an existing file")
             a["category"], a["risk"] = "review", "low"
+        else:
+            raise Refused("Unsupported action")
         a["id"] = "action-" + digest(canonical(source))[:16]
-        a["fingerprint"] = fingerprint(path)
+        if a["operation"] != "move":
+            a["fingerprint"] = fingerprint(path)
         a["approval_status"] = "pending"
-        a["destination"] = None
-        a["expected_gross_removed_bytes"] = a["fingerprint"]["bytes"] if a["operation"] == "delete" else 0
-        a["expected_net_reclaimed_bytes"] = 0  # recovery copy retained
+        if a["operation"] != "move":
+            a["destination"] = None
+            a["expected_gross_removed_bytes"] = a["fingerprint"]["bytes"] if a["operation"] == "delete" else 0
+            a["expected_net_reclaimed_bytes"] = 0  # recovery copy retained
         planned.append(a)
     value = {"schema": 1, "root": str(root), "state": state(root), "policy_sha256": policy_hash(root),
              "protected_paths": sorted(protected), "actions": planned, "status": "planned"}
@@ -330,7 +400,11 @@ def check_ready(root, value):
     require(value["state"]["clean"] and not value["state"]["operations"], "Dirty or in-progress Git state; audit only")
     require(policy_hash(root) == value["policy_sha256"], "Policy changed")
     for a in value["actions"]:
-        require(fingerprint(safe_path(root, a["source"])) == a["fingerprint"], "Stale plan: file changed")
+        path = safe_path(root, a["source"])
+        actual = directory_fingerprint(path) if a["operation"] == "move" else fingerprint(path)
+        expected = a["tree_manifest"]["sha256"] if a["operation"] == "move" else a["fingerprint"]["sha256"]
+        observed = actual["sha256"] if a["operation"] == "move" else actual["sha256"]
+        require(observed == expected, "Stale plan: source changed")
 
 
 @contextmanager
