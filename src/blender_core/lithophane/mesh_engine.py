@@ -112,6 +112,8 @@ def _open_panel_dimensions(spec: LithophaneSpec) -> Tuple[float, float]:
 def generate_flat_mesh(
     thickness_grid: np.ndarray,
     spec: LithophaneSpec,
+    *, mesh_x_mm: np.ndarray | None = None, mesh_z_mm: np.ndarray | None = None,
+    preframed: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Generates a planar lithophane standing upright on the Z=0 bed:
@@ -122,14 +124,14 @@ def generate_flat_mesh(
     """
     # From +Y with Z up, screen-right is -X. Reverse only the column
     # mapping; keep the source grid and the shell's coordinates/winding intact.
-    grid = np.fliplr(apply_frame_border(thickness_grid, spec))
+    grid = np.fliplr(thickness_grid if preframed else apply_frame_border(thickness_grid, spec))
     rows, cols = grid.shape
     panel_width, panel_height = _open_panel_dimensions(spec)
 
     # Physical coordinates
-    x_coords = np.linspace(0.0, panel_width, cols, dtype=np.float64)
+    x_coords = mesh_x_mm if mesh_x_mm is not None else np.linspace(0.0, panel_width, cols, dtype=np.float64)
     # Standing upright: row 0 is top (Z = height), row rows-1 is bottom (Z = 0)
-    z_coords = np.linspace(panel_height, 0.0, rows, dtype=np.float64)
+    z_coords = mesh_z_mm if mesh_z_mm is not None else np.linspace(panel_height, 0.0, rows, dtype=np.float64)
 
     x_grid, z_grid = np.meshgrid(x_coords, z_coords)
 
@@ -163,9 +165,65 @@ def generate_flat_mesh(
     return vertices, faces
 
 
+def generate_circular_flat_mesh(
+    thickness_grid: np.ndarray,
+    spec: LithophaneSpec,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Closed circular panel sampled from the square source field, with one center vertex per side."""
+    if spec.width_mm != spec.height_mm or spec.mount_type != MountType.NONE:
+        raise ValueError("Circular panels require a square aperture without a rectangular frame")
+    rows, cols = thickness_grid.shape
+    radius = spec.width_mm / 2.0
+    ring_count = max(2, int(math.ceil(radius / spec.pitch_mm)))
+    sectors = max(24, int(math.ceil(2 * math.pi * radius / spec.pitch_mm)))
+    if 2 * (ring_count * sectors + 1) > 4_000_000:
+        raise ValueError("Circular mesh exceeds the vertex limit")
+    angles = np.arange(sectors, dtype=np.float64) * (2 * math.pi / sectors)
+    radii = np.arange(1, ring_count + 1, dtype=np.float64) * (radius / ring_count)
+    rr, aa = np.meshgrid(radii, angles, indexing="ij")
+    x = radius + rr * np.cos(aa)
+    z = radius + rr * np.sin(aa)
+    source_col = (radius - rr * np.cos(aa)) / (2 * radius) * (cols - 1)
+    source_row = (radius - rr * np.sin(aa)) / (2 * radius) * (rows - 1)
+    c0 = np.floor(source_col).astype(int).clip(0, cols - 2)
+    r0 = np.floor(source_row).astype(int).clip(0, rows - 2)
+    fc = np.clip(source_col - c0, 0, 1)
+    fr = np.clip(source_row - r0, 0, 1)
+    thickness = ((1 - fr) * ((1 - fc) * thickness_grid[r0, c0] + fc * thickness_grid[r0, c0 + 1]) +
+                 fr * ((1 - fc) * thickness_grid[r0 + 1, c0] + fc * thickness_grid[r0 + 1, c0 + 1]))
+    center = float(thickness_grid[(rows - 1) // 2, (cols - 1) // 2])
+    front = np.concatenate(([[radius, center, radius]], np.column_stack((x.ravel(), thickness.ravel(), z.ravel()))))
+    back = np.concatenate(([[radius, 0.0, radius]], np.column_stack((x.ravel(), np.zeros(x.size), z.ravel()))))
+    vertices = np.vstack((front, back))
+    side_offset = len(front)
+    faces = []
+    for sector in range(sectors):
+        nxt = (sector + 1) % sectors
+        faces.append((0, 1 + nxt, 1 + sector))
+        faces.append((side_offset, side_offset + 1 + sector, side_offset + 1 + nxt))
+    for ring in range(ring_count - 1):
+        for sector in range(sectors):
+            nxt = (sector + 1) % sectors
+            a = 1 + ring * sectors + sector
+            b = 1 + ring * sectors + nxt
+            c = a + sectors
+            d = b + sectors
+            faces.extend(((a, b, c), (b, d, c),
+                          (side_offset + a, side_offset + c, side_offset + b),
+                          (side_offset + b, side_offset + c, side_offset + d)))
+    outer = 1 + (ring_count - 1) * sectors
+    for sector in range(sectors):
+        nxt = (sector + 1) % sectors
+        a, b = outer + sector, outer + nxt
+        faces.extend(((a, b, side_offset + a), (b, side_offset + b, side_offset + a)))
+    return vertices, np.asarray(faces, dtype=np.int32)
+
+
 def generate_curved_arc_mesh(
     thickness_grid: np.ndarray,
     spec: LithophaneSpec,
+    *, mesh_theta_rad: np.ndarray | None = None, mesh_z_mm: np.ndarray | None = None,
+    preframed: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Generates a self-standing curved arc lithophane:
@@ -178,7 +236,7 @@ def generate_curved_arc_mesh(
     """
     # Increasing theta moves toward +X (screen-left from the +Y relief side).
     # Reverse the image columns without changing the arc or shell winding.
-    grid = np.fliplr(apply_frame_border(thickness_grid, spec))
+    grid = np.fliplr(thickness_grid if preframed else apply_frame_border(thickness_grid, spec))
     rows, cols = grid.shape
     panel_width, panel_height = _open_panel_dimensions(spec)
 
@@ -190,8 +248,8 @@ def generate_curved_arc_mesh(
 
     # Verify self-standing equilibrium: CoG check
     # Minimum arc angle for stability: >= 60 degrees
-    theta_coords = np.linspace(-arc_angle_rad / 2.0, arc_angle_rad / 2.0, cols, dtype=np.float64)
-    z_coords = np.linspace(panel_height, 0.0, rows, dtype=np.float64)
+    theta_coords = mesh_theta_rad if mesh_theta_rad is not None else np.linspace(-arc_angle_rad / 2.0, arc_angle_rad / 2.0, cols, dtype=np.float64)
+    z_coords = mesh_z_mm if mesh_z_mm is not None else np.linspace(panel_height, 0.0, rows, dtype=np.float64)
 
     theta_grid, z_grid = np.meshgrid(theta_coords, z_coords)
 
@@ -515,6 +573,8 @@ def generate_lithophane_mesh(
 
     if spec.shape == ShapeType.FLAT:
         return generate_flat_mesh(thickness_grid, spec)
+    elif spec.shape == ShapeType.CIRCULAR_FLAT:
+        return generate_circular_flat_mesh(thickness_grid, spec)
     elif spec.shape == ShapeType.CURVED_ARC:
         return generate_curved_arc_mesh(thickness_grid, spec)
     elif spec.shape == ShapeType.CYLINDER:

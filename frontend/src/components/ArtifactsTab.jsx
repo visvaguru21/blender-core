@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { apiFetch } from '../api'
 import {
   FolderGit2,
   FileCheck,
@@ -24,7 +25,7 @@ export default function ArtifactsTab() {
   const fetchArtifacts = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/repo/artifacts')
+      const res = await apiFetch('/api/repo/artifacts')
       if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to load artifacts`)
       const data = await res.json()
       setArtifacts(data.artifacts || [])

@@ -41,7 +41,16 @@ jobs:
             tests/test_web_ui_security.py \
             tests/test_evaluators.py \
             tests/test_benchmark_execution.py \
-            tests/test_skill_workflow.py
+            tests/test_skill_workflow.py \
+            tests/test_sessions.py \
+            tests/test_optimizer_api.py \
+            tests/test_smart_remesh.py \
+            tests/test_lithophane_mesh.py \
+            tests/test_lithophane_optical.py \
+            tests/test_lithophane_quality.py \
+            tests/test_lithophane_advanced_workflows.py \
+            tests/test_lithophane_production_workflow.py \
+            tests/test_print_assembly.py
 
       - name: Run separately owned model QA tests
         run: python -m unittest discover tools/model_qa/tests -v
@@ -104,6 +113,7 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
+          node --test tests/*.test.js
           npm run build
 
   blender-smoke:
@@ -128,7 +138,12 @@ jobs:
           tar --extract --file /tmp/blender.tar.xz --directory /tmp
           /tmp/blender-${BLENDER_VERSION}-linux-x64/blender --version
 
+      - name: Install Blender-backed test dependencies
+        run: python -m pip install -e ".[dev,reconstruction]"
+
       - name: Run known-size export and scene-preservation fixture
         env:
           BLENDER_BIN: /tmp/blender-4.2.0-linux-x64/blender
-        run: python -m unittest discover -s tests -p test_skill_workflow.py -v
+        run: |
+          python -m unittest discover -s tests -p test_skill_workflow.py -v
+          python -m pytest -q tests/reconstruction/test_phase4_metrics.py

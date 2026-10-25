@@ -1,0 +1,6175 @@
+{
+  "modelsAudited": 1027,
+  "modelFailures": 0,
+  "rasterFilesAudited": 3948,
+  "rasterFailures": [],
+  "seconds": 140.79,
+  "entries": [
+    {
+      "id": "access-opening",
+      "geometryKind": "solid",
+      "stlSha256": "1201b8918a1d6e67b34490e03830051f6a803268bd8ae4e19cd796a63b148469",
+      "failures": []
+    },
+    {
+      "id": "acme-thread",
+      "geometryKind": "solid",
+      "stlSha256": "f4af5235b22c043fb4d27e24914a1b5cf059091d3217fe8b923940cde2f9ec90",
+      "failures": []
+    },
+    {
+      "id": "alignment-pegs",
+      "geometryKind": "solid",
+      "stlSha256": "ad0127f96139767f888ebf657db4e96ba249e15a95fb8fd0b3c31741d0dd5c37",
+      "failures": []
+    },
+    {
+      "id": "alignment-pins",
+      "geometryKind": "solid",
+      "stlSha256": "90e3f180b2206c30c135b44991ab92d0a0246c0a6a0cd8b24a1d70eaafe5aa5d",
+      "failures": []
+    },
+    {
+      "id": "angle-section",
+      "geometryKind": "solid",
+      "stlSha256": "530c5c1b88b2c2f547671d111d89ca90069543512d220c8959a945b2e7546d97",
+      "failures": []
+    },
+    {
+      "id": "angled-hole",
+      "geometryKind": "solid",
+      "stlSha256": "63d9866fd6fbd7ec6a527dcddc31cda014d450bb0b130dc93ddbf57d5a0e5077",
+      "failures": []
+    },
+    {
+      "id": "annular-sector",
+      "geometryKind": "solid",
+      "stlSha256": "51e20c75912e6a6a066ae286fbda458a79438fde07bc16721c7e1f90290e90e4",
+      "failures": []
+    },
+    {
+      "id": "annular-snap-fit",
+      "geometryKind": "solid",
+      "stlSha256": "4ddf168ef8c3aaabfec5a29f10b724553f8ce9bbebe278931f000e33a7c56ba7",
+      "failures": []
+    },
+    {
+      "id": "annulus",
+      "geometryKind": "solid",
+      "stlSha256": "ae4b2f7ccb3fe9a3388b511a4fcbbd5700c6497c04ed1c6423f80039d6c41e4b",
+      "failures": []
+    },
+    {
+      "id": "anti-slip-ribs",
+      "geometryKind": "solid",
+      "stlSha256": "e9ebbd44f5b2a1e5f57b752278a9789bccacbf8ac0ad8dff6b3ae2545d3fdbeb",
+      "failures": []
+    },
+    {
+      "id": "antiprism",
+      "geometryKind": "solid",
+      "stlSha256": "25b00d6d6aefa752e227570466e4d1359120e4679bebfc22a515248a3fa06f79",
+      "failures": []
+    },
+    {
+      "id": "apron",
+      "geometryKind": "solid",
+      "stlSha256": "6ce13fd9c78ec583ffc230cf732d311a52e9b0051fff13aa508fe00ac3a1a7fa",
+      "failures": []
+    },
+    {
+      "id": "arbelos",
+      "geometryKind": "solid",
+      "stlSha256": "cc67b640c5507304279644e4e18b3b03f4d1dc33ec35dbe4c984f6e4af91cba1",
+      "failures": []
+    },
+    {
+      "id": "arc-slot",
+      "geometryKind": "solid",
+      "stlSha256": "fc9e42644dd7fcb05c3f15b061bd06a996f3b14a0b80cd2de47f6e6b240616ae",
+      "failures": []
+    },
+    {
+      "id": "arch",
+      "geometryKind": "solid",
+      "stlSha256": "e8248b8194cb8dacce941a5a57075be7822aaccc8429713afafa8d77a70a3c25",
+      "failures": []
+    },
+    {
+      "id": "arch-bridge",
+      "geometryKind": "solid",
+      "stlSha256": "85c7e3a556dbaad522bcd74d741e7b4100d6948ab38246053ba89f73d6b61975",
+      "failures": []
+    },
+    {
+      "id": "array-deform",
+      "geometryKind": "solid",
+      "stlSha256": "3d0031923d4bd4b1014170d94f8958848cedbaff6ee909ea539329e0085715c3",
+      "failures": []
+    },
+    {
+      "id": "arrow",
+      "geometryKind": "solid",
+      "stlSha256": "d3ec9a614deb4cefb413296041208a1f84c76e714162ae8a1c5c0290e65222a3",
+      "failures": []
+    },
+    {
+      "id": "astragal",
+      "geometryKind": "solid",
+      "stlSha256": "3d70f5b4c8cf10a6638039bca56a9269750ada64556babad15325994eebbfc54",
+      "failures": []
+    },
+    {
+      "id": "back-spotface",
+      "geometryKind": "solid",
+      "stlSha256": "b059acca0ac25ac54fd3338005fa66d34277196d37c50d4f467efe3d4beb479f",
+      "failures": []
+    },
+    {
+      "id": "bail",
+      "geometryKind": "solid",
+      "stlSha256": "f5f45936d758ef7edd2678002947af7f508a93f5073fa9e7814d322a2b2d3feb",
+      "failures": []
+    },
+    {
+      "id": "ball-and-claw-foot",
+      "geometryKind": "solid",
+      "stlSha256": "61dc8c65fe1220b1ac8f66c384399b3ffa5db6bf8ecf14dcee899c01bcb95bc2",
+      "failures": []
+    },
+    {
+      "id": "ball-and-socket-joint",
+      "geometryKind": "solid",
+      "stlSha256": "ddbd2e389dc8ed9e61159b6c1975edb63abdedfdfc0584d0a84d6dbee7f6763e",
+      "failures": []
+    },
+    {
+      "id": "ball-knob",
+      "geometryKind": "solid",
+      "stlSha256": "0efbb7f6b89adc3d1f8e899fbccb533b987bf9d978a2cc98c1d71a7cfc201dc8",
+      "failures": []
+    },
+    {
+      "id": "baluster",
+      "geometryKind": "solid",
+      "stlSha256": "452d308eb956687dad83dadb22818fb6a67fdbe701f3c2f557b19eef323bec1c",
+      "failures": []
+    },
+    {
+      "id": "balustrade",
+      "geometryKind": "solid",
+      "stlSha256": "528cb7cfd8d3a8070abc7dd3b2295f35b5acf6e4dc6a2a7c69143737f517b577",
+      "failures": []
+    },
+    {
+      "id": "bar-pull",
+      "geometryKind": "solid",
+      "stlSha256": "2e79126635e2858fcb5148ccc49d624601ee9704a3f849a7b5e2d06a0abfb22a",
+      "failures": []
+    },
+    {
+      "id": "barrel",
+      "geometryKind": "solid",
+      "stlSha256": "f38d9dba707b361670926560c489e4211af2f94299da97d0c726c9ccff03de26",
+      "failures": []
+    },
+    {
+      "id": "barrel-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "0eb56a96d807d724e707e37a06bfc6879e3a6f8d379bafe4edf2d3d30df422c8",
+      "failures": []
+    },
+    {
+      "id": "barrel-vault",
+      "geometryKind": "solid",
+      "stlSha256": "bc5899d6e5ba221daa018573f652d62ea89b07b6857a8e199ec26f3a4001d455",
+      "failures": []
+    },
+    {
+      "id": "base-flange",
+      "geometryKind": "solid",
+      "stlSha256": "1a387ee8c5b089fe39dcbe6b668ac71eabdd5629c01e3e0c028121f0995a1267",
+      "failures": []
+    },
+    {
+      "id": "baseboard",
+      "geometryKind": "solid",
+      "stlSha256": "fe63fdf75dc44032b962c8a2aed8a09473c26b1b013a6ccbe815802db03d6a08",
+      "failures": []
+    },
+    {
+      "id": "basket-handle-arch",
+      "geometryKind": "solid",
+      "stlSha256": "b456fb5591709588ac650881472c77c3ac0c60c818fe626140f4b42bcf84c252",
+      "failures": []
+    },
+    {
+      "id": "basket-weave",
+      "geometryKind": "solid",
+      "stlSha256": "a0800109424e761211813278ebb36810eb904df6d7a17804eb0ddb82e2a9a325",
+      "failures": []
+    },
+    {
+      "id": "battery-compartment",
+      "geometryKind": "solid",
+      "stlSha256": "c2bd7eeec1d92feb3df73a1d9a101dc0012bdc182bf35b955d242c87dd5db8fc",
+      "failures": []
+    },
+    {
+      "id": "battery-door",
+      "geometryKind": "solid",
+      "stlSha256": "65b921a43ec567e6ea92376274979aa4754f6754c8edd7ccb46acbec026d647d",
+      "failures": []
+    },
+    {
+      "id": "bayonet-mount",
+      "geometryKind": "solid",
+      "stlSha256": "f2e105e919f6ff67acbc546df1ba9e0317ad79fa4bcf3cf7503dbe30c178565f",
+      "failures": []
+    },
+    {
+      "id": "bead",
+      "geometryKind": "solid",
+      "stlSha256": "f9e0d321a292e8c584404e839428836fe6c9d486191cd4248f9cee975b73c262",
+      "failures": []
+    },
+    {
+      "id": "bead-and-reel",
+      "geometryKind": "solid",
+      "stlSha256": "8fe3cee1df5962c522d736f68d3f37f1e8d7f05f9f0bfde27fa7e87b1abcc4e8",
+      "failures": []
+    },
+    {
+      "id": "bead-blast-texture",
+      "geometryKind": "solid",
+      "stlSha256": "8bb8bc1313d88e664db0b85aa927d918653e687536a6f27017e6296eb004a4e1",
+      "failures": []
+    },
+    {
+      "id": "beadboard",
+      "geometryKind": "solid",
+      "stlSha256": "60369ac5f22b8c2d2fd40552675c6385fdc80a7909c850c5510c2ffeb8d471d4",
+      "failures": []
+    },
+    {
+      "id": "bearing-seat",
+      "geometryKind": "solid",
+      "stlSha256": "c70fd4f631dde11247ede8342bccf1c68aa63eb46e4ea05f617e375149936a8e",
+      "failures": []
+    },
+    {
+      "id": "belleville-washer",
+      "geometryKind": "solid",
+      "stlSha256": "1bae5c54fe0ffae2d9ed5003fefa2bdd18888297756f831d05779d4499eae36e",
+      "failures": []
+    },
+    {
+      "id": "bend-deformations",
+      "geometryKind": "solid",
+      "stlSha256": "bda73b7b521cec905fc7a5c268bb26e817d19a8b3d91d29cadb53b33c16acb91",
+      "failures": []
+    },
+    {
+      "id": "bend-relief",
+      "geometryKind": "solid",
+      "stlSha256": "87bbed511b44e4acc223b0c9f04f482eaec730974c6541a9d20d2f27fd4ba5ad",
+      "failures": []
+    },
+    {
+      "id": "bend-sheet-metal",
+      "geometryKind": "solid",
+      "stlSha256": "1a387ee8c5b089fe39dcbe6b668ac71eabdd5629c01e3e0c028121f0995a1267",
+      "failures": []
+    },
+    {
+      "id": "bevel",
+      "geometryKind": "solid",
+      "stlSha256": "6929f0b319a7b2001deaaa6bd21bae2f85ec3ff3e7ba0ea27ab5ff7aa04858e4",
+      "failures": []
+    },
+    {
+      "id": "bevel-gear",
+      "geometryKind": "solid",
+      "stlSha256": "a3d7e0844291b4bc2d1e617c5f2598357212ebd53206e7d7bcd62aac2f35efe0",
+      "failures": []
+    },
+    {
+      "id": "bevel-groove-weld",
+      "geometryKind": "solid",
+      "stlSha256": "899e28066056af8b9f2345f3bab2db6c87be893d3602d8635fdf30c7dca53951",
+      "failures": []
+    },
+    {
+      "id": "beveled-corner-3d",
+      "geometryKind": "solid",
+      "stlSha256": "28e16301f74d762fa6d7e63f0a2cbc75739aee07c478cf22bff66093f6f92720",
+      "failures": []
+    },
+    {
+      "id": "bezel",
+      "geometryKind": "solid",
+      "stlSha256": "0b394f551d59e9f02de5d19fe5747545f5db41458cb707aa77e8503d38a8a61b",
+      "failures": []
+    },
+    {
+      "id": "bezel-setting",
+      "geometryKind": "solid",
+      "stlSha256": "197e023cfc9f31ef223b6f0bf6311c4682c5095310b9432e50c3166d9f06be0a",
+      "failures": []
+    },
+    {
+      "id": "bicone",
+      "geometryKind": "solid",
+      "stlSha256": "a2074224263ff6a9727e3e5556af22ca36051fed844df5e186fb7ed458e4502e",
+      "failures": []
+    },
+    {
+      "id": "bipyramid",
+      "geometryKind": "solid",
+      "stlSha256": "e827ac8755e30ab953117768312aa3f288b4d6526661414f522c5a662867abcd",
+      "failures": []
+    },
+    {
+      "id": "bird-s-mouth",
+      "geometryKind": "solid",
+      "stlSha256": "198b5715aac4c6ca642adad0e83c423426432986b22a31b6c85e7f0beab99f01",
+      "failures": []
+    },
+    {
+      "id": "biscuit-joint",
+      "geometryKind": "solid",
+      "stlSha256": "16f259c92d4ea3d2db3a82e2de6cccb4d5af8f47023ec2acda60a99862f54369",
+      "failures": []
+    },
+    {
+      "id": "bistable-mechanism",
+      "geometryKind": "solid",
+      "stlSha256": "0d9b212d67b07677ce25ecabe679ecf45838c0bd08c6e71d857f96a221ecbfeb",
+      "failures": []
+    },
+    {
+      "id": "blend-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "42d9cf2400043eba6ab598b562ec6be582bd86669545ef49435df61226b3a24a",
+      "failures": []
+    },
+    {
+      "id": "blind-hole",
+      "geometryKind": "solid",
+      "stlSha256": "1ddfe55abc9d72ff688b787f18868b415c6aa70929bc564bccc120de374ada89",
+      "failures": []
+    },
+    {
+      "id": "blind-rivet",
+      "geometryKind": "solid",
+      "stlSha256": "7fe34fbc1ab9f449bf68ab77759d4fdeb31f3950defe6a1ba2c1a45aecad33cf",
+      "failures": []
+    },
+    {
+      "id": "blind-slot",
+      "geometryKind": "solid",
+      "stlSha256": "f95b63fff8f6386b3cee85f727ad64df53b52e11845b7201397a5da64b7cd78d",
+      "failures": []
+    },
+    {
+      "id": "blind-tapped-hole",
+      "geometryKind": "solid",
+      "stlSha256": "1892d0ebae6612ca3a58c6da1b1d020d4367af8fb65ae6e6ec4f68ff59443ea9",
+      "failures": []
+    },
+    {
+      "id": "blob-form",
+      "geometryKind": "solid",
+      "stlSha256": "963ee3d847609e62e8a472bd6561f955f9ea6cc780a52547dbdb427b08341a2c",
+      "failures": []
+    },
+    {
+      "id": "bolt-circle",
+      "geometryKind": "solid",
+      "stlSha256": "282fc62e4e816dfb496360bd8693f8e7d1bf43349282af526186c0192ec60c17",
+      "failures": []
+    },
+    {
+      "id": "boolean-intersection",
+      "geometryKind": "solid",
+      "stlSha256": "af6b8e8b24bd2bfb2aaaa98c3c1ba6cda33aaee7b09e1edbf7caaf13ea2efb99",
+      "failures": []
+    },
+    {
+      "id": "boolean-subtraction",
+      "geometryKind": "solid",
+      "stlSha256": "b67b671657babb378900e869708544df12da71f952446ee7779d65a02bbcc182",
+      "failures": []
+    },
+    {
+      "id": "boolean-union",
+      "geometryKind": "solid",
+      "stlSha256": "cbb5eaf45b044090410b2375fe60421093a0d52ad1fca3405ac52ea743fa5b41",
+      "failures": []
+    },
+    {
+      "id": "bore",
+      "geometryKind": "solid",
+      "stlSha256": "6f98153373a20f267d60f9ea2b1e6df1b78c4139879a3094abf15c8e8aef13dd",
+      "failures": []
+    },
+    {
+      "id": "boring",
+      "geometryKind": "solid",
+      "stlSha256": "059cd27032a0f465ce23e798fa182ee9241bce6a715eebbfd9092c1823d33a5e",
+      "failures": []
+    },
+    {
+      "id": "boss",
+      "geometryKind": "solid",
+      "stlSha256": "3fbd04b2b7813f51df99f03a745df4fa088877ec94133547d52ab68ad3a783f0",
+      "failures": []
+    },
+    {
+      "id": "boss-machined",
+      "geometryKind": "solid",
+      "stlSha256": "1524d4682c27edf14a1008a1b3efee231e9475c97233e2406aa6d4dbcce5f344",
+      "failures": []
+    },
+    {
+      "id": "bottom-chamfer",
+      "geometryKind": "solid",
+      "stlSha256": "869d75c75a1cecdd45b4a04c493bcaedcec643812b743ce5bc8216abc485f32d",
+      "failures": []
+    },
+    {
+      "id": "bottom-shell",
+      "geometryKind": "solid",
+      "stlSha256": "f36d3a7fa31d382d4762455de34def3d8518292339ab9afdba7e1d713a7b4897",
+      "failures": []
+    },
+    {
+      "id": "boundary-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "ff923772d296f8008080e627551679c3e2339fe2d543b0e6599da6e7693df349",
+      "failures": []
+    },
+    {
+      "id": "box-joint",
+      "geometryKind": "solid",
+      "stlSha256": "3164ae103609824e9d39b4cd41b579fdd17d9b48e78d209d3e745a7a03ee80fb",
+      "failures": []
+    },
+    {
+      "id": "bracket",
+      "geometryKind": "solid",
+      "stlSha256": "c7c6a1b9e57d1213cf74beda037a3308f85974955798d73c8cde32c4a32103ff",
+      "failures": []
+    },
+    {
+      "id": "bracket-architectural",
+      "geometryKind": "solid",
+      "stlSha256": "c8f5fc4aad4642a4a75e935ba9e771a93cf14a31030d8b45ecb13cd16123cec2",
+      "failures": []
+    },
+    {
+      "id": "bracket-foot",
+      "geometryKind": "solid",
+      "stlSha256": "b9d7184f68e78274c1ec0379f1a6217f358d13acf86b9769cb031ae78f8a2113",
+      "failures": []
+    },
+    {
+      "id": "breadboard-end",
+      "geometryKind": "solid",
+      "stlSha256": "bc4748d6b49271029a73410a4f6e4f615aa4d3454f5d9f040db2000f6fa34fca",
+      "failures": []
+    },
+    {
+      "id": "break-edge-drawing-note",
+      "geometryKind": "solid",
+      "stlSha256": "b457c91471c3ac0727dfa2d74ae17b3f25e3b3f6910279deb6f68ea384a3704b",
+      "failures": []
+    },
+    {
+      "id": "brick-bond-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "4ffc6ba92fd70b1c1ca41b5b2640b5c06ffc6289525f68a0275f81d82e3b6498",
+      "failures": []
+    },
+    {
+      "id": "bridge",
+      "geometryKind": "solid",
+      "stlSha256": "b826b5050a048e0c2f08e28f2a6b4ba996e164c544ae031ee91abf0aa97df31e",
+      "failures": []
+    },
+    {
+      "id": "bridge-lance",
+      "geometryKind": "solid",
+      "stlSha256": "f1bab6f27672f9311c5b670e782af77682b1580711b81943bfacb88305a6c4d2",
+      "failures": []
+    },
+    {
+      "id": "bridle-joint",
+      "geometryKind": "solid",
+      "stlSha256": "54dbabe27e457b0747fdd93569e28699d867dad29bdd584826f3b5400c4b8d41",
+      "failures": []
+    },
+    {
+      "id": "brilliant-cut",
+      "geometryKind": "solid",
+      "stlSha256": "98c1566ec3e7090499492aaf6523ffd290495dc4007709ce61c1af7f13cdafdb",
+      "failures": []
+    },
+    {
+      "id": "brim",
+      "geometryKind": "solid",
+      "stlSha256": "d2b9fe79e1c3ca6d13a2f6ecafd87cefbb3e1a9bed55a22bb006f8a07bf28ff5",
+      "failures": []
+    },
+    {
+      "id": "brushed-texture",
+      "geometryKind": "solid",
+      "stlSha256": "2759d3f85c7e96194f0e875b9a0a917199a7596f12778982b964e9b8316ceba9",
+      "failures": []
+    },
+    {
+      "id": "bulb-flat",
+      "geometryKind": "solid",
+      "stlSha256": "ee19d2626bf6d20fa08f016327410fc7a09468df14cfc6a7f43f9d60874f0600",
+      "failures": []
+    },
+    {
+      "id": "bulb-form",
+      "geometryKind": "solid",
+      "stlSha256": "2f250a359a4b80b1e5f08912b8ab442bfead04addd34e7b39a115cae83962b0b",
+      "failures": []
+    },
+    {
+      "id": "bulge",
+      "geometryKind": "solid",
+      "stlSha256": "af3860cb980e55d812c8227970bce9c4227b09b71a844716d11606901a3de52e",
+      "failures": []
+    },
+    {
+      "id": "bullnose",
+      "geometryKind": "solid",
+      "stlSha256": "96ba5cafabefdb45b962a4b78a7eec2781f2037adbd35a0af67e25cb060ea616",
+      "failures": []
+    },
+    {
+      "id": "bump",
+      "geometryKind": "solid",
+      "stlSha256": "71e882bb452fdc5c5e52cddf4d707e08fab5933d80d53a1faacff7f7d66e4176",
+      "failures": []
+    },
+    {
+      "id": "bun-foot",
+      "geometryKind": "solid",
+      "stlSha256": "45bc24dbc58e480ff55fedf83f26b82bc3447cfb769175a9cd640ba3484f7567",
+      "failures": []
+    },
+    {
+      "id": "burr",
+      "geometryKind": "solid",
+      "stlSha256": "8c5634241ab4a01dd8eeafa32512421063cf4a3a655f57996addbbd72a10c4d4",
+      "failures": []
+    },
+    {
+      "id": "bushing",
+      "geometryKind": "solid",
+      "stlSha256": "92eb1557e7188e773fea683cb34f675473370f5e37f448ee3f265cdf90242531",
+      "failures": []
+    },
+    {
+      "id": "butt-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "0eb56a96d807d724e707e37a06bfc6879e3a6f8d379bafe4edf2d3d30df422c8",
+      "failures": []
+    },
+    {
+      "id": "butt-joint",
+      "geometryKind": "solid",
+      "stlSha256": "410391f9d57ac7ef8ea8124af8714fba2cbf5a4a00b81d5eb4ef2d8bf19a8cdf",
+      "failures": []
+    },
+    {
+      "id": "butterfly-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "779f0451437fbcb98ba45e8488b54e62fa6ac1850f6dacd594ddbd211825377c",
+      "failures": []
+    },
+    {
+      "id": "button-cap",
+      "geometryKind": "solid",
+      "stlSha256": "b1b86b7e0c61de8510beff46730822aca2c0d5a705fcd2fb6fea760337a56c5a",
+      "failures": []
+    },
+    {
+      "id": "button-cutout",
+      "geometryKind": "solid",
+      "stlSha256": "a95dc2725befa0c24b6b408415268f7677f52971726366e2ff9632ef0e64b6d8",
+      "failures": []
+    },
+    {
+      "id": "button-head-screw",
+      "geometryKind": "solid",
+      "stlSha256": "32f84054da27fdede219216d05d656c20e210f188057ef26227bfefbeed6ecd1",
+      "failures": []
+    },
+    {
+      "id": "buttress-thread",
+      "geometryKind": "solid",
+      "stlSha256": "6d2a60ddabb9bd331732e3a5e903335ba3457015d4a278fc32f0802f068ab54f",
+      "failures": []
+    },
+    {
+      "id": "c-section",
+      "geometryKind": "solid",
+      "stlSha256": "5947911edaf39c0df468afedc2293c0854d831ff385ce23550ce8978713db4c0",
+      "failures": []
+    },
+    {
+      "id": "cable-gland",
+      "geometryKind": "solid",
+      "stlSha256": "e3f9494c188dd068720e78a96cc42deea9fafd0612a45d76104aca7e32f5df34",
+      "failures": []
+    },
+    {
+      "id": "cable-slot",
+      "geometryKind": "solid",
+      "stlSha256": "7c369ad8fae0333d5aed70bd174205380d909dce082dc4f2eafefaf84929d8ba",
+      "failures": []
+    },
+    {
+      "id": "cabochon",
+      "geometryKind": "solid",
+      "stlSha256": "433b6f7f6067ecd778990864b04a6fcd97df9f16346cea2b71c118dace446ce3",
+      "failures": []
+    },
+    {
+      "id": "cabriole-leg",
+      "geometryKind": "solid",
+      "stlSha256": "abcb3fc2732dab7e7d56c8c1b73eae5e97fc08faf0cd4a1e32b07eda1e1117e4",
+      "failures": []
+    },
+    {
+      "id": "cage-nut",
+      "geometryKind": "solid",
+      "stlSha256": "4faa50182e8ecd038c7d6b1cc5d3597d33d5bd1b6e45e010125893a751fbe09e",
+      "failures": []
+    },
+    {
+      "id": "cam-lock",
+      "geometryKind": "solid",
+      "stlSha256": "ae942abcdcd5fe2aa833d0c2930969d8659131dd377adeba14ca5491ee153734",
+      "failures": []
+    },
+    {
+      "id": "cantilever-button",
+      "geometryKind": "solid",
+      "stlSha256": "240e42ddd8bfbf5dfb9f4908e670c5637207b3cae63052eca84094d168ddcc7d",
+      "failures": []
+    },
+    {
+      "id": "cantilever-snap-fit",
+      "geometryKind": "solid",
+      "stlSha256": "9a60d3908981e4570bfb124621be2e3391c4956ec1cd32a4acda603485e35559",
+      "failures": []
+    },
+    {
+      "id": "cantilever-spring",
+      "geometryKind": "solid",
+      "stlSha256": "181a94bd0f15ebb0b6a88bb23f89940e957f7c0eb7ad2dbcea767206cc5f235f",
+      "failures": []
+    },
+    {
+      "id": "cap-nut",
+      "geometryKind": "solid",
+      "stlSha256": "4dad42482864b7b4fb851e8334fca065c99cd7e953ffc66cf3efe4d756437fee",
+      "failures": []
+    },
+    {
+      "id": "capital",
+      "geometryKind": "solid",
+      "stlSha256": "384367b5e2410fc7f99d25371eb36bf8fc9aee40635fdd9756684e6a3c1d4938",
+      "failures": []
+    },
+    {
+      "id": "capsule",
+      "geometryKind": "solid",
+      "stlSha256": "e24331739b6066634335160b24d99d385dd7d8e3123bbf8f5da1e8c7ff968ea7",
+      "failures": []
+    },
+    {
+      "id": "captive-nut-pocket",
+      "geometryKind": "solid",
+      "stlSha256": "36b11c4d9206a1079fd2a6c3922d47827fab86ef26b9f70c2989aaadac674092",
+      "failures": []
+    },
+    {
+      "id": "card-guide",
+      "geometryKind": "solid",
+      "stlSha256": "5fef7868580df798520e23aa0501c626180953a4856866aa9c507258aeed93b6",
+      "failures": []
+    },
+    {
+      "id": "carriage-bolt",
+      "geometryKind": "solid",
+      "stlSha256": "27dc124cf2b7d7fcf191e38fad0b656af5d3b7b075ebaad3d032477704b4e2f7",
+      "failures": []
+    },
+    {
+      "id": "casing",
+      "geometryKind": "solid",
+      "stlSha256": "b93884587877297943b75d032d585387d2c5077b26189bae480d2e440517b5c1",
+      "failures": []
+    },
+    {
+      "id": "castle-nut",
+      "geometryKind": "solid",
+      "stlSha256": "1c5a9b8acae1d8c22d9f0e2979f00757c2395d44560d92914a06352664614314",
+      "failures": []
+    },
+    {
+      "id": "catch",
+      "geometryKind": "solid",
+      "stlSha256": "a34c66a9979d97666772056e42997763cb676699a4578609b4dab0139ed580ad",
+      "failures": []
+    },
+    {
+      "id": "cavetto",
+      "geometryKind": "solid",
+      "stlSha256": "d3a14efe004d7f9239e3118a9c73848beeb73b1499f4bd0cab4eaae9a9ae3192",
+      "failures": []
+    },
+    {
+      "id": "cavity",
+      "geometryKind": "solid",
+      "stlSha256": "17e91e8832f38fb94de0f196df1f9092a997b424c1b94a9257dcdb4d16d21585",
+      "failures": []
+    },
+    {
+      "id": "center-hole",
+      "geometryKind": "solid",
+      "stlSha256": "c252042b94385cb6449344b8f8280fecbc4e3ff274499e96d4e8fffa01b4acf0",
+      "failures": []
+    },
+    {
+      "id": "chair-rail",
+      "geometryKind": "solid",
+      "stlSha256": "6e02c8de52768b226b056c180ce6daf5bfee280857a738b65625a2b08d86bbe4",
+      "failures": []
+    },
+    {
+      "id": "chamfer",
+      "geometryKind": "solid",
+      "stlSha256": "6929f0b319a7b2001deaaa6bd21bae2f85ec3ff3e7ba0ea27ab5ff7aa04858e4",
+      "failures": []
+    },
+    {
+      "id": "chamfer-and-round",
+      "geometryKind": "solid",
+      "stlSha256": "35d3f2e79f5a9f46947ded08386a671b1138e9d87ebf7222bbc3222cf8676c7b",
+      "failures": []
+    },
+    {
+      "id": "chamfer-mill-edge",
+      "geometryKind": "solid",
+      "stlSha256": "6acfaac99c3c4c76a8f4e8f6cb3ac9fc6da1dd930418845be8e50012c162aacf",
+      "failures": []
+    },
+    {
+      "id": "chamfered-box",
+      "geometryKind": "solid",
+      "stlSha256": "1d879b7673d920675e62fe502513817b920bef0ddceb230e20a834e44fd73f47",
+      "failures": []
+    },
+    {
+      "id": "chamfered-hole-top",
+      "geometryKind": "solid",
+      "stlSha256": "2cc977d66b0aa86c6bca06690cb29a203e58238ece433f17daa43471b7dc96dd",
+      "failures": []
+    },
+    {
+      "id": "chamfered-rectangle",
+      "geometryKind": "solid",
+      "stlSha256": "d4914e9702fdb15aa67c9b29955d0c9bfc3661e56e5bad7df3a0c9fbbbcdeb03",
+      "failures": []
+    },
+    {
+      "id": "chamfered-reveal",
+      "geometryKind": "solid",
+      "stlSha256": "6ce7bbbda58aefacf02b77a043e4a530a142cf2a552448ef8d22161c9515d680",
+      "failures": []
+    },
+    {
+      "id": "chamfered-vertex",
+      "geometryKind": "solid",
+      "stlSha256": "28e16301f74d762fa6d7e63f0a2cbc75739aee07c478cf22bff66093f6f92720",
+      "failures": []
+    },
+    {
+      "id": "channel",
+      "geometryKind": "solid",
+      "stlSha256": "ce280bc37b204c046af4d469b6ce744753415910fe19eadb676114c1780a2b2a",
+      "failures": []
+    },
+    {
+      "id": "channel-section",
+      "geometryKind": "solid",
+      "stlSha256": "863fb00e94da1e3edaa58c9b80a9ccceb68bfdbfd33db9d38f61e7b7fa4e69ba",
+      "failures": []
+    },
+    {
+      "id": "channel-setting",
+      "geometryKind": "solid",
+      "stlSha256": "0bac1972ca13e86108d47c0e442da37a0fb152c9bbc08f264754e8c5dbc8a312",
+      "failures": []
+    },
+    {
+      "id": "chase",
+      "geometryKind": "solid",
+      "stlSha256": "48b9c2d978e685d96e130b5c3f0af20e3f3cb06c40491f040b947f692580afda",
+      "failures": []
+    },
+    {
+      "id": "checker-plate",
+      "geometryKind": "solid",
+      "stlSha256": "ef2a5248dc8e3d627ea0c83e6e4f54cea04812cab5b4ea9dc265d92a78ec5742",
+      "failures": []
+    },
+    {
+      "id": "checkerboard-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "6038d31e5dcd1dcc21ff16237652f76881f73a3693a21fb521bc110991050633",
+      "failures": []
+    },
+    {
+      "id": "cheese-head-screw",
+      "geometryKind": "solid",
+      "stlSha256": "e522a123b2c0e8912ef979cbec46faf2156bcefaa2a721ffe69db68ae10a927c",
+      "failures": []
+    },
+    {
+      "id": "chevron",
+      "geometryKind": "solid",
+      "stlSha256": "aad9265e7aa742b0d83a74f9d2092d75f5f76adc3f519772fb9a9b864244e70b",
+      "failures": []
+    },
+    {
+      "id": "chevron-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "51c70ed2062aea124835debc860e1302400a8d3e4924511b7eb9b34e78789dc2",
+      "failures": []
+    },
+    {
+      "id": "chord-length-fillet",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "circle",
+      "geometryKind": "solid",
+      "stlSha256": "babdd6b6fd2c879eb1f3f369d36814f56ccbbf714eae6b4629ee40620729a710",
+      "failures": []
+    },
+    {
+      "id": "circular-hollow-section",
+      "geometryKind": "solid",
+      "stlSha256": "b9d80749052602b30d41af02330fb47f5352342c31dbf6766af183d4f25ed8ce",
+      "failures": []
+    },
+    {
+      "id": "circular-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "bb5fbb10d712744f072c0718938f5b1be040f9287596ae7e40f8d74adc85be30",
+      "failures": []
+    },
+    {
+      "id": "circular-segment",
+      "geometryKind": "solid",
+      "stlSha256": "df1a55bff4a10ec168c3b8a6291990e7dbb1c0788f8bb99063f4e55e0d7f92e3",
+      "failures": []
+    },
+    {
+      "id": "clearance-fit",
+      "geometryKind": "solid",
+      "stlSha256": "d29f06b9f676aad2cd066b302c7efb58ea380dd674dd39dab87a218ed67274b2",
+      "failures": []
+    },
+    {
+      "id": "clearance-hole",
+      "geometryKind": "solid",
+      "stlSha256": "bdea307d0e6f77102cf78aba975f81038a8bedc40d75521c6e8ee2ad19337f2b",
+      "failures": []
+    },
+    {
+      "id": "cleat",
+      "geometryKind": "solid",
+      "stlSha256": "201d24ea0470951b600d7fad75dacdcd0968e7092c16b9244fe89e0b0ff7aee1",
+      "failures": []
+    },
+    {
+      "id": "cleat-french-cleat",
+      "geometryKind": "solid",
+      "stlSha256": "8c6a7d9edf532c0ed0a032ce75f2ed71ee35b1bcb5065a84d42d597fdb9da7b7",
+      "failures": []
+    },
+    {
+      "id": "clevis-joint",
+      "geometryKind": "solid",
+      "stlSha256": "9c93bbe220588896dc90eb3a9e6d6fc5aa11c2cda617d302daa768089075df10",
+      "failures": []
+    },
+    {
+      "id": "clevis-pin",
+      "geometryKind": "solid",
+      "stlSha256": "99cc56b9be8473385496bff786c26caf76169219115e91eeda6b464bd2daba6d",
+      "failures": []
+    },
+    {
+      "id": "clipped-corner",
+      "geometryKind": "solid",
+      "stlSha256": "e8fe75f8349afb1c9e7eee544f51b273710e68c92a4ac82dccf4ade789159027",
+      "failures": []
+    },
+    {
+      "id": "clock-spring",
+      "geometryKind": "solid",
+      "stlSha256": "81b398ebcdba0ccaa70f63fac81d43aa1d00a68c87b2ef5abe7089f9386c90f8",
+      "failures": []
+    },
+    {
+      "id": "closed-hem",
+      "geometryKind": "solid",
+      "stlSha256": "5dad528acfb9e21d84c898d3815d5c7909b8e33a3edf16f1866328f8023cb22e",
+      "failures": []
+    },
+    {
+      "id": "coffer",
+      "geometryKind": "solid",
+      "stlSha256": "c30caacc80c251f642fcb5eb5b252bef73e1beaf35b2a04174e01d3335ec70f5",
+      "failures": []
+    },
+    {
+      "id": "coil-spring",
+      "geometryKind": "solid",
+      "stlSha256": "11d88d5fc8b202599b88d3ba31c4157019b2f90a9d265c7d239b3cb8f5b4cb99",
+      "failures": []
+    },
+    {
+      "id": "coined-edge",
+      "geometryKind": "solid",
+      "stlSha256": "fc96399572c108882b962325b86182d292c7540d31d62e1ac2427ab5682b3c18",
+      "failures": []
+    },
+    {
+      "id": "collar",
+      "geometryKind": "solid",
+      "stlSha256": "27ae5df0a4aba4418249f01a5a3d30db3330ce3b77124f2218c44625fc46553a",
+      "failures": []
+    },
+    {
+      "id": "column",
+      "geometryKind": "solid",
+      "stlSha256": "ec2a4f6d2624ab613f14a6a4350b683d8ac89fbc8696c89c0639e813b9928107",
+      "failures": []
+    },
+    {
+      "id": "column-base",
+      "geometryKind": "solid",
+      "stlSha256": "c83716cc91f5dcec87cf3b1c0f2f2c8fde5aa3f0729d71b0a0f0147ea29b5653",
+      "failures": []
+    },
+    {
+      "id": "comfort-fit-band",
+      "geometryKind": "solid",
+      "stlSha256": "f031ca6eaefd3ffd8b0a5fbf90c120cdc4bc2637c1a08ef3635965c4dc4cad68",
+      "failures": []
+    },
+    {
+      "id": "compliant-mechanism",
+      "geometryKind": "solid",
+      "stlSha256": "e7ef20869d800e2acff100b92b33cee0655b13ec6ed7c4aba56122675916b39d",
+      "failures": []
+    },
+    {
+      "id": "compression-spring",
+      "geometryKind": "solid",
+      "stlSha256": "11d88d5fc8b202599b88d3ba31c4157019b2f90a9d265c7d239b3cb8f5b4cb99",
+      "failures": []
+    },
+    {
+      "id": "concealed-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "d853aed785e9bffb340cde8b566b897def27c45c6ea30daa53b0d43c5680b1d5",
+      "failures": []
+    },
+    {
+      "id": "concentric-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "0ce3fea4439c522c7f0b88162cbfbca62d32fe57b4d70e24e688cdacd6c03ce5",
+      "failures": []
+    },
+    {
+      "id": "concentric-rings",
+      "geometryKind": "solid",
+      "stlSha256": "6accc4eb7cd4453dd9d9ade3b810c93c501155de4f04c766e03de21c206fa1a9",
+      "failures": []
+    },
+    {
+      "id": "cone",
+      "geometryKind": "solid",
+      "stlSha256": "3c0d31c483f1eb0ad26985df2dc39e7a75c56176a667ea9811998fc91d337d22",
+      "failures": []
+    },
+    {
+      "id": "conic-fillet",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "conical-spring",
+      "geometryKind": "solid",
+      "stlSha256": "32e49c30f9ee756a118dafda4a65c39c6348ba90facb1b7e9915a32dad9dd382",
+      "failures": []
+    },
+    {
+      "id": "conical-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "fceac2f9a40b41aac38434e66940743045593f19264d4bf08c9e5d771d2c9117",
+      "failures": []
+    },
+    {
+      "id": "console",
+      "geometryKind": "solid",
+      "stlSha256": "c8f5fc4aad4642a4a75e935ba9e771a93cf14a31030d8b45ecb13cd16123cec2",
+      "failures": []
+    },
+    {
+      "id": "constant-force-spring",
+      "geometryKind": "solid",
+      "stlSha256": "34701410922e439b52510d38c3cbd4490af193fab79d75d0e4a7a41f2ad409b4",
+      "failures": []
+    },
+    {
+      "id": "continuous-curvature-corner",
+      "geometryKind": "solid",
+      "stlSha256": "cb2962a6e92bfdabc98b949475038edca32f822424956ca38551b1c6a5203afb",
+      "failures": []
+    },
+    {
+      "id": "contour",
+      "geometryKind": "solid",
+      "stlSha256": "1aaa2363e0c431db0148200feab953cfd703b579f44dfcc23921bd96846c5f5e",
+      "failures": []
+    },
+    {
+      "id": "contour-flange",
+      "geometryKind": "solid",
+      "stlSha256": "79c25c09081e0de99665bc7e80afa1f8931680852aa00c09984e93514b09f74f",
+      "failures": []
+    },
+    {
+      "id": "corbel",
+      "geometryKind": "solid",
+      "stlSha256": "c8f5fc4aad4642a4a75e935ba9e771a93cf14a31030d8b45ecb13cd16123cec2",
+      "failures": []
+    },
+    {
+      "id": "core-casting",
+      "geometryKind": "solid",
+      "stlSha256": "6ecba4d3de0ef0703b8d567712fdec9bd0e5cb2233b6085e68a67dcc30bad9d3",
+      "failures": []
+    },
+    {
+      "id": "core-out",
+      "geometryKind": "solid",
+      "stlSha256": "15a05ecd9cd8590469026708a4e0cfd113fcbe6e1b36ce5c25e1e46a2f1bf1f8",
+      "failures": []
+    },
+    {
+      "id": "core-print",
+      "geometryKind": "solid",
+      "stlSha256": "813ec05dfdbe708f7b1ada5530c39596eb9ac5b9e3317e1cd991545c96020fe3",
+      "failures": []
+    },
+    {
+      "id": "coring",
+      "geometryKind": "solid",
+      "stlSha256": "5f50faf3292f95179f4e3b1a2c55964bafbe652d0ead0e306817ca88bae453a8",
+      "failures": []
+    },
+    {
+      "id": "corner-block-furniture",
+      "geometryKind": "solid",
+      "stlSha256": "f58d45c397fcc6217e9f27d6f14a9fd27245062ed239720f5ece1ced86d993c6",
+      "failures": []
+    },
+    {
+      "id": "corner-bumper",
+      "geometryKind": "solid",
+      "stlSha256": "a18e9dd5305dc054cfb60f6472881da60181b327e30814e2bc9d039280169086",
+      "failures": []
+    },
+    {
+      "id": "corner-gusset",
+      "geometryKind": "solid",
+      "stlSha256": "99e2dfafc461c4bf80c648f1f6a1abfa6b6bc5a84b0d54251f7f6a8bf49a8412",
+      "failures": []
+    },
+    {
+      "id": "corner-joint-weld",
+      "geometryKind": "solid",
+      "stlSha256": "c4ace0d948c6da2ac4f6f79739e3d8a8536bd0084a24854f7aa6b7fbeadf494c",
+      "failures": []
+    },
+    {
+      "id": "corner-post",
+      "geometryKind": "solid",
+      "stlSha256": "4d6d74d87c7e05113e4814d918d35c95c155e411866a2813fe10a273799fde08",
+      "failures": []
+    },
+    {
+      "id": "corner-relief",
+      "geometryKind": "solid",
+      "stlSha256": "5aff1f16dbaff290c040c1d03ea4ac156c19c284c8b3b1a63c0e45b028eb6623",
+      "failures": []
+    },
+    {
+      "id": "corner-relief-hole",
+      "geometryKind": "solid",
+      "stlSha256": "50087d57a21b7c982317597e99c7443fa65d2c8a72a608142a85d83bbf727d15",
+      "failures": []
+    },
+    {
+      "id": "cornice",
+      "geometryKind": "solid",
+      "stlSha256": "96fd90a7f0dc913265dffac992fe4a34597ab5eb7ecbfaa869ac12b344775d3a",
+      "failures": []
+    },
+    {
+      "id": "corrugated-profile",
+      "geometryKind": "solid",
+      "stlSha256": "2b4328c76a12cee6b2a68c02647615d0eda41c4596a6532f83d18fc7e0f90ea3",
+      "failures": []
+    },
+    {
+      "id": "corrugation",
+      "geometryKind": "solid",
+      "stlSha256": "3599e4e7e91fc4df431dfe7e5fa71eac072be86a3a7a04c1c4fbec3d2d7f495c",
+      "failures": []
+    },
+    {
+      "id": "cotter-pin",
+      "geometryKind": "solid",
+      "stlSha256": "475c9a5d6f1334f17a121274ad98c04c342abc286d769fe1150566a0e78adda2",
+      "failures": []
+    },
+    {
+      "id": "counter-recess",
+      "geometryKind": "solid",
+      "stlSha256": "83616480b5748028f4504db52baa05a2a3a9a6fc0c07e50311c93d0b3d677cc5",
+      "failures": []
+    },
+    {
+      "id": "counterbore",
+      "geometryKind": "solid",
+      "stlSha256": "afe6902d7461bb0d04706cec68c7ed817ca7ccf12a4e70b5949fcd297060ae76",
+      "failures": []
+    },
+    {
+      "id": "counterdrill",
+      "geometryKind": "solid",
+      "stlSha256": "864d1678f699c4ec56eae137da12761de6a3422021e7b0d31d320aa88af639c1",
+      "failures": []
+    },
+    {
+      "id": "countersink",
+      "geometryKind": "solid",
+      "stlSha256": "cfbe2521f32012e8ae5a7018223a92238d8921f8fb6253dd0cb6b1fd51d38e92",
+      "failures": []
+    },
+    {
+      "id": "countersunk-dimple",
+      "geometryKind": "solid",
+      "stlSha256": "ae0d4da9fef9f9f5dc27dfdb333c8e8ee6b4cd7688468e1a4081704fe8ac9291",
+      "failures": []
+    },
+    {
+      "id": "coupling-nut",
+      "geometryKind": "solid",
+      "stlSha256": "27004603add76ff7388d6c5e9a63a5582a016103677c88a73d79aa5e9c0cd1b0",
+      "failures": []
+    },
+    {
+      "id": "cove",
+      "geometryKind": "solid",
+      "stlSha256": "72d7da33509d3bac77284ed41c2765418accca1702bc632af5ade9bfce81f6cc",
+      "failures": []
+    },
+    {
+      "id": "cove-molding",
+      "geometryKind": "solid",
+      "stlSha256": "d3a14efe004d7f9239e3118a9c73848beeb73b1499f4bd0cab4eaae9a9ae3192",
+      "failures": []
+    },
+    {
+      "id": "cover-lens",
+      "geometryKind": "solid",
+      "stlSha256": "1eaf4347885846fafcc72a2cf0e1e85904dea7c84f30e0b71a04420e4f3c1983",
+      "failures": []
+    },
+    {
+      "id": "crank",
+      "geometryKind": "solid",
+      "stlSha256": "63a421da9327e4f26d4a54cb65f163aa48f0ddc15c98f9e92ddc00337dd4375d",
+      "failures": []
+    },
+    {
+      "id": "crank-handle",
+      "geometryKind": "solid",
+      "stlSha256": "f924847798b5f28cec1b9ca24359c0c8a3eb2aaae69492a1e533ef6de8832704",
+      "failures": []
+    },
+    {
+      "id": "crescent",
+      "geometryKind": "solid",
+      "stlSha256": "9f189ca11b70dc2f3140f813a6dea6316d583404f7a7e6211f4e28f5a04181d4",
+      "failures": []
+    },
+    {
+      "id": "cross-break",
+      "geometryKind": "solid",
+      "stlSha256": "2a63977e65ef9b88c8a1b415a704e475e876085f9081c3c0bed6277c06ea56e4",
+      "failures": []
+    },
+    {
+      "id": "cross-drilled-hole",
+      "geometryKind": "solid",
+      "stlSha256": "9b4c82a4c4733f8f0db03c2e49a79c87df003da45c7325388589570f16affb38",
+      "failures": []
+    },
+    {
+      "id": "cross-hole",
+      "geometryKind": "solid",
+      "stlSha256": "e35255fa7d67e548c39e417653ecb55a60b120f4c9f2f4ef053f0e0123295d93",
+      "failures": []
+    },
+    {
+      "id": "cross-lap-joint",
+      "geometryKind": "solid",
+      "stlSha256": "15bf368e08c1c879c0ded265d3b421232fa7e5836960d98708d29f2f6f921909",
+      "failures": []
+    },
+    {
+      "id": "crown-molding",
+      "geometryKind": "solid",
+      "stlSha256": "a4c3531d85ba7ec78e261ba7295c0cd367fa8a29b2b676c787764c29ba6e8a9d",
+      "failures": []
+    },
+    {
+      "id": "crush-ribs",
+      "geometryKind": "solid",
+      "stlSha256": "b13e72fce8de222094d721a62b3edf9ff84c5a7afa5446587baa172c53198772",
+      "failures": []
+    },
+    {
+      "id": "cube",
+      "geometryKind": "solid",
+      "stlSha256": "9564b83dc0fb96f2464812c1d690a265f4b98b018eebf5b1805c848ea5e61b5c",
+      "failures": []
+    },
+    {
+      "id": "cubic-infill",
+      "geometryKind": "solid",
+      "stlSha256": "523bf6a6b482673e1d3440f866360da1525d6d276b23d0527a81068513ac8dc6",
+      "failures": []
+    },
+    {
+      "id": "cuboctahedron",
+      "geometryKind": "solid",
+      "stlSha256": "fd6c6d3b774853da7c14e56b618303bdc5817ce0b7bf159145420e97dcf12cb1",
+      "failures": []
+    },
+    {
+      "id": "cuboid",
+      "geometryKind": "solid",
+      "stlSha256": "e5a5617d617c8f8d5def57d59cb114911f7f0139ed10f1567f0116e94c38bf2f",
+      "failures": []
+    },
+    {
+      "id": "cup-pull",
+      "geometryKind": "solid",
+      "stlSha256": "eca4fcf106496ee9e3b900aa9c582c29e5af4a8fed4867b5ccd8cb95a6e9a2fc",
+      "failures": []
+    },
+    {
+      "id": "cupola",
+      "geometryKind": "solid",
+      "stlSha256": "e89237ed36e26758964117ab8961bf0d1cbb5612725995137a8c8289ee3407f0",
+      "failures": []
+    },
+    {
+      "id": "curvature-continuous-fillet",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "cylinder",
+      "geometryKind": "solid",
+      "stlSha256": "1d396c0f484bde74b5b8b0e73861e31b7906b485a81625559d76a665308c0caa",
+      "failures": []
+    },
+    {
+      "id": "cylinder-with-domed-end",
+      "geometryKind": "solid",
+      "stlSha256": "97f027e755311b379eff4da3f187522c75e054126cd133ce10e7dda004c326b6",
+      "failures": []
+    },
+    {
+      "id": "cylindrical-joint",
+      "geometryKind": "solid",
+      "stlSha256": "4dcd2762867ff32ec1fdb11314dd1558c3de3b0dae9affdd40a418355fb84d74",
+      "failures": []
+    },
+    {
+      "id": "cylindrical-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "47a304574c7968427649f805230df9bfee3fbd821893955f893bdba6cc106b21",
+      "failures": []
+    },
+    {
+      "id": "cyma-recta",
+      "geometryKind": "solid",
+      "stlSha256": "82e98da3f1fc8e40b09ecc1b9696d77c1b5ebfd02cf511dc8981f4da7118f6c7",
+      "failures": []
+    },
+    {
+      "id": "cyma-reversa",
+      "geometryKind": "solid",
+      "stlSha256": "eeb1c068d82349588f9696c522f873926ea0b114f49d866abf855410ac6a1c66",
+      "failures": []
+    },
+    {
+      "id": "d-flat",
+      "geometryKind": "solid",
+      "stlSha256": "edf5ec3c26f113f8e1db70f89d9393e2a428a3944877d8af707e3078b04d3e4a",
+      "failures": []
+    },
+    {
+      "id": "d-handle",
+      "geometryKind": "solid",
+      "stlSha256": "401a10b95999fdea82050fc3165f814ecb33f7977098b42c6bf0da2752e44f96",
+      "failures": []
+    },
+    {
+      "id": "d-shape",
+      "geometryKind": "solid",
+      "stlSha256": "24e47d746b3f0b4c78922f97d2b6eab6b1ec361491d9c1b1a3e4401a7eb7565e",
+      "failures": []
+    },
+    {
+      "id": "dado",
+      "geometryKind": "solid",
+      "stlSha256": "a398a8791c87e2c9676419e213dbcbc272f741b9dc5393acd8d7640f8f0205f2",
+      "failures": []
+    },
+    {
+      "id": "dado-and-rabbet-joint",
+      "geometryKind": "solid",
+      "stlSha256": "d777c75dd0cd431b7b2d3f0e7a6be2a24f611595d6a43ae520c586ac3df7fae7",
+      "failures": []
+    },
+    {
+      "id": "dado-joint",
+      "geometryKind": "solid",
+      "stlSha256": "465f6b094e45167859c6c1adfb72cc8da017ca5ba5765b804ec1fb083a563a9f",
+      "failures": []
+    },
+    {
+      "id": "deboss",
+      "geometryKind": "solid",
+      "stlSha256": "16658bde530774fb3136bf491d8e35aeb09707f0a6e5d1db48e200af4dccdb95",
+      "failures": []
+    },
+    {
+      "id": "deburr",
+      "geometryKind": "solid",
+      "stlSha256": "3c629b66c9d89b27ecd084953d14ea3c06519d75ba3402911f3ae7df69755611",
+      "failures": []
+    },
+    {
+      "id": "decagon",
+      "geometryKind": "solid",
+      "stlSha256": "0352c0d43d40a1094921aa7b14e5b176794417a79e898a682e7d3ca7c3b83731",
+      "failures": []
+    },
+    {
+      "id": "deform-along-curve",
+      "geometryKind": "solid",
+      "stlSha256": "f3969ffcef9dea109eec5cd9674559ca84e24395401007ad9403ffda37ee7cca",
+      "failures": []
+    },
+    {
+      "id": "dentil-molding",
+      "geometryKind": "solid",
+      "stlSha256": "8bfdf7e85f11db0db1be92b5bf5458fd8be8ed640a62a5087234c70293534407",
+      "failures": []
+    },
+    {
+      "id": "detent",
+      "geometryKind": "solid",
+      "stlSha256": "c67139092d919662663bd61e951d9f97cac8ed17147dec07111168a693277ea9",
+      "failures": []
+    },
+    {
+      "id": "developable-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "47a304574c7968427649f805230df9bfee3fbd821893955f893bdba6cc106b21",
+      "failures": []
+    },
+    {
+      "id": "diagonal-knurl",
+      "geometryKind": "solid",
+      "stlSha256": "530c7fb397a99e7880472350ce4c5f0ecb664079da743dd1713ac708b01d0a32",
+      "failures": []
+    },
+    {
+      "id": "diamond-grid-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "5dd03e4ceaa30f042f64c287d1fbab14ab6e3967120c09bf5de03e1ef442bee2",
+      "failures": []
+    },
+    {
+      "id": "diamond-knurl",
+      "geometryKind": "solid",
+      "stlSha256": "530c7fb397a99e7880472350ce4c5f0ecb664079da743dd1713ac708b01d0a32",
+      "failures": []
+    },
+    {
+      "id": "dimple",
+      "geometryKind": "solid",
+      "stlSha256": "47ad702d42366193480fc5bc6aa43f66097907e4c69012b815aa582879cedb3f",
+      "failures": []
+    },
+    {
+      "id": "dimpled-texture",
+      "geometryKind": "solid",
+      "stlSha256": "0caebda8c2750e1c919989f96ad3bf0d87e2d407380c10d8217207dd7a26ba30",
+      "failures": []
+    },
+    {
+      "id": "din-rail-clip",
+      "geometryKind": "solid",
+      "stlSha256": "d8da9520364eedfed8b5e2ca4b60259ee0188b78ddc329f825406d91758e4b9a",
+      "failures": []
+    },
+    {
+      "id": "displacement",
+      "geometryKind": "solid",
+      "stlSha256": "b773ea205949b21d1d1de9eded6ced91aa5fecb6fbcce01258b55e208e5f7898",
+      "failures": []
+    },
+    {
+      "id": "display-window",
+      "geometryKind": "solid",
+      "stlSha256": "fb96eb8462c9154fe13693efd2bbd768ee073d7504b2c8b69f6edd7560f755c7",
+      "failures": []
+    },
+    {
+      "id": "distance-angle-chamfer",
+      "geometryKind": "solid",
+      "stlSha256": "b457c91471c3ac0727dfa2d74ae17b3f25e3b3f6910279deb6f68ea384a3704b",
+      "failures": []
+    },
+    {
+      "id": "dodecagon",
+      "geometryKind": "solid",
+      "stlSha256": "6d71b4cd7318d88854ddf927aabb473f961f8b3dcbdba60e74d332a49a5f2804",
+      "failures": []
+    },
+    {
+      "id": "dodecahedron",
+      "geometryKind": "solid",
+      "stlSha256": "e4be9fc689fba8150362b5487f8103072aa5e927152a9dbcc099416e04fd4d69",
+      "failures": []
+    },
+    {
+      "id": "dog-bone-relief",
+      "geometryKind": "solid",
+      "stlSha256": "be940766b9307978762890755838f9a52f00beeea875b3d5eafb5344e3633a09",
+      "failures": []
+    },
+    {
+      "id": "dome",
+      "geometryKind": "solid",
+      "stlSha256": "71e882bb452fdc5c5e52cddf4d707e08fab5933d80d53a1faacff7f7d66e4176",
+      "failures": []
+    },
+    {
+      "id": "dome-architectural",
+      "geometryKind": "solid",
+      "stlSha256": "ef91273b4c5b0a76fea5fb0902f3bd2692fee3460cd744e89029ea5724fc807b",
+      "failures": []
+    },
+    {
+      "id": "double-d",
+      "geometryKind": "solid",
+      "stlSha256": "da3f8787af0dbfd90c0b0e9ace4ac86d84711d761013718a9320aa2074c9cb88",
+      "failures": []
+    },
+    {
+      "id": "double-d-shaft",
+      "geometryKind": "solid",
+      "stlSha256": "80244f57dc5dad3f9e334ce74c8632574761359b9aee8fe1581d6f06c02cde44",
+      "failures": []
+    },
+    {
+      "id": "doubly-curved-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "9b6f4da9744fb2e6343ce6759f608a40d3721f63ee9d365557198e78f7cbec29",
+      "failures": []
+    },
+    {
+      "id": "dovetail-groove",
+      "geometryKind": "solid",
+      "stlSha256": "0f4e0f52680aa7ea07723cc27b0bbdc3ab817ab9536a7691518a840595c04116",
+      "failures": []
+    },
+    {
+      "id": "dovetail-joint",
+      "geometryKind": "solid",
+      "stlSha256": "e83720c2c34f87c1aa0b77a18f4d7b7a1f86198099a6d107e30e1b80f058b4c2",
+      "failures": []
+    },
+    {
+      "id": "dovetail-key",
+      "geometryKind": "solid",
+      "stlSha256": "f2a8b7a292bfd3a79f74c0372a867a6b305f9fdf6834fe6f379640f15992e394",
+      "failures": []
+    },
+    {
+      "id": "dovetail-slide",
+      "geometryKind": "solid",
+      "stlSha256": "42a81bf31af4f524e4e58472c4fa9328e35630f1404604af5a2575fedb37b706",
+      "failures": []
+    },
+    {
+      "id": "dovetail-slot",
+      "geometryKind": "solid",
+      "stlSha256": "0f4e0f52680aa7ea07723cc27b0bbdc3ab817ab9536a7691518a840595c04116",
+      "failures": []
+    },
+    {
+      "id": "dowel-joint",
+      "geometryKind": "solid",
+      "stlSha256": "7844018b263d0489a1c10a08b6f73354bf0456a73e632edbf83cf3513f276e9a",
+      "failures": []
+    },
+    {
+      "id": "dowel-pin",
+      "geometryKind": "solid",
+      "stlSha256": "3dff5a4500ffe29a9c7ecd8a908107c1ebd221ff80d1217d63ad54432f56c89b",
+      "failures": []
+    },
+    {
+      "id": "draft",
+      "geometryKind": "solid",
+      "stlSha256": "1e1f5526b3c8ad17787c169fd4d476ee2f7ab12600b19394f4d892dd328d1332",
+      "failures": []
+    },
+    {
+      "id": "draft-angle",
+      "geometryKind": "solid",
+      "stlSha256": "f0e63112779dbb433c557950bdca75a5a878cf7d5d8c4df9a64a9ca47b6d90be",
+      "failures": []
+    },
+    {
+      "id": "draft-break-line",
+      "geometryKind": "solid",
+      "stlSha256": "cd2f9f45b08f393b1f7e517fc9ee7eb91cd8038d8cd4e287c34067e1d34e72c0",
+      "failures": []
+    },
+    {
+      "id": "drain-hole",
+      "geometryKind": "solid",
+      "stlSha256": "83d240e8933924f62aba1c7aa34878b465944b1c0bab9e61ebed6c2571b03712",
+      "failures": []
+    },
+    {
+      "id": "drainage-groove",
+      "geometryKind": "solid",
+      "stlSha256": "61f3c14cddfd6ae73fdc522826fb47c52b970575bff151550f21d128301cdbf9",
+      "failures": []
+    },
+    {
+      "id": "draw-bored-joint",
+      "geometryKind": "solid",
+      "stlSha256": "7844018b263d0489a1c10a08b6f73354bf0456a73e632edbf83cf3513f276e9a",
+      "failures": []
+    },
+    {
+      "id": "drawer-box",
+      "geometryKind": "solid",
+      "stlSha256": "e1589f104a0673cc03f8af96d62aadbe5a7311d0b8a1ed627cb0c1bd3e065bdb",
+      "failures": []
+    },
+    {
+      "id": "drawer-front",
+      "geometryKind": "solid",
+      "stlSha256": "78b7b1ccf39a616abe82f36b752dafcdc5b6662495d537fa30b74c6889d07933",
+      "failures": []
+    },
+    {
+      "id": "drawer-slide",
+      "geometryKind": "solid",
+      "stlSha256": "f8eea44469e35b4ff5999bcd4f0f44724ce8e8ba7ee2294ca2a415e90a795bb1",
+      "failures": []
+    },
+    {
+      "id": "drill-point",
+      "geometryKind": "solid",
+      "stlSha256": "a9986ca480a44e19d28636cb432e4b75557c211f7b1eabefb01eeedf2e03fb41",
+      "failures": []
+    },
+    {
+      "id": "drip-edge",
+      "geometryKind": "solid",
+      "stlSha256": "c783a283377019b37219b0e98a3b27f41475354d547f2e42e7e72dc15263faa1",
+      "failures": []
+    },
+    {
+      "id": "drop-protection-corner",
+      "geometryKind": "solid",
+      "stlSha256": "38fd00e8b2908fcd38914279b23238993fd73b0659d0afd6098f294407fb5e69",
+      "failures": []
+    },
+    {
+      "id": "dupont-edge",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "e-clip",
+      "geometryKind": "solid",
+      "stlSha256": "7f45afc6ea695befd84b1dc1794760129628636263bcf9b797633631f3d60be5",
+      "failures": []
+    },
+    {
+      "id": "eased-edge",
+      "geometryKind": "solid",
+      "stlSha256": "d308408313c3da6f385a554cc2655dc7d10e049b7794eb950cfcfd873522cebf",
+      "failures": []
+    },
+    {
+      "id": "eccentric",
+      "geometryKind": "solid",
+      "stlSha256": "fc2fbc9fcfc4ca23f92e6cdd848c56112516dad4abfe16ec740fe2c1298d5c29",
+      "failures": []
+    },
+    {
+      "id": "edge-banding",
+      "geometryKind": "solid",
+      "stlSha256": "6440af353c4d075259db92089db6e49b446fea6abe587d10f9aca19b475f1f06",
+      "failures": []
+    },
+    {
+      "id": "edge-flange",
+      "geometryKind": "solid",
+      "stlSha256": "1a387ee8c5b089fe39dcbe6b668ac71eabdd5629c01e3e0c028121f0995a1267",
+      "failures": []
+    },
+    {
+      "id": "edge-relief",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "edge-weld",
+      "geometryKind": "solid",
+      "stlSha256": "00a84e09fe794d9c2725d90e72f8bc68dffadc4431de1bc9422d26a794b12c2c",
+      "failures": []
+    },
+    {
+      "id": "edm-texture",
+      "geometryKind": "solid",
+      "stlSha256": "b4712eab52a817d27765caa2160a4fb06def0dffa1509845bc963b112b8335f4",
+      "failures": []
+    },
+    {
+      "id": "egg-and-dart",
+      "geometryKind": "solid",
+      "stlSha256": "7b29d9355f94762fc841064dc9260812a2525075cdff49b95e35c49e366f5d10",
+      "failures": []
+    },
+    {
+      "id": "ejector-pin-mark",
+      "geometryKind": "solid",
+      "stlSha256": "db85da86779ba3ecd878b63b1935e050ad4dce78169dfdb2ccbfbd96a60b2d9a",
+      "failures": []
+    },
+    {
+      "id": "elephant-foot-compensation",
+      "geometryKind": "solid",
+      "stlSha256": "4d8432775913fd831621996dd1303fc1012beb3e183b88ca2043e839d3522aef",
+      "failures": []
+    },
+    {
+      "id": "ellipse",
+      "geometryKind": "solid",
+      "stlSha256": "330e2f0241f4679f3f0633db64806a0c3c2b644cb9e8276458040c6e9bb6d8b7",
+      "failures": []
+    },
+    {
+      "id": "ellipsoid",
+      "geometryKind": "solid",
+      "stlSha256": "1f7eaf0628e50a88335dcefc36e3fc353e3e2008503d18f797214fb9e179e3a9",
+      "failures": []
+    },
+    {
+      "id": "elliptical-arch",
+      "geometryKind": "solid",
+      "stlSha256": "299858f81071eef5b41c41c465033e9abc13ca488bfaad53cc822dfb025bddba",
+      "failures": []
+    },
+    {
+      "id": "elliptical-fillet",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "emboss",
+      "geometryKind": "solid",
+      "stlSha256": "f49a9740b3e606a6b76e1733f917a078142bdb5113e60f4c4a6f3420eafe2f1f",
+      "failures": []
+    },
+    {
+      "id": "end-lap-joint",
+      "geometryKind": "solid",
+      "stlSha256": "3a2ed4bf4c3983ce9e9fc19bafa9b78ead5cb4370fbe5ed13ddcb6025974ce9c",
+      "failures": []
+    },
+    {
+      "id": "energy-director",
+      "geometryKind": "solid",
+      "stlSha256": "6dae6297931099d5efe45e60ddbf2fbb9fc5e1d6d7c423b61fa7fbba125608f9",
+      "failures": []
+    },
+    {
+      "id": "engrave",
+      "geometryKind": "solid",
+      "stlSha256": "60f935124b6463b016ee413ffc0558d56487a2cfa32cef7df5d28dd890c20907",
+      "failures": []
+    },
+    {
+      "id": "engraved-text-milled",
+      "geometryKind": "solid",
+      "stlSha256": "7434727dd656dd8966b78d18914127f203ddfca9aa3929d1592181d46693ebd6",
+      "failures": []
+    },
+    {
+      "id": "entablature",
+      "geometryKind": "solid",
+      "stlSha256": "d7a16a203b70fb8408d48dd19ab04478ac4243b80da5e8a08a5a39f7e99dcde2",
+      "failures": []
+    },
+    {
+      "id": "equal-angle",
+      "geometryKind": "solid",
+      "stlSha256": "8dfb519f85c35000b3ae7898c77830ddcf58ac599252b3cf565d5f2e7ed5eef2",
+      "failures": []
+    },
+    {
+      "id": "equilateral-triangle",
+      "geometryKind": "solid",
+      "stlSha256": "1f8e9bad2bc801a76fb4c5b9738b8a9d673438306190db20b6e7ba6dc03f0605",
+      "failures": []
+    },
+    {
+      "id": "ergonomic-grip",
+      "geometryKind": "solid",
+      "stlSha256": "f6e4330d5d6f0e39f6508dd8390acd4994b494d0b8a20e3e6766a9b4f0c6838d",
+      "failures": []
+    },
+    {
+      "id": "extension-spring",
+      "geometryKind": "solid",
+      "stlSha256": "d4f69c9bf96c85a36da9d2b0a7ff472a770fec8a00900741a2a0f91f5d627be8",
+      "failures": []
+    },
+    {
+      "id": "external-retaining-ring",
+      "geometryKind": "solid",
+      "stlSha256": "b90fe597e506b8789308f760a9f9ebea3b9b73af664093408ec1664f931f8cbf",
+      "failures": []
+    },
+    {
+      "id": "external-thread",
+      "geometryKind": "solid",
+      "stlSha256": "f239a3dd391b66afc3571350d52dec2f1e9f85ff171c27491200e3a953325d89",
+      "failures": []
+    },
+    {
+      "id": "extruded-cut",
+      "geometryKind": "solid",
+      "stlSha256": "1a9ab09d8abf9c38a538d30bb670e5307ea1f2bada3e438743a5b01c310cd0ef",
+      "failures": []
+    },
+    {
+      "id": "extruded-hole-sheet",
+      "geometryKind": "solid",
+      "stlSha256": "1868a6358730c42fdccc9bc4f736ad06beef9f4e5e3028e90018625b98c00aa9",
+      "failures": []
+    },
+    {
+      "id": "extrusion",
+      "geometryKind": "solid",
+      "stlSha256": "e733ccd162007ac05e174cbae8f47af5385b478438af59dec72f508d7e6139c5",
+      "failures": []
+    },
+    {
+      "id": "eye-bolt",
+      "geometryKind": "solid",
+      "stlSha256": "c9bed14b084b63660083540be9cc0c360ea19ae1f378bcc8b8b430586468c885",
+      "failures": []
+    },
+    {
+      "id": "face-frame",
+      "geometryKind": "solid",
+      "stlSha256": "3bce3f6e27da009655212e1e16dd83370bf4a85d280df0efed25bad55ed079bb",
+      "failures": []
+    },
+    {
+      "id": "face-groove",
+      "geometryKind": "solid",
+      "stlSha256": "da850b7bac9a35481cb28db29129326b05e37c8d2ccefe45339f7c2383f5b5d5",
+      "failures": []
+    },
+    {
+      "id": "face-mill-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "fccdc76108d474ab28280c22a2eec9e7e30baf6d9819f97e165c5cf9e6486e24",
+      "failures": []
+    },
+    {
+      "id": "face-offset",
+      "geometryKind": "solid",
+      "stlSha256": "e76ea2acab7cb2bed78f980b4a0c9553eafa3ba1896a41fbc0b0888324788429",
+      "failures": []
+    },
+    {
+      "id": "faced-surface",
+      "geometryKind": "solid",
+      "stlSha256": "c0fdd37697ed0ee2cd100163bffa4471860ff6411b001afb70abc40b66d86a54",
+      "failures": []
+    },
+    {
+      "id": "faceted-gem-form",
+      "geometryKind": "solid",
+      "stlSha256": "ef3c3b4b858c4711f8e7c40042d3766c8975a99b07e0289f044cb7a0ec6869c0",
+      "failures": []
+    },
+    {
+      "id": "faceted-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "c387748c505d211dc525cc801a3c61f27014b48f6b0dd45f50913fd65e228800",
+      "failures": []
+    },
+    {
+      "id": "faceted-texture",
+      "geometryKind": "solid",
+      "stlSha256": "5df223ad57537bb76b19265628bad562b02c4a720995b20e9f29a53cc0c119a1",
+      "failures": []
+    },
+    {
+      "id": "fascia",
+      "geometryKind": "solid",
+      "stlSha256": "cd8f838b2969ab6969b9b3b48ebc874c593b7c911978e9880e90e1a9e7ec6490",
+      "failures": []
+    },
+    {
+      "id": "fender-washer",
+      "geometryKind": "solid",
+      "stlSha256": "d78136595f5937c4a61eb9d8264699ff8604294653c0e3dd62195ca622801909",
+      "failures": []
+    },
+    {
+      "id": "filigree",
+      "geometryKind": "solid",
+      "stlSha256": "dec75f18eafb85ef6e3c936a9a50b1536051e09e079e900c2d939a14d9776db9",
+      "failures": []
+    },
+    {
+      "id": "fill-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "2ff73f35b6405a83b220f2bc5d9d98bb31c6afac82f64aacd8668f27b52216e6",
+      "failures": []
+    },
+    {
+      "id": "fillet",
+      "geometryKind": "solid",
+      "stlSha256": "9717bd0fd2a3889bee0f5782a2c9d392d9694a0d35c25183f7eef20218383987",
+      "failures": []
+    },
+    {
+      "id": "fillet-molding-band",
+      "geometryKind": "solid",
+      "stlSha256": "17f64fbb9c4f0bc320c3759c30d0482f0832f51e9b5f7b81174a9e3c8c93d445",
+      "failures": []
+    },
+    {
+      "id": "fillet-weld",
+      "geometryKind": "solid",
+      "stlSha256": "b36ed1f4dc1a37b7f9c5917a4d7220fa2a13060be6717259139a6b5c24c9cc3b",
+      "failures": []
+    },
+    {
+      "id": "fin",
+      "geometryKind": "solid",
+      "stlSha256": "2a4b852584608964628b4d09793d1c42a8825e96674109ccad36f19ce2b80810",
+      "failures": []
+    },
+    {
+      "id": "fine-pitch-thread",
+      "geometryKind": "solid",
+      "stlSha256": "f1f4a7b8256a30288abe7b874e8c3584adc91a1df01c15b1c18a57e60418a356",
+      "failures": []
+    },
+    {
+      "id": "finger-grooves",
+      "geometryKind": "solid",
+      "stlSha256": "2edf0e0e31c8296d6290f621592e6e2239a2163d7ecd5ec54e34cfe0d5e20562",
+      "failures": []
+    },
+    {
+      "id": "finger-hole",
+      "geometryKind": "solid",
+      "stlSha256": "edac36a4eac73a5462ecc041d66edd5c167124d5b1f86f76e51ce328ee86a44a",
+      "failures": []
+    },
+    {
+      "id": "finger-pull",
+      "geometryKind": "solid",
+      "stlSha256": "2b2020288be2d0ae70c095e669614393b58d1d4f8f8b85eab6b6efe999873a59",
+      "failures": []
+    },
+    {
+      "id": "finger-scoop",
+      "geometryKind": "solid",
+      "stlSha256": "35c5d5b8d2afaba18812d490e5fa7f54774e65f6b1e5bed87c0924993007dabf",
+      "failures": []
+    },
+    {
+      "id": "finger-splice",
+      "geometryKind": "solid",
+      "stlSha256": "3164ae103609824e9d39b4cd41b579fdd17d9b48e78d209d3e745a7a03ee80fb",
+      "failures": []
+    },
+    {
+      "id": "finial",
+      "geometryKind": "solid",
+      "stlSha256": "67235089bc1e0c4ebd6bfa644b65570ff54d47b40d4797d49ab44ad159a396af",
+      "failures": []
+    },
+    {
+      "id": "flange",
+      "geometryKind": "solid",
+      "stlSha256": "327fc572636b6fcb35f0a26eba46d6a9b67c0bf556870ef79d6b04a75ccb9a6a",
+      "failures": []
+    },
+    {
+      "id": "flange-head-screw",
+      "geometryKind": "solid",
+      "stlSha256": "bacf0f26be7e42ea555491ff54d44934427679b422ffd30368a9f4083f1c8946",
+      "failures": []
+    },
+    {
+      "id": "flange-nut",
+      "geometryKind": "solid",
+      "stlSha256": "07ab8d8338e22eb11eecf849c295254cad2495d3a7396ca7b7758c10c4e2b528",
+      "failures": []
+    },
+    {
+      "id": "flanged-hole",
+      "geometryKind": "solid",
+      "stlSha256": "2f4efca592e9b843b987dd273d69907dd2301f6dd6bc503863e83fba4a4b1a88",
+      "failures": []
+    },
+    {
+      "id": "flare",
+      "geometryKind": "solid",
+      "stlSha256": "a838b473e083002863949bf75dd626c220a6d8c23bd834d6580acd7f42a8adcb",
+      "failures": []
+    },
+    {
+      "id": "flash",
+      "geometryKind": "solid",
+      "stlSha256": "04f0d362c4bc51690d1a03e59286738d11f44e90dbddb8bc42adc291aa0cb440",
+      "failures": []
+    },
+    {
+      "id": "flat-arch",
+      "geometryKind": "solid",
+      "stlSha256": "5cd81f22977096930bf25be904f8c33c17b10a7617b9b9f591c2fe4253d5b58e",
+      "failures": []
+    },
+    {
+      "id": "flat-bar",
+      "geometryKind": "solid",
+      "stlSha256": "afd5cad4397283ce59775078649c83ad423d6d9a715f0b76615832a37057d556",
+      "failures": []
+    },
+    {
+      "id": "flat-head-screw",
+      "geometryKind": "solid",
+      "stlSha256": "fedf7d4dcf3925d94eed70d43acb8049576422a0886dfe825ddace62b0c559d7",
+      "failures": []
+    },
+    {
+      "id": "flat-panel",
+      "geometryKind": "solid",
+      "stlSha256": "78b7b1ccf39a616abe82f36b752dafcdc5b6662495d537fa30b74c6889d07933",
+      "failures": []
+    },
+    {
+      "id": "flat-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "7909f2ba4f09ae89a156c73fd8236163912c7f72e9d5912f6fc4284826c4a704",
+      "failures": []
+    },
+    {
+      "id": "flat-pulley",
+      "geometryKind": "solid",
+      "stlSha256": "7bacd65fc1fcdc2d66140ab3fd5433b80a2405a240e056b09aac95a72fc938ce",
+      "failures": []
+    },
+    {
+      "id": "flat-washer",
+      "geometryKind": "solid",
+      "stlSha256": "9f2ba12722586e74731db0b4f5705844894f52bd39c18fccb451e4d419daf200",
+      "failures": []
+    },
+    {
+      "id": "flatten",
+      "geometryKind": "solid",
+      "stlSha256": "1fd6a3058406232a4b8a7c9179640fd30f5446038343eb358193d09082d9daa8",
+      "failures": []
+    },
+    {
+      "id": "flexure-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "2c87b021a2106e870d16b298ea7495172416a9b70707b6bb39c39cd0ae780251",
+      "failures": []
+    },
+    {
+      "id": "flush-pull",
+      "geometryKind": "solid",
+      "stlSha256": "c2f7851c952c241af5430221720cab1d9194599c2f3655159a16462e09e91353",
+      "failures": []
+    },
+    {
+      "id": "flush-setting",
+      "geometryKind": "solid",
+      "stlSha256": "4cfba84c3bbe70861850c2242213dc58ae3f7a01e565b63ec131bf6ab47ae868",
+      "failures": []
+    },
+    {
+      "id": "flute",
+      "geometryKind": "solid",
+      "stlSha256": "854bf91d9d3e59ce946cf15daef2e414f2b1d2fbd368b410cf01e4e1228d078c",
+      "failures": []
+    },
+    {
+      "id": "fluted-column",
+      "geometryKind": "solid",
+      "stlSha256": "3b9f7a81a4959f4ab0d53a9d625cbeaacf755dcd07703d99ad68134ecf1c3794",
+      "failures": []
+    },
+    {
+      "id": "fluted-knob",
+      "geometryKind": "solid",
+      "stlSha256": "fecdd8c90471d99f3ba14ca44613a8d35271f6b88d583b92e90b05f06164673b",
+      "failures": []
+    },
+    {
+      "id": "fluting",
+      "geometryKind": "solid",
+      "stlSha256": "14ff2124d4c5c5ff16f2fa3f49bc1ed2c94155630e6e65a82fad427f9b96a1cb",
+      "failures": []
+    },
+    {
+      "id": "flywheel",
+      "geometryKind": "solid",
+      "stlSha256": "e7604ad4ac2deb35b3c8edfd51033667d7f1e7ba64adb03e7360ae7897559b6d",
+      "failures": []
+    },
+    {
+      "id": "folding-handle",
+      "geometryKind": "solid",
+      "stlSha256": "17a56c545f7a287a7085b240b536ef4821832a6f51e191ef0812dfc9256b12df",
+      "failures": []
+    },
+    {
+      "id": "foot-recess",
+      "geometryKind": "solid",
+      "stlSha256": "532b379ca3ae9bf86dda634cb431986d23d6de2fd61439ed3bf26699221bc092",
+      "failures": []
+    },
+    {
+      "id": "formed-gusset",
+      "geometryKind": "solid",
+      "stlSha256": "1d70f82c18aa2ac79d21b3757fd6c403dc09db24b0725e2cfd43a7c24047886b",
+      "failures": []
+    },
+    {
+      "id": "frame-and-panel",
+      "geometryKind": "solid",
+      "stlSha256": "063fe40e23260c0fae0b5ad715ddc2ff5a12ee986d668995435dba7570b5a2cb",
+      "failures": []
+    },
+    {
+      "id": "freeform-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "957d1f4a50a253c4a4f77591c49e681c2d19e682d52c77a9ff1bf48c454b02f4",
+      "failures": []
+    },
+    {
+      "id": "friction-fit",
+      "geometryKind": "solid",
+      "stlSha256": "74f249ad9de3769baf9f974051fde6e254216c7d9e8f595ccb519878f3f85500",
+      "failures": []
+    },
+    {
+      "id": "friction-fit-lid",
+      "geometryKind": "solid",
+      "stlSha256": "680c898ed0fe76dfa14c3678dac64012ce3dfc1cd70fb7d11ddf2d5f063200d6",
+      "failures": []
+    },
+    {
+      "id": "friction-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "27cb4c0b7c7de55c0ab02c576a940cec0915182afb469e6f087e9c1e9958e493",
+      "failures": []
+    },
+    {
+      "id": "frieze",
+      "geometryKind": "solid",
+      "stlSha256": "eb3e732842587f2ff05d7f05dd884341ad43e93690200640403a9ee5749fe87e",
+      "failures": []
+    },
+    {
+      "id": "frustum",
+      "geometryKind": "solid",
+      "stlSha256": "c5d9ec012e28e2ce1a9b9294372b175611deae21b2b25f2a7c63f46ce5c9ecd9",
+      "failures": []
+    },
+    {
+      "id": "fuzzy-skin",
+      "geometryKind": "solid",
+      "stlSha256": "7b3048cbbfa8ca00bf6d183992d43a61bc0fcc4466e624089c2fb620804e4eda",
+      "failures": []
+    },
+    {
+      "id": "gallery",
+      "geometryKind": "solid",
+      "stlSha256": "fea1b38d3cf41ec91696d9485065a9330f22264ebfd4a754aee6cb6be807428e",
+      "failures": []
+    },
+    {
+      "id": "gasket-groove",
+      "geometryKind": "solid",
+      "stlSha256": "e1a23f4ed31c4a7c5b772b7db245165f68ddac4a688976ca7feb27cc6f8217bc",
+      "failures": []
+    },
+    {
+      "id": "gasket-groove-enclosure",
+      "geometryKind": "solid",
+      "stlSha256": "ae15e3cc8e2936dbc924e3caef660d408128063fb0f17e80ad98553ea5c83cf9",
+      "failures": []
+    },
+    {
+      "id": "gate-vestige",
+      "geometryKind": "solid",
+      "stlSha256": "36fe53c83852d8020e3fb3fad521f340c9cebcf6551a651245482483e938bca6",
+      "failures": []
+    },
+    {
+      "id": "gear-outline-2d",
+      "geometryKind": "solid",
+      "stlSha256": "6ac2cf3e7284ce8dd76e88791baf78f78f4a34ae014471f679446afefe70bd0e",
+      "failures": []
+    },
+    {
+      "id": "geneva-drive",
+      "geometryKind": "solid",
+      "stlSha256": "9295a4355bfefd9d4506a61664614ad0fb2439d60a9a10189a29b3dc3dd58d97",
+      "failures": []
+    },
+    {
+      "id": "geodesic-dome",
+      "geometryKind": "solid",
+      "stlSha256": "f5de9abc5dd5d9732dec328e478b22d36a2cf03fdadc5b7441638ef05b6d72d6",
+      "failures": []
+    },
+    {
+      "id": "geodesic-sphere",
+      "geometryKind": "solid",
+      "stlSha256": "cb4b5d2a4a33c0b2ca4553f968cfefb18de8b25ff6502bb199c587316061f015",
+      "failures": []
+    },
+    {
+      "id": "gib-head-key",
+      "geometryKind": "solid",
+      "stlSha256": "87d2970888a2e953387a1b7dea1b0752a5adf43e963101f11ce95d435c55fc57",
+      "failures": []
+    },
+    {
+      "id": "grab-bar",
+      "geometryKind": "solid",
+      "stlSha256": "526dba1e49396909a9412454f4337773c30ad1e54f267ea4dcb0c7db647b47c3",
+      "failures": []
+    },
+    {
+      "id": "greek-cross",
+      "geometryKind": "solid",
+      "stlSha256": "3cceb6c91a11c9b390350fe9dd634f5230c511221c92b15846b7f9a386e6ece2",
+      "failures": []
+    },
+    {
+      "id": "grid-infill",
+      "geometryKind": "solid",
+      "stlSha256": "6a575c084678db0fb0f881f6b1b4d7f9233e648b2ca4b761ae9dc8819b4cc9bc",
+      "failures": []
+    },
+    {
+      "id": "grid-support",
+      "geometryKind": "solid",
+      "stlSha256": "0db1222cc6f9b16dd14eee2d25d14bddb28b5001269e0613f80b14c4b83dd34e",
+      "failures": []
+    },
+    {
+      "id": "grip-zone",
+      "geometryKind": "solid",
+      "stlSha256": "b1b86b7e0c61de8510beff46730822aca2c0d5a705fcd2fb6fea760337a56c5a",
+      "failures": []
+    },
+    {
+      "id": "groin-vault",
+      "geometryKind": "solid",
+      "stlSha256": "fdf7e1fc23278c9f90db087a82aaa090d5e4b68abd1164ead13353ad7b5ece6e",
+      "failures": []
+    },
+    {
+      "id": "grommet",
+      "geometryKind": "solid",
+      "stlSha256": "5cafaae7078c85fa26ec98af806e423a49066d993b23c5d3ea0b8e8c7a9dc903",
+      "failures": []
+    },
+    {
+      "id": "grommet-hole",
+      "geometryKind": "solid",
+      "stlSha256": "0685a41befc1a7388df3ce1c542fbda74fae75dc3863e2a8295241e02d38111b",
+      "failures": []
+    },
+    {
+      "id": "groove",
+      "geometryKind": "solid",
+      "stlSha256": "08b7edd9104c40eb72e47558bd509e9b52561a3c4a9836d4b69631eede723cf5",
+      "failures": []
+    },
+    {
+      "id": "guilloche",
+      "geometryKind": "solid",
+      "stlSha256": "6350dae3c9af97dc8a2903bda672210fbbc7171565eb3fc633610c465c99d7c4",
+      "failures": []
+    },
+    {
+      "id": "gusset",
+      "geometryKind": "solid",
+      "stlSha256": "90d83dc5c1b42354d3e7702bfd0b21568b89cf501deb3980a2648fbb8e4c2db7",
+      "failures": []
+    },
+    {
+      "id": "gusset-molded",
+      "geometryKind": "solid",
+      "stlSha256": "150f0fd73c37c9eb0a6d96309bf96dbe3389c26cddc38c8f1809c54aa9fd0cd5",
+      "failures": []
+    },
+    {
+      "id": "gyroid",
+      "geometryKind": "open-surface",
+      "stlSha256": "2e1a9728480e1826e3dffd17d328672589a55a1e0d7b0f45ac7dac8226a2b33f",
+      "failures": []
+    },
+    {
+      "id": "gyroid-infill",
+      "geometryKind": "solid",
+      "stlSha256": "07bf0f5a544f69f638bf2eb2e6b626741af18cac20a2129f0b9b823b56f35d32",
+      "failures": []
+    },
+    {
+      "id": "gyroid-lattice",
+      "geometryKind": "solid",
+      "stlSha256": "5e41f0c1f28625e85ec82dc638d5faa18317dfadfad757536d90918356fce34b",
+      "failures": []
+    },
+    {
+      "id": "h-section",
+      "geometryKind": "solid",
+      "stlSha256": "e8fba69ad203c07d0f1e1a697228dc910d3f24a5848e7d117b085ba88a475562",
+      "failures": []
+    },
+    {
+      "id": "hairpin-leg",
+      "geometryKind": "solid",
+      "stlSha256": "e50b4e9e6e32bf15dd8b0543a136ec5d347d3581319a983ea914c71c756cfa73",
+      "failures": []
+    },
+    {
+      "id": "half-blind-dovetail-joint",
+      "geometryKind": "solid",
+      "stlSha256": "f25008b40509710e45d83d4e11d875d564f35f2918d396d2f9c240e9d3164809",
+      "failures": []
+    },
+    {
+      "id": "half-bullnose",
+      "geometryKind": "solid",
+      "stlSha256": "e083bfbaf1381b029feff19319ad8aeba18c3181d1e7dc77aa40ca38ae6a73f8",
+      "failures": []
+    },
+    {
+      "id": "half-lap-joint",
+      "geometryKind": "solid",
+      "stlSha256": "3a2ed4bf4c3983ce9e9fc19bafa9b78ead5cb4370fbe5ed13ddcb6025974ce9c",
+      "failures": []
+    },
+    {
+      "id": "half-round-bar",
+      "geometryKind": "solid",
+      "stlSha256": "f3a7b823d81715fa0b0b888992699f98ff667dc3d07458834f11838db6bd7cf4",
+      "failures": []
+    },
+    {
+      "id": "half-shear",
+      "geometryKind": "solid",
+      "stlSha256": "318637783d81d3ac427f03c410e959526e8cad6c811c75d5d22037fde3eedbbf",
+      "failures": []
+    },
+    {
+      "id": "hammered-texture",
+      "geometryKind": "solid",
+      "stlSha256": "d51c52a5674ea969549efa6f0f9c473d660fc505c375a216b7dd5d137d50195d",
+      "failures": []
+    },
+    {
+      "id": "hanging-hole",
+      "geometryKind": "solid",
+      "stlSha256": "492fb8abb78d43689b0991014d2a7a0d60b4d3f5223bed723d4d59971c235997",
+      "failures": []
+    },
+    {
+      "id": "hat-section",
+      "geometryKind": "solid",
+      "stlSha256": "e2722898a91a3d50be0245c716aabfbb1649d5b282f1df6852dc886eb4fb2c1d",
+      "failures": []
+    },
+    {
+      "id": "head-setting",
+      "geometryKind": "solid",
+      "stlSha256": "5f11eb64259f4244aa5cad8e5cd723b3746041033ff8bc0bbe13dfa77d5aa1d3",
+      "failures": []
+    },
+    {
+      "id": "heart",
+      "geometryKind": "solid",
+      "stlSha256": "75ee7be39b3b9caf9b19d683de1e5f833745e9743b0c896b44d12b76084671a5",
+      "failures": []
+    },
+    {
+      "id": "heat-set-insert",
+      "geometryKind": "solid",
+      "stlSha256": "aacb9747b2b3fea13622d9c3ae3863b4326943cb1ecdb9e8a973549bc0f12c00",
+      "failures": []
+    },
+    {
+      "id": "heat-set-insert-boss",
+      "geometryKind": "solid",
+      "stlSha256": "d9d097b86182f8491cc203cf9bddcb9c683e35c87fe26b96a10322a8366e8938",
+      "failures": []
+    },
+    {
+      "id": "heat-set-insert-hole",
+      "geometryKind": "solid",
+      "stlSha256": "3b3b4d20b48f5ad5341768258cb983bff994d4ad564ec82d9dacc4894ad07b79",
+      "failures": []
+    },
+    {
+      "id": "heat-stake",
+      "geometryKind": "solid",
+      "stlSha256": "05d9728d942120d2edd0d3acdfcf92eeda65ca576110b51a68b51281ecb67b49",
+      "failures": []
+    },
+    {
+      "id": "helical-coil",
+      "geometryKind": "solid",
+      "stlSha256": "f2ab497222e5abbc384811242959b58cc214ddc14c7f16c42972b35c9d865bf4",
+      "failures": []
+    },
+    {
+      "id": "helical-gear",
+      "geometryKind": "solid",
+      "stlSha256": "a9f15805e0bcad0a0498892011c826c3f37e8e579082673ffca9730d133eeead",
+      "failures": []
+    },
+    {
+      "id": "helical-insert",
+      "geometryKind": "solid",
+      "stlSha256": "2095b728617c10aa6e7e5f8188c4962180d8d2c9cc63f2f69f7e9f2e41faa5c2",
+      "failures": []
+    },
+    {
+      "id": "helical-sweep",
+      "geometryKind": "solid",
+      "stlSha256": "998fbfeed084275f90420cb7d939961db047271f46aef62a5d6b0f9334b01403",
+      "failures": []
+    },
+    {
+      "id": "helicoid",
+      "geometryKind": "open-surface",
+      "stlSha256": "98b4869f14ffd201a4d129ebb13f1ee377a1c404a32fbf197cc5271792a3dffe",
+      "failures": []
+    },
+    {
+      "id": "helix",
+      "geometryKind": "solid",
+      "stlSha256": "8af66b96a9ad0b633308074e5fd4701605099bda8981adc6e1d5ad683e3fcacf",
+      "failures": []
+    },
+    {
+      "id": "hemisphere",
+      "geometryKind": "solid",
+      "stlSha256": "a516ea47bc42733719e647fe4ad8fee42611af2eb319687b9d0225f03f24e5f0",
+      "failures": []
+    },
+    {
+      "id": "hemmed-edge",
+      "geometryKind": "solid",
+      "stlSha256": "a72095499c4690e8cfc09250ae2420436a64190116a610c4e1a4458084f3576e",
+      "failures": []
+    },
+    {
+      "id": "heptagon",
+      "geometryKind": "solid",
+      "stlSha256": "c3d3f1376c2555f4331398aa838ee8e3351a6406e5e53deb6f6888f825c314e7",
+      "failures": []
+    },
+    {
+      "id": "herringbone-gear",
+      "geometryKind": "solid",
+      "stlSha256": "e000cfd09748a023a0d48d2fab38d27af46db6a65aaefb8f2e8d775145f5c3a6",
+      "failures": []
+    },
+    {
+      "id": "herringbone-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "1dfec20cc726dac9783c5ffd985bc2ed4a2b1617f0d599d8d48e0396cc21dcbd",
+      "failures": []
+    },
+    {
+      "id": "hex-head-bolt",
+      "geometryKind": "solid",
+      "stlSha256": "611335f216a142584d37fafa1cdc15cd2972a09251e4a09f42d080abc250cc70",
+      "failures": []
+    },
+    {
+      "id": "hex-nut",
+      "geometryKind": "solid",
+      "stlSha256": "a33c1697b94f3b531d41b3afe41daf41f75bf618e25a174b711d49d60c366aed",
+      "failures": []
+    },
+    {
+      "id": "hex-shaft",
+      "geometryKind": "solid",
+      "stlSha256": "555671005fd264b179536088ab3e98eeeecf2caa0d9b1308775abbd7412a5830",
+      "failures": []
+    },
+    {
+      "id": "hex-socket-drive",
+      "geometryKind": "solid",
+      "stlSha256": "396c7743287fc2bc294b360cdcdb7f7d9eb5db264f730e211a1c689c5e167aba",
+      "failures": []
+    },
+    {
+      "id": "hexagon",
+      "geometryKind": "solid",
+      "stlSha256": "56648a90658b7de6e55b395666d1ebeed5188d555dac7f4570931c5ccd11ee5b",
+      "failures": []
+    },
+    {
+      "id": "hexagonal-bar",
+      "geometryKind": "solid",
+      "stlSha256": "103419502385dbbb217582bce9d0eeaa432e4236a1cca56808180c8096c1b589",
+      "failures": []
+    },
+    {
+      "id": "hexagonal-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "0e27230ffd27ed22892abcb4895f94b9bf363f8bd6a8a9bc62008ba2e72912f7",
+      "failures": []
+    },
+    {
+      "id": "hexagonal-prism",
+      "geometryKind": "solid",
+      "stlSha256": "11221dad7cf3a8e0001a475b804207005ffd3765b8971af6f92aa2a9a95a3e0f",
+      "failures": []
+    },
+    {
+      "id": "hexagram",
+      "geometryKind": "solid",
+      "stlSha256": "c9e608957792ccc760379128f12be39e76b14b7beebcacb0c6e026ebcff04b60",
+      "failures": []
+    },
+    {
+      "id": "hexahedron",
+      "geometryKind": "solid",
+      "stlSha256": "31dbee4051dfa0fd25436c391d27bdf9cb1998ca1bae9300ff3132bfb1811133",
+      "failures": []
+    },
+    {
+      "id": "hexalobular-drive",
+      "geometryKind": "solid",
+      "stlSha256": "88e55962d821af8900359cc96fb9b02f709bbe0fc2b534eda8eb629121c93321",
+      "failures": []
+    },
+    {
+      "id": "hinged-lid",
+      "geometryKind": "solid",
+      "stlSha256": "02b6227ba82f377e5079796a0a87eff3f41efe835dc8b4a9e1ce96c90656ef50",
+      "failures": []
+    },
+    {
+      "id": "hitch-pin",
+      "geometryKind": "solid",
+      "stlSha256": "712e03fd3d5f2835cd0c0d92748f4e6cfc52da1541a1e8aca3d908c658601f8b",
+      "failures": []
+    },
+    {
+      "id": "hobnail-texture",
+      "geometryKind": "solid",
+      "stlSha256": "6e43f3246336539d00b09fa8cc69d90c51aa246885008e6de681a5a705621bb1",
+      "failures": []
+    },
+    {
+      "id": "hole-grid",
+      "geometryKind": "solid",
+      "stlSha256": "317f88052255d9493f0d77df32bbf5cbfb169084c986798f9ddbb8ec432da884",
+      "failures": []
+    },
+    {
+      "id": "hole-through-hole",
+      "geometryKind": "solid",
+      "stlSha256": "e9bb7bde25438b680eb51360aee479b719db3bfdb9911427e697378740edd173",
+      "failures": []
+    },
+    {
+      "id": "hollow-shaft",
+      "geometryKind": "solid",
+      "stlSha256": "b4e08dc4202852e3141379d4d9dc951f990bbacf412d8ae54054aeac65e3e18f",
+      "failures": []
+    },
+    {
+      "id": "honed-bore",
+      "geometryKind": "solid",
+      "stlSha256": "1f4461b7c1dd1951ef14aa3e8bd7c7fd2182f753c2427eed2f75832a1435cd68",
+      "failures": []
+    },
+    {
+      "id": "honeycomb-infill",
+      "geometryKind": "solid",
+      "stlSha256": "705de3f71806814c586f5bbbbb04c683a8911b9a321e54c94eebaffaf047d7b6",
+      "failures": []
+    },
+    {
+      "id": "honeycomb-lattice",
+      "geometryKind": "solid",
+      "stlSha256": "5febcd3fc779c112db52a2d1d90187a1c06b0875673e9ac2486f36c9a5a77a44",
+      "failures": []
+    },
+    {
+      "id": "honeycomb-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "cc8bfee02b05fbdc64d04910b04aaf28d12fba0f7deb3edd8e6148a5fa7d8fbd",
+      "failures": []
+    },
+    {
+      "id": "honeycomb-texture",
+      "geometryKind": "solid",
+      "stlSha256": "8117d13bf4f531d04685f93f53db9b39b00cf345cce42de4b077bb5eb50053c8",
+      "failures": []
+    },
+    {
+      "id": "horseshoe-arch",
+      "geometryKind": "solid",
+      "stlSha256": "462581505be649828e6fea764f0a22b3e8509fe3a6b71336b75ca8da528ada06",
+      "failures": []
+    },
+    {
+      "id": "hub",
+      "geometryKind": "solid",
+      "stlSha256": "004ce76880bdd77987462af89588b3720583129492581e1e7d7595eed6ddd89f",
+      "failures": []
+    },
+    {
+      "id": "hyperboloid",
+      "geometryKind": "solid",
+      "stlSha256": "31018ffc83051348738db2ff3cc06a38557ec14c9aaa2c57b91ff8703a1241e9",
+      "failures": []
+    },
+    {
+      "id": "hyperboloid-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "1d934873b72f6e84f586b94582510c35ff74c1ad08a927566309328057235720",
+      "failures": []
+    },
+    {
+      "id": "i-section",
+      "geometryKind": "solid",
+      "stlSha256": "287a19da0b848e31d1f642745dc2bec0e9176b6631458d32df1f5c6fa34878a1",
+      "failures": []
+    },
+    {
+      "id": "icosahedron",
+      "geometryKind": "solid",
+      "stlSha256": "4d732bb1f47ef78a36d6a4de83148c350410d5e0a8df314bfb40589d39e4b6bc",
+      "failures": []
+    },
+    {
+      "id": "icosidodecahedron",
+      "geometryKind": "solid",
+      "stlSha256": "03516a7b6fc370a4a34c0f0e1b00938696d2dca6effb15e9791c84165803ab4a",
+      "failures": []
+    },
+    {
+      "id": "idler-pulley",
+      "geometryKind": "solid",
+      "stlSha256": "6f4ef67f2464648b965b160aa554aef60b0121dc3a2f5888bb8c3ff9ca530d87",
+      "failures": []
+    },
+    {
+      "id": "inflate",
+      "geometryKind": "solid",
+      "stlSha256": "4ee38f87cbe34d4154c63c548f8f183878d36acc445961f35af5b93289ee5510",
+      "failures": []
+    },
+    {
+      "id": "inflated-form",
+      "geometryKind": "solid",
+      "stlSha256": "60b4c2b4e2bfefcc901536830c5f7c4c32eef5764ad41adad2f9968b4f301b9a",
+      "failures": []
+    },
+    {
+      "id": "insert-molding",
+      "geometryKind": "solid",
+      "stlSha256": "3a2e3694e3655704a52fa46ce8ab1f28eb0993e286995a6437efb07b88427e0a",
+      "failures": []
+    },
+    {
+      "id": "inset",
+      "geometryKind": "solid",
+      "stlSha256": "13741235a6d03e7b02abb26b76f69c32ddfba16e4a4f3ab324e9035be30f68c6",
+      "failures": []
+    },
+    {
+      "id": "inside-corner-radius",
+      "geometryKind": "solid",
+      "stlSha256": "c89df45b72328feed59cba8c7889fe5dcc5530815cb5dc5183d643101ad4b3ff",
+      "failures": []
+    },
+    {
+      "id": "interlocking-tabs",
+      "geometryKind": "solid",
+      "stlSha256": "60d04dee3e830d45c6ecf3cb8b8a526a9abe770944f5a1ebecdd7b5e7c4a8cbe",
+      "failures": []
+    },
+    {
+      "id": "internal-gear",
+      "geometryKind": "solid",
+      "stlSha256": "ef7e7ce39b3bb843a70616030cfd4b119fea26587a596230cbc2eff41de2ea6a",
+      "failures": []
+    },
+    {
+      "id": "internal-retaining-ring",
+      "geometryKind": "solid",
+      "stlSha256": "f4bbf2856db869eb61f9fe60adf5e5a7bcda3031f0ee5ed40f233bcdedcc1140",
+      "failures": []
+    },
+    {
+      "id": "internal-thread",
+      "geometryKind": "solid",
+      "stlSha256": "57cc172c7bab8feaeb0ae7fc76a1502ab7d452f6080168b7b11ed73df33248e5",
+      "failures": []
+    },
+    {
+      "id": "involute-spline",
+      "geometryKind": "solid",
+      "stlSha256": "137ca9313ecb082f8c804ae1432a187b51918c1c8f97654a2bc404e953a442d3",
+      "failures": []
+    },
+    {
+      "id": "irregular-polygon",
+      "geometryKind": "solid",
+      "stlSha256": "779b753e3e15234c32253372babcd0100a620751eb72a08a71db1dcaa177c361",
+      "failures": []
+    },
+    {
+      "id": "isosceles-trapezoid",
+      "geometryKind": "solid",
+      "stlSha256": "bf852c169cdb4b0db6754c3f8c8308db3871778354a1b010819cb09128a1951b",
+      "failures": []
+    },
+    {
+      "id": "isosceles-triangle",
+      "geometryKind": "solid",
+      "stlSha256": "aebc39f31d27ae3cacfbaae9ee1e622b38d90ab870204e230c63f951e72cfbac",
+      "failures": []
+    },
+    {
+      "id": "j-groove-weld",
+      "geometryKind": "solid",
+      "stlSha256": "eaf95903da2682eac9e2b04dd7ca1ea03e4e2adf5b965cd06ad0996c88e5a42c",
+      "failures": []
+    },
+    {
+      "id": "jam-nut",
+      "geometryKind": "solid",
+      "stlSha256": "45fb2f2553e7cd2dd2c241bbb75a7d02e678a8e4007a2767b569feada75c75a3",
+      "failures": []
+    },
+    {
+      "id": "jaw-coupling",
+      "geometryKind": "solid",
+      "stlSha256": "eaa3724905dc7409aee72ee3d2f4bdc50bdcfa9b404568e3825367e65a49d1a8",
+      "failures": []
+    },
+    {
+      "id": "jog",
+      "geometryKind": "solid",
+      "stlSha256": "2dfb19ee5842b2718b4f0da476faf303f71fc5832c77d197b0696f2d5951a438",
+      "failures": []
+    },
+    {
+      "id": "jump-ring",
+      "geometryKind": "solid",
+      "stlSha256": "d6e623b90d755fbb1426afac37a6f25131b185e0cd6cd76e65158be4079bf138",
+      "failures": []
+    },
+    {
+      "id": "kerf",
+      "geometryKind": "solid",
+      "stlSha256": "639f2bbc97584e1ec7d715c076b73606c89f73c228d85856db07d6c99b25c3c9",
+      "failures": []
+    },
+    {
+      "id": "kerf-bending-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "fc56e876f494fb215b28af4221462b70e1744a36bd1ef4e8068ec8c6b8ece956",
+      "failures": []
+    },
+    {
+      "id": "keyed-corner",
+      "geometryKind": "solid",
+      "stlSha256": "cb2962a6e92bfdabc98b949475038edca32f822424956ca38551b1c6a5203afb",
+      "failures": []
+    },
+    {
+      "id": "keyed-fit",
+      "geometryKind": "solid",
+      "stlSha256": "999117b5838f86f96010fe9575c1e158f501948898c9fc013de25cac3ee9278f",
+      "failures": []
+    },
+    {
+      "id": "keyhole-shape",
+      "geometryKind": "solid",
+      "stlSha256": "fb10d11baadbfc9ce404fc45aca39cd72223af3e284c4fbf092ea1298dadbbbc",
+      "failures": []
+    },
+    {
+      "id": "keyhole-slot",
+      "geometryKind": "solid",
+      "stlSha256": "a824a9d626f83b7b8e4bed7b0598803bcde012c6287b1d047a5c1d6df7618f89",
+      "failures": []
+    },
+    {
+      "id": "keyseat",
+      "geometryKind": "solid",
+      "stlSha256": "6fa51bcfc5b60540c2729c74d4a96c7f4e76d454dfcc5dba160171cc9544e070",
+      "failures": []
+    },
+    {
+      "id": "keystone",
+      "geometryKind": "solid",
+      "stlSha256": "e8068152628ed5dff0401e5ba1d0fe22a37a5f7c682a2653bd1565ff1f32c2fe",
+      "failures": []
+    },
+    {
+      "id": "keyway",
+      "geometryKind": "solid",
+      "stlSha256": "5e9338f0837da5a1a162a318760cd6a13ef2fa1f8104aa32be3cc9849ef2cecb",
+      "failures": []
+    },
+    {
+      "id": "kinetic-panel",
+      "geometryKind": "solid",
+      "stlSha256": "41877e09dffb20edaf20864750f9f93a37644925712c4dab9b08245e0d8a9e99",
+      "failures": []
+    },
+    {
+      "id": "kite",
+      "geometryKind": "solid",
+      "stlSha256": "52d083101fd03cd9e70d913f82cec99cf421e99816c88d2b8641269dfca1fab1",
+      "failures": []
+    },
+    {
+      "id": "knife-edge",
+      "geometryKind": "solid",
+      "stlSha256": "b457c91471c3ac0727dfa2d74ae17b3f25e3b3f6910279deb6f68ea384a3704b",
+      "failures": []
+    },
+    {
+      "id": "knife-edge-band",
+      "geometryKind": "solid",
+      "stlSha256": "0bf7007b7a58eff5689861aa01d694f3ef6a9bbd15904ec69d44a2a6d6ec0855",
+      "failures": []
+    },
+    {
+      "id": "knit-line",
+      "geometryKind": "solid",
+      "stlSha256": "535754adc0cfa71165b41a682d5043a5882bacc6c11106af35085286dcce64bc",
+      "failures": []
+    },
+    {
+      "id": "knockout",
+      "geometryKind": "solid",
+      "stlSha256": "2f581566de0521bc199048f70b9e9120b07f8d02cb64a05865ebdc4ac5191aa5",
+      "failures": []
+    },
+    {
+      "id": "knuckle-joint",
+      "geometryKind": "solid",
+      "stlSha256": "9c93bbe220588896dc90eb3a9e6d6fc5aa11c2cda617d302daa768089075df10",
+      "failures": []
+    },
+    {
+      "id": "knurled-knob",
+      "geometryKind": "solid",
+      "stlSha256": "e03688fdfaf22015925bbb3bfa4d54080805d1d5754cbf5e73d933df94663fd7",
+      "failures": []
+    },
+    {
+      "id": "knurled-nut",
+      "geometryKind": "solid",
+      "stlSha256": "e0fa66b77e633c9e8b5f04d4ad6b77f95a5a6637c81ecdc8a97a26612b89a7aa",
+      "failures": []
+    },
+    {
+      "id": "knurled-surface-turned",
+      "geometryKind": "solid",
+      "stlSha256": "405c9b87a84756e03a9696a12953d6e951482da5f19ac0bc4c91ef7de40c8baf",
+      "failures": []
+    },
+    {
+      "id": "l-handle",
+      "geometryKind": "solid",
+      "stlSha256": "f8cb4808859c8e83df3bc13507701a7f63acd1a3dc6d837ec1a60d0f5c241b49",
+      "failures": []
+    },
+    {
+      "id": "label-recess-enclosure-features",
+      "geometryKind": "solid",
+      "stlSha256": "fb96eb8462c9154fe13693efd2bbd768ee073d7504b2c8b69f6edd7560f755c7",
+      "failures": []
+    },
+    {
+      "id": "label-recess-recesses",
+      "geometryKind": "solid",
+      "stlSha256": "dbb666a01636bfa4a61de85382a11e00e0555837ecb92f09fd6468c62f51692e",
+      "failures": []
+    },
+    {
+      "id": "lance",
+      "geometryKind": "solid",
+      "stlSha256": "78ec3a67ab392e4164a499aca104996e8bb8c3f0bb315fd99b0fd4997dcd341e",
+      "failures": []
+    },
+    {
+      "id": "lancet-arch",
+      "geometryKind": "solid",
+      "stlSha256": "97d377befddcaddd9cf4cd206f671e023c141f4904943aebc368ef18c982480e",
+      "failures": []
+    },
+    {
+      "id": "lanyard-hole",
+      "geometryKind": "solid",
+      "stlSha256": "492fb8abb78d43689b0991014d2a7a0d60b4d3f5223bed723d4d59971c235997",
+      "failures": []
+    },
+    {
+      "id": "lap-joint-weld",
+      "geometryKind": "solid",
+      "stlSha256": "7096b47ec9ba0a22ac92ba3e5b2b26ce1a2d7c12b13bc80c494e17da3e8848ed",
+      "failures": []
+    },
+    {
+      "id": "latch",
+      "geometryKind": "solid",
+      "stlSha256": "f36bfb8a781903b14374107a9a0246bbd91a819929b6bdb0f51f4e571fd0abaf",
+      "failures": []
+    },
+    {
+      "id": "latin-cross",
+      "geometryKind": "solid",
+      "stlSha256": "b80c2bf0505e1fff04bea8988038c0f1237b17770f83185ef3c446ca4ee3dda1",
+      "failures": []
+    },
+    {
+      "id": "lattice-deformation",
+      "geometryKind": "solid",
+      "stlSha256": "73081ab4f2dc7b359eccd289ae817e540314f70a488d89819be114aaa19d282c",
+      "failures": []
+    },
+    {
+      "id": "layer-line-orientation",
+      "geometryKind": "solid",
+      "stlSha256": "9e03bd6462b9ee697a8ecab5e553e7595193b55315dfa84bc9a0a8c5c43c3b57",
+      "failures": []
+    },
+    {
+      "id": "lead-in-groove",
+      "geometryKind": "solid",
+      "stlSha256": "4868c47a64c52812f5ea4b2d2aac8162ffaeec7e5e4714dc0656e645dc48e781",
+      "failures": []
+    },
+    {
+      "id": "leaf-form",
+      "geometryKind": "solid",
+      "stlSha256": "3e5f8c50bca0eff575ebce61b513d4c3246cb7ee2d21b53a6960b71729faf4b4",
+      "failures": []
+    },
+    {
+      "id": "leaf-spring",
+      "geometryKind": "solid",
+      "stlSha256": "ba5e9ff6933d05a03caa3f18cc5c603e3b6a58640c96d99f9e66955299bad02a",
+      "failures": []
+    },
+    {
+      "id": "leather-grain",
+      "geometryKind": "solid",
+      "stlSha256": "5d5c7cbef3921526b72a384c91823b663dd35aed37111e20aeba67fea38f2841",
+      "failures": []
+    },
+    {
+      "id": "led-window",
+      "geometryKind": "solid",
+      "stlSha256": "a95dc2725befa0c24b6b408415268f7677f52971726366e2ff9632ef0e64b6d8",
+      "failures": []
+    },
+    {
+      "id": "ledge",
+      "geometryKind": "solid",
+      "stlSha256": "f00af72f17feb539629a223b95475f082ba381a878818458e440d6c1871e0a8a",
+      "failures": []
+    },
+    {
+      "id": "left-hand-thread",
+      "geometryKind": "solid",
+      "stlSha256": "cb088ef0945ddd2c3f2cd2869e1f9e7bb606af7ef85a3b26e3b029b9adf30f79",
+      "failures": []
+    },
+    {
+      "id": "lens",
+      "geometryKind": "solid",
+      "stlSha256": "567fbff66e86dae1c907b80291c4ab532cc56f86ca4e5fe910678330522503a5",
+      "failures": []
+    },
+    {
+      "id": "leveling-foot",
+      "geometryKind": "solid",
+      "stlSha256": "db7fcb6da716de6b9f641e4c198b952b5b21749dca27a2d0f77766fa90229b2e",
+      "failures": []
+    },
+    {
+      "id": "lever-handle",
+      "geometryKind": "solid",
+      "stlSha256": "e771886667f88242a598a8fc2b03700254796775248fc8f4e953156fb31dda0a",
+      "failures": []
+    },
+    {
+      "id": "lifter",
+      "geometryKind": "solid",
+      "stlSha256": "096920861a9c4946bc5bfde1474ee42f7b516525c7d113ef4b4835385eab46c6",
+      "failures": []
+    },
+    {
+      "id": "light-pipe",
+      "geometryKind": "solid",
+      "stlSha256": "2f3f22fe04b2666ff82931cafe6a4b554e3b97167f8695103c002a2d30949ccf",
+      "failures": []
+    },
+    {
+      "id": "lightening-hole",
+      "geometryKind": "solid",
+      "stlSha256": "e6a988e31b1a70e5614ded07f07a069dea161b28730534f0e4da7339d6d3d20f",
+      "failures": []
+    },
+    {
+      "id": "line-texture",
+      "geometryKind": "solid",
+      "stlSha256": "e4620b5335e56724631b4daa5a0e58e5311562b82e512bc28ca7a7786a77477c",
+      "failures": []
+    },
+    {
+      "id": "linear-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "ea0eaf56a91d9f892b801eaf75f91315e308ab1b07613cab2b35c5016f5c6322",
+      "failures": []
+    },
+    {
+      "id": "linear-rail-and-carriage",
+      "geometryKind": "solid",
+      "stlSha256": "21101d2d2f48368f2b49a80651c3af79c3fdd631a3656eef2b9e3a48ca56aa06",
+      "failures": []
+    },
+    {
+      "id": "lintel",
+      "geometryKind": "solid",
+      "stlSha256": "d51f3a9a8717294a8d27c2e328314a6ff576eacef3010118faa170d5ab588c26",
+      "failures": []
+    },
+    {
+      "id": "lip",
+      "geometryKind": "solid",
+      "stlSha256": "116595ab2bf50bf408fa9bd1bec7bcb47be052150fccfecc3c41e7e264d83c2e",
+      "failures": []
+    },
+    {
+      "id": "lip-and-groove-joint",
+      "geometryKind": "solid",
+      "stlSha256": "182b34db65f956659c5e01227bbb648f5370a60d9ca45c34e73a3e16415529ab",
+      "failures": []
+    },
+    {
+      "id": "lipped-channel",
+      "geometryKind": "solid",
+      "stlSha256": "0a87b3c086f4c510d8352e60330b64dad1c5a5a7816af37a62aabf8140766b57",
+      "failures": []
+    },
+    {
+      "id": "lipped-edge",
+      "geometryKind": "solid",
+      "stlSha256": "41f09d208de933bc96ab55d0e5d1a74e906ecc8e1c54d1ef08a78bb1e7b12e8e",
+      "failures": []
+    },
+    {
+      "id": "living-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "bbd433b5ba80fd242b5d5f62c84d715d4b4049a7825d59e0944e0ef3b257bd85",
+      "failures": []
+    },
+    {
+      "id": "lobed-knob",
+      "geometryKind": "solid",
+      "stlSha256": "daa75b38abeeeeeecc2ad0be3ba8a98407147fc3f877fd68b6fc7daa63b25e80",
+      "failures": []
+    },
+    {
+      "id": "lobed-shape",
+      "geometryKind": "solid",
+      "stlSha256": "8a451ead1860d8f102219ac35bdb41afa27b5d9178292daeb75c352d682ca355",
+      "failures": []
+    },
+    {
+      "id": "lobster-clasp",
+      "geometryKind": "solid",
+      "stlSha256": "17343d2fa1b9616c3c714f167a9ad0e6f5a8c71507ccaa0228182a50cd26bad3",
+      "failures": []
+    },
+    {
+      "id": "locating-pin",
+      "geometryKind": "solid",
+      "stlSha256": "12b5760b159035c3a5131119c9e401455bd324ef59a951882d89ae84668e8e57",
+      "failures": []
+    },
+    {
+      "id": "lock-seam",
+      "geometryKind": "solid",
+      "stlSha256": "192d905f47746e96ea1b409ccca7d37b041166291e9edd6cebda0165df7d13ba",
+      "failures": []
+    },
+    {
+      "id": "loft",
+      "geometryKind": "solid",
+      "stlSha256": "575f46294ccfc90dc74767d391041bf50f4acdb5e891fb791a88c03e51cf5a26",
+      "failures": []
+    },
+    {
+      "id": "lofted-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "71469d63e76bc3d11f65a8e635ae887e7f8b157a255b5ecb87a82ded7438c45b",
+      "failures": []
+    },
+    {
+      "id": "loose-tenon-joint",
+      "geometryKind": "solid",
+      "stlSha256": "835423e3b9b0b996bf50780c5d8c2d5c08d8298dc5522b60cc595715d613ed92",
+      "failures": []
+    },
+    {
+      "id": "louver",
+      "geometryKind": "solid",
+      "stlSha256": "a3d6012f10ba18b025adbfbbed09fff8056a8ca55675fbfdf946d452920f0355",
+      "failures": []
+    },
+    {
+      "id": "low-head-cap-screw",
+      "geometryKind": "solid",
+      "stlSha256": "b984fc208f777178d320348b2657c34c446edf1740a33ba1d56fd285303914de",
+      "failures": []
+    },
+    {
+      "id": "low-poly-faceted-solid",
+      "geometryKind": "solid",
+      "stlSha256": "416a71d03507707f9ef8b26e738d1c1be330d51c9140cbf01a0eeceb3001003f",
+      "failures": []
+    },
+    {
+      "id": "machine-screw",
+      "geometryKind": "solid",
+      "stlSha256": "6c29b394efa871701d06e12a1abfd67f7440e5b1ddd21a990a96b47e68a48c76",
+      "failures": []
+    },
+    {
+      "id": "magnet-pocket",
+      "geometryKind": "solid",
+      "stlSha256": "6528fb1db3f84b0a22fc3a8ea1ab03999c3b5df0bc0491252003907c3a1db06f",
+      "failures": []
+    },
+    {
+      "id": "magnetic-joint",
+      "geometryKind": "solid",
+      "stlSha256": "ce5f447aa06a07edc40e636a77bc301bc6d6912c20534cd57d2b3c71df005fa1",
+      "failures": []
+    },
+    {
+      "id": "melted-form",
+      "geometryKind": "solid",
+      "stlSha256": "e2c6f9c0c53af1ce403aab53b3fce35909eef01ef6a508484f81c46bf5d02204",
+      "failures": []
+    },
+    {
+      "id": "metric-thread",
+      "geometryKind": "solid",
+      "stlSha256": "f841f71d1a2050ea23983b6b14cb37d092b148834579d3b7bd2ac3c4a1a57934",
+      "failures": []
+    },
+    {
+      "id": "milgrain",
+      "geometryKind": "solid",
+      "stlSha256": "2fe54fac48b131f7ec2ca7abac142d09afc6fff8cb990008c038e9f2737e440e",
+      "failures": []
+    },
+    {
+      "id": "milled-slot",
+      "geometryKind": "solid",
+      "stlSha256": "45ae418054f0975263ff638768d9e47724be3befbd2aff05e1031228d4669b28",
+      "failures": []
+    },
+    {
+      "id": "milled-step",
+      "geometryKind": "solid",
+      "stlSha256": "2827d969dc991a64d6b9c87204f6d7aa855d2b4d99e8fee7c1394a3d4692475f",
+      "failures": []
+    },
+    {
+      "id": "minimal-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "287db0686acca825beda5860013fdf2cdc58ba2a373b227a62ea876799f6d5e8",
+      "failures": []
+    },
+    {
+      "id": "mirror",
+      "geometryKind": "solid",
+      "stlSha256": "082947ebe634ce675ed15d5ef3be4be0a9980a904b2bd45a2b13bbaf98d9a314",
+      "failures": []
+    },
+    {
+      "id": "mirror-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "5dd2de88d736d836cf1171f1b17d9d160d2628bb8ebe3d2cb6f456306eadbbf0",
+      "failures": []
+    },
+    {
+      "id": "miter-flange",
+      "geometryKind": "solid",
+      "stlSha256": "79e75ca76435f84ef8e4fc1e155944073a5727fda3862e53bdee84b1454910c2",
+      "failures": []
+    },
+    {
+      "id": "miter-gear",
+      "geometryKind": "solid",
+      "stlSha256": "a3d7e0844291b4bc2d1e617c5f2598357212ebd53206e7d7bcd62aac2f35efe0",
+      "failures": []
+    },
+    {
+      "id": "miter-joint",
+      "geometryKind": "solid",
+      "stlSha256": "3007c0ba848f99318191213b2d3ebe2e22d7cdb8e526c0f34913b4e35438fa24",
+      "failures": []
+    },
+    {
+      "id": "mitered-corner",
+      "geometryKind": "solid",
+      "stlSha256": "e6bcc3d57a1dbd64b72ba8c5ac12ca70a70160e6c8a4caaf2fd7b1dc50d5c406",
+      "failures": []
+    },
+    {
+      "id": "mitered-edge",
+      "geometryKind": "solid",
+      "stlSha256": "2b525a9d14670103e67138ce5a0be890adec06be77b9cb3ca24a20a2ce7535a0",
+      "failures": []
+    },
+    {
+      "id": "mitered-half-lap",
+      "geometryKind": "solid",
+      "stlSha256": "67e79c87ec260879390f3f716ff2bfc331c85168fc5119b2d93a7b48100fbec9",
+      "failures": []
+    },
+    {
+      "id": "mobius-strip",
+      "geometryKind": "solid",
+      "stlSha256": "a28fc83976e1cf163231c2fb2fe4b844b1f8c43aee107a97aebc8b8ca4eead5a",
+      "failures": []
+    },
+    {
+      "id": "mold-texture",
+      "geometryKind": "solid",
+      "stlSha256": "b24b5754030f33fe8bcce305a41566f7d2835ff91867b9b4ed4083759dd2d428",
+      "failures": []
+    },
+    {
+      "id": "molded-undercut",
+      "geometryKind": "solid",
+      "stlSha256": "b4d4ad89349011f57a675afc25cd4c00bfe5f36796b524bb5bdadc6bca5655dc",
+      "failures": []
+    },
+    {
+      "id": "morph",
+      "geometryKind": "solid",
+      "stlSha256": "603f6e12d953213ab80cd52ef96d173098002691bfb0e592fff721c0f41077c1",
+      "failures": []
+    },
+    {
+      "id": "mortise-and-tenon-joint",
+      "geometryKind": "solid",
+      "stlSha256": "6222c88b86d4a087c71e5dfb404817e9b4e5de6f04653378d0d72d8842a7969e",
+      "failures": []
+    },
+    {
+      "id": "mounting-ear",
+      "geometryKind": "solid",
+      "stlSha256": "77ca45e14baf7df4378f437605662a0bd62a8362e55182f4b3bb571d8e59f195",
+      "failures": []
+    },
+    {
+      "id": "mounting-flange-enclosure",
+      "geometryKind": "solid",
+      "stlSha256": "63bf3eefa7579e29576e75417629955a1bf1a16e28051b2c0ca7f608fa95acf3",
+      "failures": []
+    },
+    {
+      "id": "mouse-ears",
+      "geometryKind": "solid",
+      "stlSha256": "f1d38c6d5b204c5955d4d0e75f5d29cdbf2f625391a340e5a51aa9b37ff6bc82",
+      "failures": []
+    },
+    {
+      "id": "mullion",
+      "geometryKind": "solid",
+      "stlSha256": "10c2b399d57382d4caf0bf6bb4bb6e0d6c199a8b49ee55280c69e54536ac5231",
+      "failures": []
+    },
+    {
+      "id": "multi-start-thread",
+      "geometryKind": "solid",
+      "stlSha256": "cd8d3510456dcd90550d57fd0f129ab3dda024b20ca3f1ff498996d0cc6e7dd0",
+      "failures": []
+    },
+    {
+      "id": "muntin",
+      "geometryKind": "solid",
+      "stlSha256": "f2bb7608bc1eae851efb06579f456604f8cf6918327009c88eea86d81e39e87c",
+      "failures": []
+    },
+    {
+      "id": "mushroom-knob",
+      "geometryKind": "solid",
+      "stlSha256": "d80610a77854854d2b75440eba827500f042e06357582c64d45b2c596857345d",
+      "failures": []
+    },
+    {
+      "id": "nameplate",
+      "geometryKind": "solid",
+      "stlSha256": "03490297a6fd5ce40a18676f46936858b65656be12b68ee61c45213e2c7b5bc0",
+      "failures": []
+    },
+    {
+      "id": "neck",
+      "geometryKind": "solid",
+      "stlSha256": "c29a2115e98375f32225bca8f3851ab2d9d9ad2513c7362064520a69d78fc281",
+      "failures": []
+    },
+    {
+      "id": "newel-post",
+      "geometryKind": "solid",
+      "stlSha256": "f4ea95fa11b5c1820a80599c88c8d206f8bda71e8fe35d1fe4e20002e1c52aec",
+      "failures": []
+    },
+    {
+      "id": "niche",
+      "geometryKind": "solid",
+      "stlSha256": "4db0a47d8484a4fdb74fb495885916ef8ee51cabe2be3030a6c9f2e97b61ffcf",
+      "failures": []
+    },
+    {
+      "id": "non-uniform-scale",
+      "geometryKind": "solid",
+      "stlSha256": "2accab6a8c1370843361d110fa129249f811279543c54a0a83bfc3e5f05b8e90",
+      "failures": []
+    },
+    {
+      "id": "notch",
+      "geometryKind": "solid",
+      "stlSha256": "4b94a60b7220e21959a19e2f359cebe21cd08c1c475c9742c605e73af6adef69",
+      "failures": []
+    },
+    {
+      "id": "notch-sheet",
+      "geometryKind": "solid",
+      "stlSha256": "4019f8a567495527c76d0acbe255a3c6b256ba12df3be52020cfa2a666c6e594",
+      "failures": []
+    },
+    {
+      "id": "notched-corner",
+      "geometryKind": "solid",
+      "stlSha256": "7fbc8aead72bd119d44a8039ce281313aef5a2d97a0d670599e4c69899c8c8fd",
+      "failures": []
+    },
+    {
+      "id": "nut-trap",
+      "geometryKind": "solid",
+      "stlSha256": "1c7e673df3c4c6d2c91c22585e2e0b830ca279e7fb66f65ac67c57cc3831b53a",
+      "failures": []
+    },
+    {
+      "id": "nylon-insert-lock-nut",
+      "geometryKind": "solid",
+      "stlSha256": "67d0dfeee90eed76c9735821cd31a19855ef3de92be6339f032fa6bd17f27d62",
+      "failures": []
+    },
+    {
+      "id": "o-ring-groove",
+      "geometryKind": "solid",
+      "stlSha256": "16a6fdb725b8e2d120835a806dc7537aa277fb50c12c855d3bd1d3fa1688618e",
+      "failures": []
+    },
+    {
+      "id": "obelisk",
+      "geometryKind": "solid",
+      "stlSha256": "a238cdf2fa74b43c1971d556ed7aed3a893ff3d9f14090f6fad731a876622b9b",
+      "failures": []
+    },
+    {
+      "id": "oblate-spheroid",
+      "geometryKind": "solid",
+      "stlSha256": "4721d10793a2cee499a735b076378e2579bc65a3ae34b0263dfe3511ee20757f",
+      "failures": []
+    },
+    {
+      "id": "oblique-cone",
+      "geometryKind": "solid",
+      "stlSha256": "a32534e4d22a762205e293bd3c4bb0b929f1c04e6a8fd56c7eb79ead5800203e",
+      "failures": []
+    },
+    {
+      "id": "oblique-cylinder",
+      "geometryKind": "solid",
+      "stlSha256": "95b2687172182622ed869af0a0c01fa177504a0d81eb878a6987ce113f7fc242",
+      "failures": []
+    },
+    {
+      "id": "oblique-prism",
+      "geometryKind": "solid",
+      "stlSha256": "d49281581f6bae7590def6b6b8ef6506e2de9616f5c12e2bfa2f42e21f901726",
+      "failures": []
+    },
+    {
+      "id": "oblong-hole",
+      "geometryKind": "solid",
+      "stlSha256": "f2bcab26a30955feed83f81268769e2dccd34f905a07f625eac9176ef8e6ac20",
+      "failures": []
+    },
+    {
+      "id": "obtuse-triangle",
+      "geometryKind": "solid",
+      "stlSha256": "ccd140662ef9d8cf2de5ff45f2ab23b07d85f5cfe2c38ac991de49449c97551e",
+      "failures": []
+    },
+    {
+      "id": "octagon",
+      "geometryKind": "solid",
+      "stlSha256": "5ea8937dd6f8e9c7f05afcc7a934bc556bd0c891e635399ddbebbc8f69b8e6af",
+      "failures": []
+    },
+    {
+      "id": "octahedron",
+      "geometryKind": "solid",
+      "stlSha256": "a79b36b254d521d927919c9df785d1b8e7585963704cf19a09134432048c8126",
+      "failures": []
+    },
+    {
+      "id": "oculus",
+      "geometryKind": "solid",
+      "stlSha256": "675aefcc5ac5559452b2ab2a33463f035165013e6737f916c2e78b8f4eddbc69",
+      "failures": []
+    },
+    {
+      "id": "offset-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "d5960f2e961cb06e9ff10c35790f5217003f0ede9ab96cc3ecee141762fa724a",
+      "failures": []
+    },
+    {
+      "id": "ogee",
+      "geometryKind": "solid",
+      "stlSha256": "7d448b4fb91e2554304fef154267538ead259eaf61f789049f22ffce9f488156",
+      "failures": []
+    },
+    {
+      "id": "ogee-arch",
+      "geometryKind": "solid",
+      "stlSha256": "6741e237644ec32e174cd552fca7aab8a33a459b83e3a2ebcb1cb0a73b311fd0",
+      "failures": []
+    },
+    {
+      "id": "oil-groove",
+      "geometryKind": "solid",
+      "stlSha256": "2de8418bfa2a6d7729cd6d6e829769f5d7a15270b1edabb01534b9d84c3b8bf1",
+      "failures": []
+    },
+    {
+      "id": "onion-dome",
+      "geometryKind": "solid",
+      "stlSha256": "5bb799a4e7d0340458d4c41fa130e93e6b87570af2afbe3d2f7601f2ecd5107c",
+      "failures": []
+    },
+    {
+      "id": "open-ended-slot",
+      "geometryKind": "solid",
+      "stlSha256": "f8e72d2985882d77d9a785f012d55974eb507208da58f4c2cf531729138c82c7",
+      "failures": []
+    },
+    {
+      "id": "open-hem",
+      "geometryKind": "solid",
+      "stlSha256": "bc0ebce305f58190e15a0b0234f0a1296b24aa1d8399d6fc2cc2b031c4e1bb10",
+      "failures": []
+    },
+    {
+      "id": "open-pocket",
+      "geometryKind": "solid",
+      "stlSha256": "2b0acc60698ab3afb61fc875d7e7377f1c12c068097d15c7cb2e9fff6b04eb8a",
+      "failures": []
+    },
+    {
+      "id": "outside-corner-radius",
+      "geometryKind": "solid",
+      "stlSha256": "f8c2f8e2a845111e3a8ceb6c581e0f0636155abf6630f2fee59987a0c7a45902",
+      "failures": []
+    },
+    {
+      "id": "oval",
+      "geometryKind": "solid",
+      "stlSha256": "dc1b74b4eaa4c15126d3d6e3f2ffe87b95121669ca6c18d0525ac61cc5c38a87",
+      "failures": []
+    },
+    {
+      "id": "oval-head-screw",
+      "geometryKind": "solid",
+      "stlSha256": "61cd159f872636dacc0d5aeb035851c55ac077899f1bf5ee393b866d2cbe79d2",
+      "failures": []
+    },
+    {
+      "id": "oval-tube",
+      "geometryKind": "solid",
+      "stlSha256": "0e98d353e7cb9bdd9ac17703d2c6636ce895892d3be921001a17b418dd8a8082",
+      "failures": []
+    },
+    {
+      "id": "overhang",
+      "geometryKind": "solid",
+      "stlSha256": "b0fb38e951df397afd7d607540852bc8878b40d7ec7ce4ce79ab99a952f6a209",
+      "failures": []
+    },
+    {
+      "id": "overhang-angle",
+      "geometryKind": "solid",
+      "stlSha256": "b0fb38e951df397afd7d607540852bc8878b40d7ec7ce4ce79ab99a952f6a209",
+      "failures": []
+    },
+    {
+      "id": "overhang-chamfer",
+      "geometryKind": "solid",
+      "stlSha256": "b0fb38e951df397afd7d607540852bc8878b40d7ec7ce4ce79ab99a952f6a209",
+      "failures": []
+    },
+    {
+      "id": "overmold",
+      "geometryKind": "solid",
+      "stlSha256": "b30e8eca8210ead9097f073e3651be1b314062d0bfb96ff109bc5f48279f8121",
+      "failures": []
+    },
+    {
+      "id": "ovoid",
+      "geometryKind": "solid",
+      "stlSha256": "0c6e08fb9b870b66a5108001c7ee1b4fde1611b2ebd697edc4ad807b5ee9ff7c",
+      "failures": []
+    },
+    {
+      "id": "ovoid-solid",
+      "geometryKind": "solid",
+      "stlSha256": "06791b84cb912ea19eaebf44a4b9c2f81b87f54afd5cb11e16aae462a6f7b22a",
+      "failures": []
+    },
+    {
+      "id": "ovolo",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "ovolo-molding",
+      "geometryKind": "solid",
+      "stlSha256": "9e60a0e00e3d286da935bd80d59a6f5def9c76040b9a7ea49447b46f39d3235c",
+      "failures": []
+    },
+    {
+      "id": "pad",
+      "geometryKind": "solid",
+      "stlSha256": "d45eadf87545ee307fd75ee565868266cbc9afdd26e7e27cc138c50d95844419",
+      "failures": []
+    },
+    {
+      "id": "pan-head-screw",
+      "geometryKind": "solid",
+      "stlSha256": "b849cea7cb6a0cdc7db1efc9a50594f75a3def9a508f00106cce1243c3ff52f1",
+      "failures": []
+    },
+    {
+      "id": "parabolic-arch",
+      "geometryKind": "solid",
+      "stlSha256": "2187c1ccc510458f58e09943adfb1d52031ce3a9220e9df488ebf06fdadd76c3",
+      "failures": []
+    },
+    {
+      "id": "paraboloid",
+      "geometryKind": "open-surface",
+      "stlSha256": "a9df746e351f7ba5a47e8ba1ceb4c6743d8095e9a525ea5e14d34bee3c4bc7e4",
+      "failures": []
+    },
+    {
+      "id": "parallel-flexure",
+      "geometryKind": "solid",
+      "stlSha256": "6c5c31961040b6a17a13092db329818fe0e0921b7a3f4a805e8ce2c186ccfbd8",
+      "failures": []
+    },
+    {
+      "id": "parallel-key",
+      "geometryKind": "solid",
+      "stlSha256": "177fd2778f24355ba8781866325d9230f8823ec5114440022e18d2ef00864184",
+      "failures": []
+    },
+    {
+      "id": "parallel-pipe-thread",
+      "geometryKind": "solid",
+      "stlSha256": "d5abbdaed650ebbc638b249cdee44b9e5ffb8b92dd0b930ad4dae83403caa26c",
+      "failures": []
+    },
+    {
+      "id": "parallelogram",
+      "geometryKind": "solid",
+      "stlSha256": "591b6d6acd89ccc14196fb9270bfd4490ea4b33c150bb54180becb14a0b59b8c",
+      "failures": []
+    },
+    {
+      "id": "parametric-fin-wall",
+      "geometryKind": "solid",
+      "stlSha256": "4e0cdfd73eb2032bebe604e4bb10882e6ef086b835cf618a4a80296a8f3fae5c",
+      "failures": []
+    },
+    {
+      "id": "parapet",
+      "geometryKind": "solid",
+      "stlSha256": "327025d4ba60eaa0b8b3a5a6ecb36989b9b0b160ddb8100c03d7f2adfc533ea6",
+      "failures": []
+    },
+    {
+      "id": "partial-torus",
+      "geometryKind": "solid",
+      "stlSha256": "01edafa80e10a8126c74cb0a6148886ec0667a3826282bae4556e86455c447d9",
+      "failures": []
+    },
+    {
+      "id": "parting-cutoff",
+      "geometryKind": "solid",
+      "stlSha256": "fb64ad5a3a7dca4c3078aebf3de92e258e444d920b977af157c9f808b1cfe631",
+      "failures": []
+    },
+    {
+      "id": "parting-line",
+      "geometryKind": "solid",
+      "stlSha256": "aaf236e4f00099d7e94dad089d041bb57a7b120b80bf27378f02651411719ad8",
+      "failures": []
+    },
+    {
+      "id": "parting-line-step",
+      "geometryKind": "solid",
+      "stlSha256": "6ce7bbbda58aefacf02b77a043e4a530a142cf2a552448ef8d22161c9515d680",
+      "failures": []
+    },
+    {
+      "id": "parting-surface",
+      "geometryKind": "solid",
+      "stlSha256": "39be0662d65ffe8c768910aebdeafc097e6f39d6e517b7d821dcb6f7f0e8f36d",
+      "failures": []
+    },
+    {
+      "id": "pattern-along-path",
+      "geometryKind": "solid",
+      "stlSha256": "2937514307c74040e195aed46f38ca8324a650b8ebac107cd4f053cc5e6f709c",
+      "failures": []
+    },
+    {
+      "id": "pattern-draft",
+      "geometryKind": "solid",
+      "stlSha256": "3c159c19b077e1aa969a7ed150b44f6eb56dd31b4a21592f3278d774aa43452d",
+      "failures": []
+    },
+    {
+      "id": "pave-setting",
+      "geometryKind": "solid",
+      "stlSha256": "2aff4d989a05c5f9607ad0ca99deddc09aa0415a2c4a8430fbdafaa46c8da9a3",
+      "failures": []
+    },
+    {
+      "id": "pcb-guide-rail",
+      "geometryKind": "solid",
+      "stlSha256": "791c95e0a5a9639a65a870646b4c5868bfe031351629fd574c4e5e793f653ae6",
+      "failures": []
+    },
+    {
+      "id": "pcb-standoff",
+      "geometryKind": "solid",
+      "stlSha256": "7a1680193ff2f1834258d30c0701932782c2100d16170736b7331111de3be652",
+      "failures": []
+    },
+    {
+      "id": "pebble-form",
+      "geometryKind": "solid",
+      "stlSha256": "43fbc40cd0eb10778852655b4e50e4fa8e83589edbc80f01e39d3c3862417685",
+      "failures": []
+    },
+    {
+      "id": "pedestal-base",
+      "geometryKind": "solid",
+      "stlSha256": "ce87f7d4a337488c863e1acdc0a73e11589ccf51b7504933063b5bf43787fb78",
+      "failures": []
+    },
+    {
+      "id": "pediment",
+      "geometryKind": "solid",
+      "stlSha256": "8dd5efb4c5090fd89634ad63f05a4c687e47232e3fcf1662c207ee420ae6fb1b",
+      "failures": []
+    },
+    {
+      "id": "peg",
+      "geometryKind": "solid",
+      "stlSha256": "c77f24f32c47f8beb1549c8ba532f0a4717b3db29858a6bc1e0b8dbbfb20316a",
+      "failures": []
+    },
+    {
+      "id": "pencil-round",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "pentagon",
+      "geometryKind": "solid",
+      "stlSha256": "2e31ce56b72899226bd96ccb7945669b5672df9f984dbc0c23dd9bc51aa1e54a",
+      "failures": []
+    },
+    {
+      "id": "pentagram",
+      "geometryKind": "solid",
+      "stlSha256": "27073f11d111769f475f0753b63e1226f29c6e98e8d13f4cfe8a1942ce1706f0",
+      "failures": []
+    },
+    {
+      "id": "perforation",
+      "geometryKind": "solid",
+      "stlSha256": "8d662b821aafbf6852fcfe861c433f7b1d8301554ad4119e816118c1cf31ed92",
+      "failures": []
+    },
+    {
+      "id": "phillips-drive",
+      "geometryKind": "solid",
+      "stlSha256": "6864046eb1f9dcc841dcdcc1566d8219bbf6e5a53ced0d04bf403014644fd393",
+      "failures": []
+    },
+    {
+      "id": "piano-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "0eb56a96d807d724e707e37a06bfc6879e3a6f8d379bafe4edf2d3d30df422c8",
+      "failures": []
+    },
+    {
+      "id": "picture-rail",
+      "geometryKind": "solid",
+      "stlSha256": "a1930aa3b7ceebd7ca30af085cadac9ae2420e89cdbc64c84f6fd2a9e2ac1e1c",
+      "failures": []
+    },
+    {
+      "id": "pilaster",
+      "geometryKind": "solid",
+      "stlSha256": "6f3afc765c52bb0d986152bcb9b24e200d003b7c9a6d96876fa4074c3d964e7e",
+      "failures": []
+    },
+    {
+      "id": "pillow-block",
+      "geometryKind": "solid",
+      "stlSha256": "a99a07a92396342a619a30e661193677fd62b1deb063368c00d602fa9275e1da",
+      "failures": []
+    },
+    {
+      "id": "pilot-hole",
+      "geometryKind": "solid",
+      "stlSha256": "a30c12a93bc1acf3bdb7929a06cc6a318409093e8e490533a990d72602c0ac8b",
+      "failures": []
+    },
+    {
+      "id": "pin",
+      "geometryKind": "solid",
+      "stlSha256": "8703366388bb79ddce1b49b611e94936192d345af2a55f9e0cfc8861b513b579",
+      "failures": []
+    },
+    {
+      "id": "pin-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "0eb56a96d807d724e707e37a06bfc6879e3a6f8d379bafe4edf2d3d30df422c8",
+      "failures": []
+    },
+    {
+      "id": "pin-hole",
+      "geometryKind": "solid",
+      "stlSha256": "6d7195419d4141241b786c43d81f6a40c2599d7c6afb72391ca770ddfe690b93",
+      "failures": []
+    },
+    {
+      "id": "pinch",
+      "geometryKind": "solid",
+      "stlSha256": "2758f0955033047ae2b35b27c519142aff4b88f116f88d806c14cc9b4ba95648",
+      "failures": []
+    },
+    {
+      "id": "pivot-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "2fe80ba4d1e81d27887417fd4781b0cdf03f6e39a690b1d89ba4991cb0716dcd",
+      "failures": []
+    },
+    {
+      "id": "planar-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "bea258a78734b5bf7d061ed8123bf5fffa15bb5b2dca17d4d9027c16e87831f1",
+      "failures": []
+    },
+    {
+      "id": "planetary-gear-set",
+      "geometryKind": "solid",
+      "stlSha256": "4ab7b5cff7ae5f6dd47d6ee460ea0e6469dcbc627313df91f8cac16ec14cc866",
+      "failures": []
+    },
+    {
+      "id": "plate-cam",
+      "geometryKind": "solid",
+      "stlSha256": "e1ea5a5ce593602476e4b05f1782df560dcba508b89edc2ef8d2a9df7ad4dc87",
+      "failures": []
+    },
+    {
+      "id": "plinth",
+      "geometryKind": "solid",
+      "stlSha256": "c1d87e3c194a5cd49dffeaed65298ec6666859dbdedb6de89558d3948fbdc99a",
+      "failures": []
+    },
+    {
+      "id": "plinth-block",
+      "geometryKind": "solid",
+      "stlSha256": "7503a0b8e53503823f807553461a645d5c31b6b421bc1cc70b0496b888784b41",
+      "failures": []
+    },
+    {
+      "id": "plug-weld",
+      "geometryKind": "solid",
+      "stlSha256": "333dc326083326c63fbed80a48fb3a48756504202d5e85ecc5710c9dfe97f927",
+      "failures": []
+    },
+    {
+      "id": "pocket",
+      "geometryKind": "solid",
+      "stlSha256": "bcedc9b9147362a7d818505ea57238374e7378c2bab8af314201b7bfcc36ea48",
+      "failures": []
+    },
+    {
+      "id": "pocket-hole-joint",
+      "geometryKind": "solid",
+      "stlSha256": "22cdc3d6797819a18ea2a04a90cd24e0e3b8873d10ccbe58e119b6f9ca18f488",
+      "failures": []
+    },
+    {
+      "id": "pocket-milled",
+      "geometryKind": "solid",
+      "stlSha256": "df2fc8fae6ce11adbf253f2604d731d5731cf11547d2468851496486a492992c",
+      "failures": []
+    },
+    {
+      "id": "pointed-arch",
+      "geometryKind": "solid",
+      "stlSha256": "a04606d07dbafce176f80d4a57cc574e995f05f82de8003b7ce021924525188f",
+      "failures": []
+    },
+    {
+      "id": "poka-yoke-key",
+      "geometryKind": "solid",
+      "stlSha256": "03e3e1e4167490e083a2355867fa41153fde9aecf3abe5ed06a599bce78e0a8f",
+      "failures": []
+    },
+    {
+      "id": "port-cutout-enclosure-features",
+      "geometryKind": "solid",
+      "stlSha256": "74434be353ade20f3a17d163d7434232a28b5230f87aa3b557654afb78474522",
+      "failures": []
+    },
+    {
+      "id": "port-cutout-slots",
+      "geometryKind": "solid",
+      "stlSha256": "ab2e3a3953b52fdfe9cd79fab262f98e428077c976d036f242ea11a42634a4a0",
+      "failures": []
+    },
+    {
+      "id": "post",
+      "geometryKind": "solid",
+      "stlSha256": "10129c87922507bfbc1646928343cc7c7f2d9999740d63e80a7666bbeeabdcae",
+      "failures": []
+    },
+    {
+      "id": "pozidriv-drive",
+      "geometryKind": "solid",
+      "stlSha256": "d5012f8016c9527e47f074b393425048ee7d7156d1893284c62cbdd70f77a41e",
+      "failures": []
+    },
+    {
+      "id": "press-fit",
+      "geometryKind": "solid",
+      "stlSha256": "74f249ad9de3769baf9f974051fde6e254216c7d9e8f595ccb519878f3f85500",
+      "failures": []
+    },
+    {
+      "id": "press-fit-hole",
+      "geometryKind": "solid",
+      "stlSha256": "592a3e9c3f57751d93188bd7fe35ecd9d5411295a87cc1d1f4b61fec137017bc",
+      "failures": []
+    },
+    {
+      "id": "print-in-place-clearance",
+      "geometryKind": "solid",
+      "stlSha256": "b6deb5dc7f6090428fa53efb149cbc4d05c735cfb49f3190f9bba142be3eca74",
+      "failures": []
+    },
+    {
+      "id": "print-in-place-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "27cb4c0b7c7de55c0ab02c576a940cec0915182afb469e6f087e9c1e9958e493",
+      "failures": []
+    },
+    {
+      "id": "prismatic-joint",
+      "geometryKind": "solid",
+      "stlSha256": "21101d2d2f48368f2b49a80651c3af79c3fdd631a3656eef2b9e3a48ca56aa06",
+      "failures": []
+    },
+    {
+      "id": "prolate-spheroid",
+      "geometryKind": "solid",
+      "stlSha256": "73d4257f89a55ed4196e3d6658442e4847a4b0534698183f6c8c715b20f3647f",
+      "failures": []
+    },
+    {
+      "id": "prong-setting",
+      "geometryKind": "solid",
+      "stlSha256": "7d3e4b6e439257530b6be5214f081690d7f7a2b453808473814d4fabf3c25e25",
+      "failures": []
+    },
+    {
+      "id": "pull-tab",
+      "geometryKind": "solid",
+      "stlSha256": "ab8dc7767e23d828f20c568c2e23b83521d4028286d21070f961f632a8577b4e",
+      "failures": []
+    },
+    {
+      "id": "punched-hole",
+      "geometryKind": "solid",
+      "stlSha256": "4063162ba1f5e1ede0a256b9200d99b4dc38ec16a5e603e1394e4bea1e721d5c",
+      "failures": []
+    },
+    {
+      "id": "push-on-clip",
+      "geometryKind": "solid",
+      "stlSha256": "c771e27193183b0afd3cae470f632ced4a549ff2a59048ba19a691ec0d60a3e1",
+      "failures": []
+    },
+    {
+      "id": "pyramid-texture",
+      "geometryKind": "solid",
+      "stlSha256": "b0f8b9d81dbdb7c1cef32f740ebc64c5e397e34423741624ec12e13943f049f7",
+      "failures": []
+    },
+    {
+      "id": "quadrant",
+      "geometryKind": "solid",
+      "stlSha256": "1ad283574898a2c45bcac5b96a4d3e9192c48211419213b1436591e0dafc9b88",
+      "failures": []
+    },
+    {
+      "id": "quarter-round",
+      "geometryKind": "solid",
+      "stlSha256": "9e60a0e00e3d286da935bd80d59a6f5def9c76040b9a7ea49447b46f39d3235c",
+      "failures": []
+    },
+    {
+      "id": "quatrefoil",
+      "geometryKind": "solid",
+      "stlSha256": "b68439f2ccbad00ea15522be1a9e1514a0e671a7fc7c908c9534c6222844175e",
+      "failures": []
+    },
+    {
+      "id": "quirk-bead",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "quoin",
+      "geometryKind": "solid",
+      "stlSha256": "e4dcb2bb4d8514896ffe51b7e7ff8c56217d6f609f06633a33983ef19b5cd3dc",
+      "failures": []
+    },
+    {
+      "id": "rabbet",
+      "geometryKind": "solid",
+      "stlSha256": "d9df1764b0f2a9721a1e093deff052a2b901d40ff432ccecf722b54a54ed6e55",
+      "failures": []
+    },
+    {
+      "id": "rabbet-joint",
+      "geometryKind": "solid",
+      "stlSha256": "271e7167b49a4e1d46df41d6fece5a3b8c1da3daefbebcc75c5758ee2937dc47",
+      "failures": []
+    },
+    {
+      "id": "rack",
+      "geometryKind": "solid",
+      "stlSha256": "0a9da93557a2b1812589ecec4e15b09a3952c642f3568ef22c618efccead5d3c",
+      "failures": []
+    },
+    {
+      "id": "rack-and-pinion",
+      "geometryKind": "solid",
+      "stlSha256": "58e360774a6d1dacb01f32f4b3e0b5eeaa67a901a7171042e71c08dd78fdbe93",
+      "failures": []
+    },
+    {
+      "id": "radial-fan-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "3f556bcfc34b8ef166fff5417c5131c139e1444b2d72ca9395a6fe25c1956dc0",
+      "failures": []
+    },
+    {
+      "id": "radial-slot",
+      "geometryKind": "solid",
+      "stlSha256": "b2983f73f5cb63893785c723557ae65a1f11da6b8d592ed7d2550dad13af43fd",
+      "failures": []
+    },
+    {
+      "id": "radius-and-step",
+      "geometryKind": "solid",
+      "stlSha256": "1d6c8be00a7be5c1635a1ebd7cbf21690b4713e3dbccc324187588f126608a00",
+      "failures": []
+    },
+    {
+      "id": "radiused-notch",
+      "geometryKind": "solid",
+      "stlSha256": "d8e218ee18fc999894e5fd1a62077c05ab9620af297258285cddd065db4b3720",
+      "failures": []
+    },
+    {
+      "id": "raft",
+      "geometryKind": "solid",
+      "stlSha256": "73f160d088eadb720cf23bf4168520b2a09751b587a6af51e5d822845fd05dce",
+      "failures": []
+    },
+    {
+      "id": "rail",
+      "geometryKind": "solid",
+      "stlSha256": "5d5c6e2997a23ed3af2e18b78e43bc042732298e28ad4a2588aa77f662b93b26",
+      "failures": []
+    },
+    {
+      "id": "rail-section",
+      "geometryKind": "solid",
+      "stlSha256": "281c5b41a8a33493a4e8f69c6f1efbad088c1daa3ee035d9a11971ff59fdd3a4",
+      "failures": []
+    },
+    {
+      "id": "raised-panel",
+      "geometryKind": "solid",
+      "stlSha256": "5156b00967bf5197274d7b7e8b9cb586be8fd7eb445f28e554cfb68172092d23",
+      "failures": []
+    },
+    {
+      "id": "ratchet-and-pawl",
+      "geometryKind": "solid",
+      "stlSha256": "ace44bd7b2bb051e90b755a960e1076fcb09302c8318da4e558e85edbcfa91bb",
+      "failures": []
+    },
+    {
+      "id": "reamed-bore",
+      "geometryKind": "solid",
+      "stlSha256": "317c919fcee1b92991df1f21fc2e8f556f0e42fb3df7d59f07d9e0c41bfc3339",
+      "failures": []
+    },
+    {
+      "id": "reamed-hole",
+      "geometryKind": "solid",
+      "stlSha256": "6c6f1ede23f39e2fd95b2f66d9c322faf78e5b336df86571b959752e1d8f4541",
+      "failures": []
+    },
+    {
+      "id": "rectangle",
+      "geometryKind": "solid",
+      "stlSha256": "84129cf454af4c1b2d9604820190c7e2281522be9e2095014d743176aa553618",
+      "failures": []
+    },
+    {
+      "id": "rectangular-cutout",
+      "geometryKind": "solid",
+      "stlSha256": "5a8dd347636217eec08cd2033d02669cccc7bbffd73a23b2cd8792e3651187d8",
+      "failures": []
+    },
+    {
+      "id": "rectangular-hollow-section",
+      "geometryKind": "solid",
+      "stlSha256": "fc6bee8bcf131e8a6ba3d1b56d5a6080b7f3d3173ccd08579ab5b2079e40144c",
+      "failures": []
+    },
+    {
+      "id": "rectangular-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "97c6a85f4df44a16a2d203a403317781f463a1c5d6a447ede73c601b3cfe06bc",
+      "failures": []
+    },
+    {
+      "id": "reeding",
+      "geometryKind": "solid",
+      "stlSha256": "8b67388269492ce59c17793af83bf18ace79cf471306fe56cd7dc452eda9f4cf",
+      "failures": []
+    },
+    {
+      "id": "reflection",
+      "geometryKind": "solid",
+      "stlSha256": "b2d7e93b27b72221781cfdf8d3de158691e770a85d2a15de92c26d0e043f708b",
+      "failures": []
+    },
+    {
+      "id": "relief-cut",
+      "geometryKind": "solid",
+      "stlSha256": "13d164e60bdbbff09b45121e748d6aaa8081e006ebd8f2db055dbde572bb8186",
+      "failures": []
+    },
+    {
+      "id": "relief-groove",
+      "geometryKind": "solid",
+      "stlSha256": "b33950d99c5e743fc3b1982ebc3b1353dc6c198f1ce2d5b578fff9257771f253",
+      "failures": []
+    },
+    {
+      "id": "retaining-ring-groove",
+      "geometryKind": "solid",
+      "stlSha256": "f25d107b66e5c8bfe32dc917acb23a0252bd63afdd4c5a1ad586cde12cdb8cd5",
+      "failures": []
+    },
+    {
+      "id": "retention-bump",
+      "geometryKind": "solid",
+      "stlSha256": "1eeafc005a25d52edb95687b4ce91aeddbd1742494d3ccd50463c3f62d7a4e0a",
+      "failures": []
+    },
+    {
+      "id": "reuleaux-triangle",
+      "geometryKind": "solid",
+      "stlSha256": "67d3d95f9626441bd946ceb231cc0e1892a6b0de35106132c90e83b5346b65fe",
+      "failures": []
+    },
+    {
+      "id": "reveal",
+      "geometryKind": "solid",
+      "stlSha256": "84fbb99c018c0890826ecc7a0fb62a294011744fc36badcc7fa90cebdd135df4",
+      "failures": []
+    },
+    {
+      "id": "reveal-line",
+      "geometryKind": "solid",
+      "stlSha256": "cd2f9f45b08f393b1f7e517fc9ee7eb91cd8038d8cd4e287c34067e1d34e72c0",
+      "failures": []
+    },
+    {
+      "id": "reverse-corner-radius",
+      "geometryKind": "solid",
+      "stlSha256": "be483f178c9df9c8e26c6bfacba3d1cbf94a1a96b720982f51bb9f9abf15831d",
+      "failures": []
+    },
+    {
+      "id": "revolute-joint",
+      "geometryKind": "solid",
+      "stlSha256": "0eb56a96d807d724e707e37a06bfc6879e3a6f8d379bafe4edf2d3d30df422c8",
+      "failures": []
+    },
+    {
+      "id": "revolution",
+      "geometryKind": "solid",
+      "stlSha256": "e90036c9387eab5b734476c3f42bcc3baf2c7e6810e219635afe4f6a7d8cbb85",
+      "failures": []
+    },
+    {
+      "id": "rhombic-dodecahedron",
+      "geometryKind": "solid",
+      "stlSha256": "718ccd062596f2ebd7121c068eba073e17787c41eb259e702c63fe9e40c02380",
+      "failures": []
+    },
+    {
+      "id": "rhombicuboctahedron",
+      "geometryKind": "solid",
+      "stlSha256": "b754cea6da28ef2090514477516bf2254cb33f4c229fc82801c9a43e32571adb",
+      "failures": []
+    },
+    {
+      "id": "rhombus",
+      "geometryKind": "solid",
+      "stlSha256": "e7d1f84f2e9958f7fdc5899c445d2a2276a15cd336afdfbe86cfa11962b2daec",
+      "failures": []
+    },
+    {
+      "id": "rib",
+      "geometryKind": "solid",
+      "stlSha256": "992100b2d238a6753f0d3d341adbdfc4b4ca23295964e35ebdd7c4b218e8be50",
+      "failures": []
+    },
+    {
+      "id": "rib-construction",
+      "geometryKind": "solid",
+      "stlSha256": "75b33f45ca4423349e49e69f2ae0493a450e558220a3851fb2a488e99af6ce0e",
+      "failures": []
+    },
+    {
+      "id": "ribbed-texture",
+      "geometryKind": "solid",
+      "stlSha256": "e9ebbd44f5b2a1e5f57b752278a9789bccacbf8ac0ad8dff6b3ae2545d3fdbeb",
+      "failures": []
+    },
+    {
+      "id": "ribbon-form",
+      "geometryKind": "solid",
+      "stlSha256": "2e195ca40a4367768ab4e2a9f4e9f48206f74d2623c503fd621f46da4502ccd2",
+      "failures": []
+    },
+    {
+      "id": "ridge",
+      "geometryKind": "solid",
+      "stlSha256": "8ccc05dd25c26d1146f799fa4038b224fd590fbcfb3bdda9f9bfcc8c8d9ace6e",
+      "failures": []
+    },
+    {
+      "id": "right-trapezoid",
+      "geometryKind": "solid",
+      "stlSha256": "de3178e95093fabe4c39438fdb1537a72405ea26c15f5d5a4fac9fac17ded998",
+      "failures": []
+    },
+    {
+      "id": "right-triangle",
+      "geometryKind": "solid",
+      "stlSha256": "5bffaca9cc0199c012ab6497ec152fe2e97346019d829092a71f1dcac4a9b0ab",
+      "failures": []
+    },
+    {
+      "id": "rim",
+      "geometryKind": "solid",
+      "stlSha256": "90b3480cb1a84b3c08725ac99d6501137252a70a15045e2c5b17acb6e28a441d",
+      "failures": []
+    },
+    {
+      "id": "ripple-texture",
+      "geometryKind": "solid",
+      "stlSha256": "6accc4eb7cd4453dd9d9ade3b810c93c501155de4f04c766e03de21c206fa1a9",
+      "failures": []
+    },
+    {
+      "id": "riser",
+      "geometryKind": "solid",
+      "stlSha256": "463959434b5b22f5e7d6fa47e7aa294466bb153e0abb0af2827411b1ff72dc1e",
+      "failures": []
+    },
+    {
+      "id": "rivet-nut",
+      "geometryKind": "solid",
+      "stlSha256": "99c8fb2f5763637709e03affc3e8a42288aaa5802eeb71bee8c7005de9588ddf",
+      "failures": []
+    },
+    {
+      "id": "rolled-edge",
+      "geometryKind": "solid",
+      "stlSha256": "53ee1b89d14e36311337e3c0248c10f1cd96738b0fa92d661c380a31799896c6",
+      "failures": []
+    },
+    {
+      "id": "rolled-hem",
+      "geometryKind": "solid",
+      "stlSha256": "83ce8a9cf9502ec872c4b602e9a15e9cb97d04b1e06637726abcba38b53e1074",
+      "failures": []
+    },
+    {
+      "id": "rolling-ball-corner-blend",
+      "geometryKind": "solid",
+      "stlSha256": "cb2962a6e92bfdabc98b949475038edca32f822424956ca38551b1c6a5203afb",
+      "failures": []
+    },
+    {
+      "id": "roman-ogee",
+      "geometryKind": "solid",
+      "stlSha256": "a2fbf862d2e54769f44f9570a5f8a1adc3e69ff82fe881f874fe6cf21a2a50d1",
+      "failures": []
+    },
+    {
+      "id": "rope-handle",
+      "geometryKind": "solid",
+      "stlSha256": "5ed27992f68536e692cb33fbc65122dc76acc5ac739a3d24d4048510e716af37",
+      "failures": []
+    },
+    {
+      "id": "rotation",
+      "geometryKind": "solid",
+      "stlSha256": "040864cd384836bf2cd8ff74b159ba479ce9b0b382702cbe0bd8cc21a02e7c8d",
+      "failures": []
+    },
+    {
+      "id": "rotational-symmetry",
+      "geometryKind": "solid",
+      "stlSha256": "a6bcb019579caf648678b636320987d24c680b6bb5c021da03a3e720dab92d6d",
+      "failures": []
+    },
+    {
+      "id": "round",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "round-bar",
+      "geometryKind": "solid",
+      "stlSha256": "423380e416837e855df96bae2382e1eefcd118cb9a3a2c905d68af395c7033e9",
+      "failures": []
+    },
+    {
+      "id": "round-head-screw",
+      "geometryKind": "solid",
+      "stlSha256": "8aaecdb739f9943adbe4ff5278756ee5f434bb6516410a0c65287ea613b7d44b",
+      "failures": []
+    },
+    {
+      "id": "round-knob",
+      "geometryKind": "solid",
+      "stlSha256": "7935d30221ad8634b1668f38ee62b40e4433ea481df623cdf685b3a6c17a90f9",
+      "failures": []
+    },
+    {
+      "id": "round-thread",
+      "geometryKind": "solid",
+      "stlSha256": "adc8deeb22581d3eb2465e37386aacf97d8a3cd3c5b24476f1d023c50e208e9b",
+      "failures": []
+    },
+    {
+      "id": "rounded-box",
+      "geometryKind": "solid",
+      "stlSha256": "3cf3d7875e52af33ce7e936e1e9f445cbba97df1c3b04c977c86f2a5e907a4c9",
+      "failures": []
+    },
+    {
+      "id": "rounded-cylinder",
+      "geometryKind": "solid",
+      "stlSha256": "7bb7896dc85687e0803cf6b35a7031d4f44999381858b1687a12b110cba67341",
+      "failures": []
+    },
+    {
+      "id": "rounded-polygon",
+      "geometryKind": "solid",
+      "stlSha256": "a4e1a7784c9851eb26aabed5e305018cc8f85e681d5f686a61279a51d17ec647",
+      "failures": []
+    },
+    {
+      "id": "rounded-rectangle",
+      "geometryKind": "solid",
+      "stlSha256": "157b4a4ebe96e1163b5ce9428f49530b5b70da319d12752f6debc301ab27bcef",
+      "failures": []
+    },
+    {
+      "id": "rounded-rectangular-cutout",
+      "geometryKind": "solid",
+      "stlSha256": "14aeeec60c1e4236f4e02a1cf003c650043ee3c7d88f74f8286673cbca8588c0",
+      "failures": []
+    },
+    {
+      "id": "rounded-triangle",
+      "geometryKind": "solid",
+      "stlSha256": "67b1a3c1c18c29d189e72a5e3cdeb5533b51db311cc41e7e55af2c212a4309c9",
+      "failures": []
+    },
+    {
+      "id": "rubber-foot",
+      "geometryKind": "solid",
+      "stlSha256": "b63e30aef738c72fd130a7f93bfbadffe8fc31ca1ede10842309837f15625f89",
+      "failures": []
+    },
+    {
+      "id": "rule-joint",
+      "geometryKind": "solid",
+      "stlSha256": "c7e52e9f4db63922ee94a626b90d12d7db4bf30db3c40fa3591533558270059d",
+      "failures": []
+    },
+    {
+      "id": "ruled-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "f9408f6f46c1d0ef43de77ddb02d8c3b9c552d159c31cc9547e76eec6f91b7b4",
+      "failures": []
+    },
+    {
+      "id": "runner",
+      "geometryKind": "solid",
+      "stlSha256": "016573676a181fa04faaf4fa51182eb0495beb3c40051d159e6aa18b317468d1",
+      "failures": []
+    },
+    {
+      "id": "sacrificial-layer",
+      "geometryKind": "solid",
+      "stlSha256": "7edd3544a4c5c496bfd7a905443fc2916138555491934de0dd91dd250b99ef5f",
+      "failures": []
+    },
+    {
+      "id": "saddle-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "81dd6f44a553fc34203d84adc978e0d32d204d93b48bb7e731c5718a76de0539",
+      "failures": []
+    },
+    {
+      "id": "salinon",
+      "geometryKind": "solid",
+      "stlSha256": "bc50752dd0c317946a226fbdd7beb71f4033320faa8c0b4812da9a45d4f4bb6e",
+      "failures": []
+    },
+    {
+      "id": "scale-texture",
+      "geometryKind": "solid",
+      "stlSha256": "67a0f356fc9fb38a0f174183ba2aafd10bf559d13fe3e5f5aa97318e740f3a9a",
+      "failures": []
+    },
+    {
+      "id": "scalene-triangle",
+      "geometryKind": "solid",
+      "stlSha256": "d03d526d8a274d1e422addda823de22becf006633ca12d2fc7be1d2a956a533d",
+      "failures": []
+    },
+    {
+      "id": "scalloped-apron",
+      "geometryKind": "solid",
+      "stlSha256": "492080e7c06de5e762d58078fb37790843313b190668538a9e6d487448be44f0",
+      "failures": []
+    },
+    {
+      "id": "scalloped-circle",
+      "geometryKind": "solid",
+      "stlSha256": "05f4c4bdac342707fdf3bd9418c11deec6d488ed66bf991089787d6e43a775d5",
+      "failures": []
+    },
+    {
+      "id": "scarf-joint",
+      "geometryKind": "solid",
+      "stlSha256": "141d579156f6b44f96f83f51c19307256f903176cf5d7097da0f78c1430b89ce",
+      "failures": []
+    },
+    {
+      "id": "scatter-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "b7c0e6f81304ea345caa3f20edfff3c85940ea75d6e46bbcf7bf4353dc25060e",
+      "failures": []
+    },
+    {
+      "id": "schwarz-p-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "362aa61d7be5ac689d0cb1483e951cea535b2ae54ebad414cd3f020fc43fed90",
+      "failures": []
+    },
+    {
+      "id": "scotia",
+      "geometryKind": "solid",
+      "stlSha256": "ba458131cadd57786edb6977de88a264f427a3271926c6c56f166df627a82b7e",
+      "failures": []
+    },
+    {
+      "id": "screw-boss",
+      "geometryKind": "solid",
+      "stlSha256": "0500d6582cf1ebad50f721a6278f1114de20a52fb8bc900470708523a4e8752c",
+      "failures": []
+    },
+    {
+      "id": "screw-cover",
+      "geometryKind": "solid",
+      "stlSha256": "63bf3eefa7579e29576e75417629955a1bf1a16e28051b2c0ca7f608fa95acf3",
+      "failures": []
+    },
+    {
+      "id": "seam-line",
+      "geometryKind": "solid",
+      "stlSha256": "88df006357b0079c028b81e681dd9bec0969e1999949f70e0551267788f88924",
+      "failures": []
+    },
+    {
+      "id": "seam-weld",
+      "geometryKind": "solid",
+      "stlSha256": "acb91a2a5b24c6302a86f6b92a8f4d6fde287b4a3f21c32ee2a85965c095bfb9",
+      "failures": []
+    },
+    {
+      "id": "sector",
+      "geometryKind": "solid",
+      "stlSha256": "878e5bbfb885592a5cafbffedd7f1a2c1574568403c8520b336277cf2e974141",
+      "failures": []
+    },
+    {
+      "id": "segmental-arch",
+      "geometryKind": "solid",
+      "stlSha256": "6557fc118ed5d50eb40aff4f099681cb622417eb61ec84326fdc14610cb69b44",
+      "failures": []
+    },
+    {
+      "id": "self-clinching-nut",
+      "geometryKind": "solid",
+      "stlSha256": "710ea796de3297fb41b1289cb98cd1819b0609e8c2f32ad04f6dd58f49de25ec",
+      "failures": []
+    },
+    {
+      "id": "self-supporting-angle",
+      "geometryKind": "solid",
+      "stlSha256": "b0fb38e951df397afd7d607540852bc8878b40d7ec7ce4ce79ab99a952f6a209",
+      "failures": []
+    },
+    {
+      "id": "self-tapping-screw",
+      "geometryKind": "solid",
+      "stlSha256": "cb24e5e7523c3bf878b94879bcb140f8508683b74d7dcdce68730775e1f3e286",
+      "failures": []
+    },
+    {
+      "id": "semicircle",
+      "geometryKind": "solid",
+      "stlSha256": "6024f310d0caa40ffe693d8fe6bd1e46761a62c88bc554622da17008992b6c03",
+      "failures": []
+    },
+    {
+      "id": "semicircular-arch",
+      "geometryKind": "solid",
+      "stlSha256": "563c109079daa6bd03b92fc72882ade91519f0300ce6dda54b493ede5de45b39",
+      "failures": []
+    },
+    {
+      "id": "serpentine-flexure",
+      "geometryKind": "solid",
+      "stlSha256": "9845e8654afd974e5287a5e848a3ed3633cac51618d758fb13823a05c2d7b123",
+      "failures": []
+    },
+    {
+      "id": "serpentine-slot",
+      "geometryKind": "solid",
+      "stlSha256": "0f64d67f1e13b66111730205ea161077a6d0edf666536fa561038e5f75041926",
+      "failures": []
+    },
+    {
+      "id": "serration",
+      "geometryKind": "solid",
+      "stlSha256": "853ca8bd0f8e12feef7b2864a8f491df75ab5c75ff63bdee2c4d62b63297641a",
+      "failures": []
+    },
+    {
+      "id": "set-screw",
+      "geometryKind": "solid",
+      "stlSha256": "29077027596594445d354a14f403c4783925c0578bdfc2accc997c6282da784b",
+      "failures": []
+    },
+    {
+      "id": "setback-corner-blend",
+      "geometryKind": "solid",
+      "stlSha256": "cb2962a6e92bfdabc98b949475038edca32f822424956ca38551b1c6a5203afb",
+      "failures": []
+    },
+    {
+      "id": "shaft-collar",
+      "geometryKind": "solid",
+      "stlSha256": "6da702e8245ba164cd9b887692070d07cf2ab1dc544e3d4a058599e8eb04c3e1",
+      "failures": []
+    },
+    {
+      "id": "shaft-shoulder",
+      "geometryKind": "solid",
+      "stlSha256": "065aa33ef1c5ead403e566735e9aea2fb46771f773bbb78227d60b50144df97b",
+      "failures": []
+    },
+    {
+      "id": "shaker-door",
+      "geometryKind": "solid",
+      "stlSha256": "5156b00967bf5197274d7b7e8b9cb586be8fd7eb445f28e554cfb68172092d23",
+      "failures": []
+    },
+    {
+      "id": "shank",
+      "geometryKind": "solid",
+      "stlSha256": "8721e6eaec1f0e1758db6dea2a0bd9f75872d5a5cb4b52648200e97b6f6295bc",
+      "failures": []
+    },
+    {
+      "id": "sharp-corner",
+      "geometryKind": "solid",
+      "stlSha256": "145228d635bb7c7176f53d0336da52d5bce52e298c1208d75005f59962c6f49b",
+      "failures": []
+    },
+    {
+      "id": "shear",
+      "geometryKind": "solid",
+      "stlSha256": "02cc8717ce1489b9f1866eb2baed344eb046ab2c3777ebd6f572d78fb4f4593a",
+      "failures": []
+    },
+    {
+      "id": "sheet-dimple",
+      "geometryKind": "solid",
+      "stlSha256": "1733970e603570b0f1baa87a579c55a630104d182fa4fbf414a72f2a736f5829",
+      "failures": []
+    },
+    {
+      "id": "sheet-emboss",
+      "geometryKind": "solid",
+      "stlSha256": "affb494d40ea0d5c521b66027864bf66bc898d454971e5f7620a66f6d0be43bd",
+      "failures": []
+    },
+    {
+      "id": "shelf-pin-hole-row",
+      "geometryKind": "solid",
+      "stlSha256": "8f973b047ee56511cbbf102800146a62462072a56db8ea0fe050ab3f5ef77a5a",
+      "failures": []
+    },
+    {
+      "id": "shell",
+      "geometryKind": "solid",
+      "stlSha256": "4696d0f3553661f7ff3d754f1b5e38beab18b9d3644cd807803b3c47e43a7bad",
+      "failures": []
+    },
+    {
+      "id": "shell-organic",
+      "geometryKind": "solid",
+      "stlSha256": "ffa319a34f15aaadb87189d30976777bd182c2c1182f1d73efb400e3be7e2432",
+      "failures": []
+    },
+    {
+      "id": "shoulder",
+      "geometryKind": "solid",
+      "stlSha256": "897d69f959aae1947a8b06db22e13af53cb44f3f25c36b4eb57bf301647b5a70",
+      "failures": []
+    },
+    {
+      "id": "shoulder-screw",
+      "geometryKind": "solid",
+      "stlSha256": "46e2b3723f0e2c401f28e3116fa21d66984fe335417df1e7e96315508901efee",
+      "failures": []
+    },
+    {
+      "id": "shoulder-washer",
+      "geometryKind": "solid",
+      "stlSha256": "c0c43d4ac5dc2ebe6e06f7acfa63df7f735236c7e56547d0b460c0dd2d9bcf5d",
+      "failures": []
+    },
+    {
+      "id": "shut-off",
+      "geometryKind": "solid",
+      "stlSha256": "65ebe87c6c35772114c99bab88ff2378d118b75bc27d7ebf61bdada14822d849",
+      "failures": []
+    },
+    {
+      "id": "side-action",
+      "geometryKind": "solid",
+      "stlSha256": "096920861a9c4946bc5bfde1474ee42f7b516525c7d113ef4b4835385eab46c6",
+      "failures": []
+    },
+    {
+      "id": "sigma-section",
+      "geometryKind": "solid",
+      "stlSha256": "7ff9cf1352906f7e5727ad24cf089bfc79b02a32a7da279f553032c5590875b2",
+      "failures": []
+    },
+    {
+      "id": "signet-face",
+      "geometryKind": "solid",
+      "stlSha256": "cc90c1454408b707eada070584b7414f5dbd2e8cd06f962b1a52296d17770ada",
+      "failures": []
+    },
+    {
+      "id": "sill",
+      "geometryKind": "solid",
+      "stlSha256": "7cf0881cef7498fb6c7f0f2e304c05fb620bc4bea9c345286b34a0f463eb8979",
+      "failures": []
+    },
+    {
+      "id": "singly-curved-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "47a304574c7968427649f805230df9bfee3fbd821893955f893bdba6cc106b21",
+      "failures": []
+    },
+    {
+      "id": "sink-mark",
+      "geometryKind": "solid",
+      "stlSha256": "db8179d2ddb5fcb9d97e53959f2be7261bf6633576564e133a969581f2355763",
+      "failures": []
+    },
+    {
+      "id": "slab-door",
+      "geometryKind": "solid",
+      "stlSha256": "78b7b1ccf39a616abe82f36b752dafcdc5b6662495d537fa30b74c6889d07933",
+      "failures": []
+    },
+    {
+      "id": "slat",
+      "geometryKind": "solid",
+      "stlSha256": "84f3156ef7b6b622627428cd6888686b92ea07cfb0dd275c9b6f7cf35f26e5ed",
+      "failures": []
+    },
+    {
+      "id": "sled-base",
+      "geometryKind": "solid",
+      "stlSha256": "fdbdb164ad5fa27f11b869e3ae9d64613ac1fbd8cb7b7701a9879b8840e4dd6e",
+      "failures": []
+    },
+    {
+      "id": "sliding-dovetail-joint",
+      "geometryKind": "solid",
+      "stlSha256": "d43e9cac952a9f58c2559f03dbaf6e6d9f2e549f3f353bad10c566f8a98d0eaa",
+      "failures": []
+    },
+    {
+      "id": "sliding-lid",
+      "geometryKind": "solid",
+      "stlSha256": "56c304228ee1510d0ad082b76ec847932dcea40771e813ebc8252187c837b16c",
+      "failures": []
+    },
+    {
+      "id": "slip-fit",
+      "geometryKind": "solid",
+      "stlSha256": "d29f06b9f676aad2cd066b302c7efb58ea380dd674dd39dab87a218ed67274b2",
+      "failures": []
+    },
+    {
+      "id": "slot",
+      "geometryKind": "solid",
+      "stlSha256": "3d5c606e2cecbe0c00be6bb2fbe40415145a1f3236628726ccb300e4c72e1e6a",
+      "failures": []
+    },
+    {
+      "id": "slot-array",
+      "geometryKind": "solid",
+      "stlSha256": "65e1b9ab395694cf1eabe1600679d4d22d81d3c860617eeac778cffe6598e5ce",
+      "failures": []
+    },
+    {
+      "id": "slot-weld",
+      "geometryKind": "solid",
+      "stlSha256": "6cc8a64c728ce0ffbf0a89738532c053cf6ef486fbc2427b4bb3e6c2e68984ce",
+      "failures": []
+    },
+    {
+      "id": "slotted-drive",
+      "geometryKind": "solid",
+      "stlSha256": "24b0a49cea9694b1b9842b432e046c722e82dc8e6aa9ba7070a5f232ad8651ca",
+      "failures": []
+    },
+    {
+      "id": "smooth",
+      "geometryKind": "solid",
+      "stlSha256": "c225f71686e851ff125150ce08b7de81e7260961aee5a75fc2b6079cc005d9f8",
+      "failures": []
+    },
+    {
+      "id": "snap-fit",
+      "geometryKind": "solid",
+      "stlSha256": "8e3cd51fa25f9596d31ae340e398a936fbd99cd391cbaa5f305a7107dda425e6",
+      "failures": []
+    },
+    {
+      "id": "snap-fit-lid",
+      "geometryKind": "solid",
+      "stlSha256": "5d3ebe6074afa431d9e6e2fd2e32e4d417b9c52aa8e28e321620d4c44cacebb7",
+      "failures": []
+    },
+    {
+      "id": "snap-undercut",
+      "geometryKind": "solid",
+      "stlSha256": "b4d4ad89349011f57a675afc25cd4c00bfe5f36796b524bb5bdadc6bca5655dc",
+      "failures": []
+    },
+    {
+      "id": "snub-cube",
+      "geometryKind": "solid",
+      "stlSha256": "464860c9677afc998b4be211f1f567549b3bfa5e85acd8abd3c5f346298d7a39",
+      "failures": []
+    },
+    {
+      "id": "socket-head-cap-screw",
+      "geometryKind": "solid",
+      "stlSha256": "5824cab8fb83cb76eb51cb411ea9182a33b3c47564aff3d7a500dcc37a11fe8f",
+      "failures": []
+    },
+    {
+      "id": "soffit",
+      "geometryKind": "solid",
+      "stlSha256": "351bfcd13669c1aacd9c4e5e3ab2b883e60d4c4741c60b32001964d650dba097",
+      "failures": []
+    },
+    {
+      "id": "soft-touch-zone",
+      "geometryKind": "solid",
+      "stlSha256": "b1b86b7e0c61de8510beff46730822aca2c0d5a705fcd2fb6fea760337a56c5a",
+      "failures": []
+    },
+    {
+      "id": "solid-rivet",
+      "geometryKind": "solid",
+      "stlSha256": "27ca89028e58423e94f3ca83c7ce723c44ab7c0b355f0c17362862369f950940",
+      "failures": []
+    },
+    {
+      "id": "spanner-drive",
+      "geometryKind": "solid",
+      "stlSha256": "159124a8db12cae42e631b0f28e9f50db203dfec79fad5c1436bf05ce7962fcf",
+      "failures": []
+    },
+    {
+      "id": "speaker-grille",
+      "geometryKind": "solid",
+      "stlSha256": "b0f0cd82f3279ac1a1f6a44483ea980b7868fa47ed22912dcc20369b8f84da7b",
+      "failures": []
+    },
+    {
+      "id": "sphere",
+      "geometryKind": "solid",
+      "stlSha256": "41c00395a3d27074dfe97552b0eb0ca003c5d0ae0d46b577e906b94b937c88bc",
+      "failures": []
+    },
+    {
+      "id": "spherical-cap",
+      "geometryKind": "solid",
+      "stlSha256": "1d4e0bf84b7032693d056410efa20bf279c3e94a08371d6709b8931e97fd8987",
+      "failures": []
+    },
+    {
+      "id": "spherical-sector",
+      "geometryKind": "solid",
+      "stlSha256": "4c32ddc0688346ca8f3b2a6975f7eea5b38483925beaf3a1bf359e935ab8b89c",
+      "failures": []
+    },
+    {
+      "id": "spherical-shell",
+      "geometryKind": "solid",
+      "stlSha256": "083f04ec3a8cfd548d0245c5d8ec6a762ceaee938bc559dc1de62f470a24ede3",
+      "failures": []
+    },
+    {
+      "id": "spherical-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "9b6f4da9744fb2e6343ce6759f608a40d3721f63ee9d365557198e78f7cbec29",
+      "failures": []
+    },
+    {
+      "id": "spherical-zone",
+      "geometryKind": "solid",
+      "stlSha256": "f49cbb68389265e85fd5057198a941fb92b491c370afe9b6fc46977ba3d1530a",
+      "failures": []
+    },
+    {
+      "id": "spindle",
+      "geometryKind": "solid",
+      "stlSha256": "9195b3eed97637f524551162bed39ad0c629110da1e25a295f070745da4a92cf",
+      "failures": []
+    },
+    {
+      "id": "spiral-bevel-gear",
+      "geometryKind": "solid",
+      "stlSha256": "a3d7e0844291b4bc2d1e617c5f2598357212ebd53206e7d7bcd62aac2f35efe0",
+      "failures": []
+    },
+    {
+      "id": "spiral-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "fada552f19c7d7e428d8e84d02dbfd2f14183d9edfa24811f34f72d763b643fa",
+      "failures": []
+    },
+    {
+      "id": "splayed-leg",
+      "geometryKind": "solid",
+      "stlSha256": "4425139ed87e90e02ae220aa020979a69b818f7241c51d7832ea3e2bc408149d",
+      "failures": []
+    },
+    {
+      "id": "spline-groove-woodwork",
+      "geometryKind": "solid",
+      "stlSha256": "c2d01506002d33d53425895c8d1fe5046c33d9badd0829d0e2d13977c30692c2",
+      "failures": []
+    },
+    {
+      "id": "splined-contour-solid",
+      "geometryKind": "solid",
+      "stlSha256": "2e195ca40a4367768ab4e2a9f4e9f48206f74d2623c503fd621f46da4502ccd2",
+      "failures": []
+    },
+    {
+      "id": "splined-miter-joint",
+      "geometryKind": "solid",
+      "stlSha256": "17a9c6c9371ea8ad4b812190273e7905310425a280ba854791859a4f6835d366",
+      "failures": []
+    },
+    {
+      "id": "splined-shaft",
+      "geometryKind": "solid",
+      "stlSha256": "a82119a18d77498f8930f4296bf3320c3daf849033505fb13f509b445ea9224e",
+      "failures": []
+    },
+    {
+      "id": "split",
+      "geometryKind": "solid",
+      "stlSha256": "f8d32af1154008f974937d228e710ae9e0bc2788b84ff74b6d28c4d804033e2c",
+      "failures": []
+    },
+    {
+      "id": "split-line",
+      "geometryKind": "solid",
+      "stlSha256": "cd2f9f45b08f393b1f7e517fc9ee7eb91cd8038d8cd4e287c34067e1d34e72c0",
+      "failures": []
+    },
+    {
+      "id": "split-lock-washer",
+      "geometryKind": "solid",
+      "stlSha256": "7f384dd0eae5e6dd6cb74786bf11d98f8239b1347ff0faddee2e95fed0aded16",
+      "failures": []
+    },
+    {
+      "id": "split-part-dovetail",
+      "geometryKind": "solid",
+      "stlSha256": "f81dce3e2134e2712e290382f334492832134e731639122b343f541a5d4ecd7c",
+      "failures": []
+    },
+    {
+      "id": "spoke",
+      "geometryKind": "solid",
+      "stlSha256": "004ce76880bdd77987462af89588b3720583129492581e1e7d7595eed6ddd89f",
+      "failures": []
+    },
+    {
+      "id": "spot-weld",
+      "geometryKind": "solid",
+      "stlSha256": "333dc326083326c63fbed80a48fb3a48756504202d5e85ecc5710c9dfe97f927",
+      "failures": []
+    },
+    {
+      "id": "spotface",
+      "geometryKind": "solid",
+      "stlSha256": "35c9cd57bf9083bcb069296e44349f9ebd77f17ec8ef9c5196c80672687d6038",
+      "failures": []
+    },
+    {
+      "id": "spring-clip",
+      "geometryKind": "solid",
+      "stlSha256": "2cf87b5c23505105ec663e767e4db37d929b713631df78fdcbcd1dc552a7f4bf",
+      "failures": []
+    },
+    {
+      "id": "spring-pin",
+      "geometryKind": "solid",
+      "stlSha256": "ab1b6734d368d4e0df7e441d1ba7ff3374c058e2a34b63415b2706774298d6b2",
+      "failures": []
+    },
+    {
+      "id": "sprocket",
+      "geometryKind": "solid",
+      "stlSha256": "c7da1e5c5da8b7683f1d561eb73533e921d299424216ff7e2a74ab1088bd2cdd",
+      "failures": []
+    },
+    {
+      "id": "sprue",
+      "geometryKind": "solid",
+      "stlSha256": "b45042dc7e21b928b4e664e2b56af563d3138589e8b4d8055f3e905f76470364",
+      "failures": []
+    },
+    {
+      "id": "spur-gear",
+      "geometryKind": "solid",
+      "stlSha256": "91b396531b41d00edbe89005bd6439b28e1c35d6973318e1fca7479c88330958",
+      "failures": []
+    },
+    {
+      "id": "square",
+      "geometryKind": "solid",
+      "stlSha256": "029a33c4c27346fdaf2bb40b69c88e3e7b8d45678fede09e9530459dd6cb4d63",
+      "failures": []
+    },
+    {
+      "id": "square-bar",
+      "geometryKind": "solid",
+      "stlSha256": "28fe5028cc09ee635ae56aa9003485b29a4b9cdd5e0c9bf7800b3bebe492e680",
+      "failures": []
+    },
+    {
+      "id": "square-drive",
+      "geometryKind": "solid",
+      "stlSha256": "be3afef8c077b488f7717068cff4510914e4c8596be2bbc66a09778ebabc477c",
+      "failures": []
+    },
+    {
+      "id": "square-edge",
+      "geometryKind": "solid",
+      "stlSha256": "e1a46f0756ecdff7ce46bccc66d88d51e0bfdb1b41aa4c7162e4898545223e5a",
+      "failures": []
+    },
+    {
+      "id": "square-groove",
+      "geometryKind": "solid",
+      "stlSha256": "07c662c9f2a9471b52ce288878e6632783b60beb25f4b1cadbd54607341d0fb8",
+      "failures": []
+    },
+    {
+      "id": "square-groove-butt-weld",
+      "geometryKind": "solid",
+      "stlSha256": "1cb4c4effdb3b6a1bc9af61c9078cdcd767f7a1f6189a50f01d84abd832c6dce",
+      "failures": []
+    },
+    {
+      "id": "square-hollow-section",
+      "geometryKind": "solid",
+      "stlSha256": "a3ef0b3f8931d1dfdb1fea4afe3098d93453a169e4131dff94352208baa33018",
+      "failures": []
+    },
+    {
+      "id": "square-nut",
+      "geometryKind": "solid",
+      "stlSha256": "0369cae1b363a774393e54dd9fba4da4048fd259d35442b8a3365909b4e0d6e5",
+      "failures": []
+    },
+    {
+      "id": "square-pyramid",
+      "geometryKind": "solid",
+      "stlSha256": "f6d2712e51475b3f613f767caccda511aed1d12a8ba405391f01065eee80844c",
+      "failures": []
+    },
+    {
+      "id": "square-thread",
+      "geometryKind": "solid",
+      "stlSha256": "d598ea8caa91dc3c3fdc1b8700b3f32cc26b2cee4e86773d867b33fdd5064db9",
+      "failures": []
+    },
+    {
+      "id": "squircle",
+      "geometryKind": "solid",
+      "stlSha256": "161cf09bf9abd90905dddb1b3f4ed8fceb0ee19ea11854cde692c51391cd50f5",
+      "failures": []
+    },
+    {
+      "id": "stadium",
+      "geometryKind": "solid",
+      "stlSha256": "e24331739b6066634335160b24d99d385dd7d8e3123bbf8f5da1e8c7ff968ea7",
+      "failures": []
+    },
+    {
+      "id": "stadium-solid",
+      "geometryKind": "solid",
+      "stlSha256": "bdf3713c7c7af8e8b284f6cd0aef8ff12653f5bf0d990596410c1acf256e4dfa",
+      "failures": []
+    },
+    {
+      "id": "staggered-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "c77fb0e7cd1735a624e7aa6ed9a502bf0e4bc3ef4b0c27854345a1794b87004b",
+      "failures": []
+    },
+    {
+      "id": "standoff",
+      "geometryKind": "solid",
+      "stlSha256": "8fcfd26774c58755c1078577f5c3eb22159ae19129ddde6f418d5026d2036c4c",
+      "failures": []
+    },
+    {
+      "id": "star-polygon",
+      "geometryKind": "solid",
+      "stlSha256": "3af21326439b38d3f74f87338f4f1c39493d8670bbfe84151e43ab6ef0e2ba57",
+      "failures": []
+    },
+    {
+      "id": "stellated-octahedron",
+      "geometryKind": "solid",
+      "stlSha256": "49d4f7a78938ca48055cf1ea30d8a78d6fef855c8e87e6e43ed52a58e53f4eed",
+      "failures": []
+    },
+    {
+      "id": "step",
+      "geometryKind": "solid",
+      "stlSha256": "d45eadf87545ee307fd75ee565868266cbc9afdd26e7e27cc138c50d95844419",
+      "failures": []
+    },
+    {
+      "id": "stepped-corner",
+      "geometryKind": "solid",
+      "stlSha256": "038510a89eb053e95e9b88ff25ed20ff7fa0ca68bee6ed41bd48f50be9fc27da",
+      "failures": []
+    },
+    {
+      "id": "stepped-cylinder",
+      "geometryKind": "solid",
+      "stlSha256": "ab6d7919ac540cbb4ad044eb4f2b3d2b55f34c923f7362d38e443c94a54b4660",
+      "failures": []
+    },
+    {
+      "id": "stepped-edge",
+      "geometryKind": "solid",
+      "stlSha256": "9c1655c980e71d420d96c8a8295eeb351df2bab528e25fbbbedc158dde727d27",
+      "failures": []
+    },
+    {
+      "id": "stepped-hole",
+      "geometryKind": "solid",
+      "stlSha256": "f2597a351de548cf69aaca0fe59d6508fe0f7d9ca635d53028208789a6fe6752",
+      "failures": []
+    },
+    {
+      "id": "stepped-pocket",
+      "geometryKind": "solid",
+      "stlSha256": "8eeb5e08d32e9d13d5dbe475425e29495c1db0a85fbdf5432791fa6dba07332d",
+      "failures": []
+    },
+    {
+      "id": "stepped-shaft",
+      "geometryKind": "solid",
+      "stlSha256": "1000a05b839d81eb6ac837ff167a40e1cd59507017fb27a3991efbede19ce602",
+      "failures": []
+    },
+    {
+      "id": "stiffener",
+      "geometryKind": "solid",
+      "stlSha256": "07ae0662f855eb01f671eead2cf8ec233379942fc7bade29738901be87c8d0eb",
+      "failures": []
+    },
+    {
+      "id": "stiffening-bead",
+      "geometryKind": "solid",
+      "stlSha256": "46171402667e4cfc4671de16ddcf922243b5c92dc7c656a395453004f0096daf",
+      "failures": []
+    },
+    {
+      "id": "stile",
+      "geometryKind": "solid",
+      "stlSha256": "10c2b399d57382d4caf0bf6bb4bb6e0d6c199a8b49ee55280c69e54536ac5231",
+      "failures": []
+    },
+    {
+      "id": "stippling",
+      "geometryKind": "solid",
+      "stlSha256": "8541ec2f0b7cd0de9cb1bcd7fa4fedae0c31a09e583204e09c847110fe709f4e",
+      "failures": []
+    },
+    {
+      "id": "stitch",
+      "geometryKind": "solid",
+      "stlSha256": "c019426072ca0e24b6c241c6462ce5d5929b9bcf20c5e28969e367f8aabf2a02",
+      "failures": []
+    },
+    {
+      "id": "stitch-weld",
+      "geometryKind": "solid",
+      "stlSha256": "d30545fde72224a73eec5a1fbea2a38bf53a40784570ea669210b2797aafc44e",
+      "failures": []
+    },
+    {
+      "id": "straight-knurl",
+      "geometryKind": "solid",
+      "stlSha256": "530c7fb397a99e7880472350ce4c5f0ecb664079da743dd1713ac708b01d0a32",
+      "failures": []
+    },
+    {
+      "id": "straight-leg",
+      "geometryKind": "solid",
+      "stlSha256": "796df9660eb0bb5f94dc93218541c0e7605f39df67bdb138bda33f70d5b15241",
+      "failures": []
+    },
+    {
+      "id": "strain-relief",
+      "geometryKind": "solid",
+      "stlSha256": "9ca4834f8b6ca8c7e300fb08b57a0da4a5b30884db7c1fb89d8254d83d79055a",
+      "failures": []
+    },
+    {
+      "id": "strap-hinge",
+      "geometryKind": "solid",
+      "stlSha256": "0eb56a96d807d724e707e37a06bfc6879e3a6f8d379bafe4edf2d3d30df422c8",
+      "failures": []
+    },
+    {
+      "id": "stretcher",
+      "geometryKind": "solid",
+      "stlSha256": "5d5c6e2997a23ed3af2e18b78e43bc042732298e28ad4a2588aa77f662b93b26",
+      "failures": []
+    },
+    {
+      "id": "strut-channel",
+      "geometryKind": "solid",
+      "stlSha256": "fd2f35cf6c8fc4e57a1c739d51a7f27999b44a73b9e65b0ec99c11973c4e192b",
+      "failures": []
+    },
+    {
+      "id": "strut-lattice",
+      "geometryKind": "solid",
+      "stlSha256": "e3c6e5042347b6070e8b30b9fa7388fa68a48bd6f0b56c7241f44a6f919a1ebb",
+      "failures": []
+    },
+    {
+      "id": "stud",
+      "geometryKind": "solid",
+      "stlSha256": "a29a87bd5a53960dd640b19b782c24acdb3029322554bf1d1cb438c127c11fa5",
+      "failures": []
+    },
+    {
+      "id": "stud-bolt",
+      "geometryKind": "solid",
+      "stlSha256": "16e10f959fffdc20d3cb2a0b16c8ad654b645ce107b9dba19d06de0bc01d50ee",
+      "failures": []
+    },
+    {
+      "id": "subdivision-smoothing",
+      "geometryKind": "solid",
+      "stlSha256": "62bdcb94089d2bbf8d2497a7def880c7f7418756bd18ded153114d8f8b368f18",
+      "failures": []
+    },
+    {
+      "id": "subdivision-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "d352b688859dbd2113bd3b448dd07d6123ed7eac5a6031154a36e2d53e4fe008",
+      "failures": []
+    },
+    {
+      "id": "sunburst",
+      "geometryKind": "solid",
+      "stlSha256": "84a45a77ce39edce7f7c894b3de437dcc678b8348e974f37a5038e149ca49d71",
+      "failures": []
+    },
+    {
+      "id": "superellipse",
+      "geometryKind": "solid",
+      "stlSha256": "b036892cccad01d388e7e79d73e020bfda02cf254d75b035949339e9eadc44ae",
+      "failures": []
+    },
+    {
+      "id": "surface-fill",
+      "geometryKind": "solid",
+      "stlSha256": "2f644eeb7e8a853ba8e32c5c4c4b7a72f448b9825a18bd3eb9f92a2a9a12922f",
+      "failures": []
+    },
+    {
+      "id": "surface-of-revolution",
+      "geometryKind": "open-surface",
+      "stlSha256": "7cb804222752e045784cd7571cc2927642b35d511401873533cb1332267673b4",
+      "failures": []
+    },
+    {
+      "id": "surface-saddle-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "53b1eb9cfcbc49957b7ba513ca9083d08c533c666151947968e9d041a475086b",
+      "failures": []
+    },
+    {
+      "id": "sweep",
+      "geometryKind": "solid",
+      "stlSha256": "0b4b8073f37f869d5de9367eb58cea77eb53dece56b41c595b315b7878b54c3a",
+      "failures": []
+    },
+    {
+      "id": "swept-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "b3ad3b60c6422cb5b000767204374ed93ed0491d9d342f033e02e001e6ced48f",
+      "failures": []
+    },
+    {
+      "id": "swivel",
+      "geometryKind": "solid",
+      "stlSha256": "77e8286153309494f7a2fd3c45c7ed01bffc1a71f244c82d7014f9813c51586c",
+      "failures": []
+    },
+    {
+      "id": "swoosh-form",
+      "geometryKind": "solid",
+      "stlSha256": "e6d9018f0db5b7b09760d28f7b18454789a5556cb867f352d7be0c7acf4a14cd",
+      "failures": []
+    },
+    {
+      "id": "t-bone-relief",
+      "geometryKind": "solid",
+      "stlSha256": "d793f641ce4fd9f1f8b97fe3b6e4e7ffe0da717821fd57289185cd6c781427bc",
+      "failures": []
+    },
+    {
+      "id": "t-handle",
+      "geometryKind": "solid",
+      "stlSha256": "9551963d2f6d866055a31c6846dceaad744c412a2ff84e59ed419336d62da5f3",
+      "failures": []
+    },
+    {
+      "id": "t-nut",
+      "geometryKind": "solid",
+      "stlSha256": "e79d2acd30c2df155a05e059c87b9f77bf90120cdad8bc5150991ab52981dd31",
+      "failures": []
+    },
+    {
+      "id": "t-section",
+      "geometryKind": "solid",
+      "stlSha256": "470865c6950ebd7f2e285653c7e6225970638430487f0084a81f29dfa5ef0df3",
+      "failures": []
+    },
+    {
+      "id": "t-slot",
+      "geometryKind": "solid",
+      "stlSha256": "fa13c00452757c9b15010887d3b69f08faa371621fe39c331e5320d26e77bad4",
+      "failures": []
+    },
+    {
+      "id": "t-slot-extrusion-profile",
+      "geometryKind": "solid",
+      "stlSha256": "b511dc42e62e46ae60980e2dfbc6b7bb4d9352c2763b989b57319c1ac5d3566b",
+      "failures": []
+    },
+    {
+      "id": "tab",
+      "geometryKind": "solid",
+      "stlSha256": "695c75efe87e4f65e311ef981ac4be3024e0ba82c255b1bd0287294f100bd077",
+      "failures": []
+    },
+    {
+      "id": "tab-and-slot",
+      "geometryKind": "solid",
+      "stlSha256": "237515f9642be0ca99ad5ad5fd3bdf142ef210cd4f82af9f0a9f7dd2562d4359",
+      "failures": []
+    },
+    {
+      "id": "tab-handle",
+      "geometryKind": "solid",
+      "stlSha256": "926d451a4607def4902aa69be05908431e8a34824b3f1495d02e77d3c36820fa",
+      "failures": []
+    },
+    {
+      "id": "tab-sheet",
+      "geometryKind": "solid",
+      "stlSha256": "059e23e7d24bc78f6b807772764c0da23e2b23fbb6e0ef48441731c12e9100b6",
+      "failures": []
+    },
+    {
+      "id": "tab-slot",
+      "geometryKind": "solid",
+      "stlSha256": "8b94fa73a65d8511e322eb7f6b666adf5d988d980d0037b914ff52ed1c1846d2",
+      "failures": []
+    },
+    {
+      "id": "tabletop-overhang",
+      "geometryKind": "solid",
+      "stlSha256": "e2049cea294c8f0777820ab8de40afee5c0366b65629b9ed4b8031c5dfbe049b",
+      "failures": []
+    },
+    {
+      "id": "tack-weld",
+      "geometryKind": "solid",
+      "stlSha256": "3d40df43ba8f4e111d6bd8c0c4914b73b36b0b7f435dfdbe5b8ee7f8652bcf45",
+      "failures": []
+    },
+    {
+      "id": "tamper-resistant-hexalobular",
+      "geometryKind": "solid",
+      "stlSha256": "401c22bf3f50c61f7bb878fd5cb96f75dcfbf94cfe5fe08c87671206d3277f01",
+      "failures": []
+    },
+    {
+      "id": "tap-drill-hole",
+      "geometryKind": "solid",
+      "stlSha256": "6155fbfa890ddaf4db732c06ab90e9defdbedcbc1de8083cd24046980703bff8",
+      "failures": []
+    },
+    {
+      "id": "taper",
+      "geometryKind": "solid",
+      "stlSha256": "7915f0151bc37b504d9044e18f92fb81d6ee8b660e1ae8235bc201b3484aaf58",
+      "failures": []
+    },
+    {
+      "id": "taper-pin",
+      "geometryKind": "solid",
+      "stlSha256": "66844bf834f98fbf102eeec8fdc726fb362e0a72480e7c8deb66e3a1ec46ef58",
+      "failures": []
+    },
+    {
+      "id": "tapered-extrusion",
+      "geometryKind": "solid",
+      "stlSha256": "a2e320e524b3568d6c555e24b7938791b687f5d65cac0548ea9f746ffd14eb7a",
+      "failures": []
+    },
+    {
+      "id": "tapered-hole",
+      "geometryKind": "solid",
+      "stlSha256": "ea3c20a902c79b8a6bff031fc9aedc537ac4e4c0eb2b2e65b62e393ae56a1e1f",
+      "failures": []
+    },
+    {
+      "id": "tapered-leg",
+      "geometryKind": "solid",
+      "stlSha256": "d87b9a299fc1f4c1109eebfce5294c10b8bb8de5ffa1ca97aa9c8d432d138ca3",
+      "failures": []
+    },
+    {
+      "id": "tapered-pipe-thread",
+      "geometryKind": "solid",
+      "stlSha256": "112f5f2dfc6d17efce121b257d1de904a82afa32352f818f81e6e6fbbb5d2c03",
+      "failures": []
+    },
+    {
+      "id": "tapered-shaft",
+      "geometryKind": "solid",
+      "stlSha256": "3611787ca2a7bad41dfaa2d9ab73c5c4effb83dd8d491341596a37be1378e974",
+      "failures": []
+    },
+    {
+      "id": "tapped-hole",
+      "geometryKind": "solid",
+      "stlSha256": "ce962150c0ce2099c883b76b59ae717fc9f1fae408f1cc69d725522ac4607f5a",
+      "failures": []
+    },
+    {
+      "id": "teardrop",
+      "geometryKind": "solid",
+      "stlSha256": "acd81f33733ec469ebddae6623504469b07d269060508671529c74ac259815af",
+      "failures": []
+    },
+    {
+      "id": "teardrop-hem",
+      "geometryKind": "solid",
+      "stlSha256": "dec7ad0941458951b1cd534be414f9d200ab69eb10c61870df5e9feffc7f7f87",
+      "failures": []
+    },
+    {
+      "id": "teardrop-hole",
+      "geometryKind": "solid",
+      "stlSha256": "99d693dbb4f345a61540fba1bec90813e77dc441041d2f7bf2d11b1dec0c4040",
+      "failures": []
+    },
+    {
+      "id": "teardrop-solid",
+      "geometryKind": "solid",
+      "stlSha256": "60b4c2b4e2bfefcc901536830c5f7c4c32eef5764ad41adad2f9968b4f301b9a",
+      "failures": []
+    },
+    {
+      "id": "tee-joint-weld",
+      "geometryKind": "solid",
+      "stlSha256": "afe7188260b36aa703b9b46e4ee8878ef63766a47b71a16e34f23ac03df25b0f",
+      "failures": []
+    },
+    {
+      "id": "telescoping-tube",
+      "geometryKind": "solid",
+      "stlSha256": "a1f64aca25d76c00838ed9f84ef00778ffd1f994b7d1926ecb96630e08568e12",
+      "failures": []
+    },
+    {
+      "id": "tension-setting",
+      "geometryKind": "solid",
+      "stlSha256": "7bcb5b5e68d8025b5b93ef52c0489611e192fd6ff802ef8fc70c6056e833069f",
+      "failures": []
+    },
+    {
+      "id": "terrain-form",
+      "geometryKind": "solid",
+      "stlSha256": "418781ae5a330def8471f64c429db0d67c9e7d70cf56391d65a9c1394c8ffbcf",
+      "failures": []
+    },
+    {
+      "id": "tetrahedron",
+      "geometryKind": "solid",
+      "stlSha256": "6dd38b3447acedffac3793ecf7133fe3f0b99a480a6cc7ec05fdd4a8ea2226fa",
+      "failures": []
+    },
+    {
+      "id": "thicken",
+      "geometryKind": "solid",
+      "stlSha256": "23e7d603a88f5e7fc8764d7ac2d01c7725dc1451bcf7415025ef0362334b8cbf",
+      "failures": []
+    },
+    {
+      "id": "thin-wall-extrusion",
+      "geometryKind": "solid",
+      "stlSha256": "7f73eed367f2da0a207549893c9c198a144797904f6c84e0f2dc10cb819d6473",
+      "failures": []
+    },
+    {
+      "id": "thread-chamfer",
+      "geometryKind": "solid",
+      "stlSha256": "65862a30660c1d207d2dc9d731c6a0a829c76f25aae0d5a3bb6537f9fa7a3a48",
+      "failures": []
+    },
+    {
+      "id": "thread-runout",
+      "geometryKind": "solid",
+      "stlSha256": "26b759965aeaee1c06a676401f9a3cba21f7244244d20f66c26e9a69ab2dbfd7",
+      "failures": []
+    },
+    {
+      "id": "threaded-joint",
+      "geometryKind": "solid",
+      "stlSha256": "8a44c7bd37665b2e71ab8300fb0642ce7f2cad53b6696b7186a17a2b7befd0d2",
+      "failures": []
+    },
+    {
+      "id": "threaded-rod",
+      "geometryKind": "solid",
+      "stlSha256": "f239a3dd391b66afc3571350d52dec2f1e9f85ff171c27491200e3a953325d89",
+      "failures": []
+    },
+    {
+      "id": "through-dovetail-joint",
+      "geometryKind": "solid",
+      "stlSha256": "d43e9cac952a9f58c2559f03dbaf6e6d9f2e549f3f353bad10c566f8a98d0eaa",
+      "failures": []
+    },
+    {
+      "id": "through-hole",
+      "geometryKind": "solid",
+      "stlSha256": "cbeca97bd673b87e7563001f2a5e3361b2524e32435aa3a4382272ca56d933bf",
+      "failures": []
+    },
+    {
+      "id": "through-mortise-and-tenon",
+      "geometryKind": "solid",
+      "stlSha256": "a7f8242dd00cca4cab33845fc17562ebdd50c9eb4204aaa14f6cde9356066bc4",
+      "failures": []
+    },
+    {
+      "id": "through-slot",
+      "geometryKind": "solid",
+      "stlSha256": "3d5c606e2cecbe0c00be6bb2fbe40415145a1f3236628726ccb300e4c72e1e6a",
+      "failures": []
+    },
+    {
+      "id": "thumb-notch",
+      "geometryKind": "solid",
+      "stlSha256": "4eacb856148656219a50fb899dc60df07c657c186abfb1b8c57cf21c785da999",
+      "failures": []
+    },
+    {
+      "id": "thumb-rest",
+      "geometryKind": "solid",
+      "stlSha256": "2946625041fdb244842e0d69cc4b3399ac2581d091fb8c4ca454c56866f26371",
+      "failures": []
+    },
+    {
+      "id": "thumb-screw",
+      "geometryKind": "solid",
+      "stlSha256": "aa2cf8d1639225db96f73363f72d9a1dac68d216308f919d0e0cac3cbd542947",
+      "failures": []
+    },
+    {
+      "id": "thumbnail-edge",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "timing-pulley",
+      "geometryKind": "solid",
+      "stlSha256": "adeb147c4486cebe3b176ac853e716378873e7acaf5d3582b6024d41894acebc",
+      "failures": []
+    },
+    {
+      "id": "toe-kick",
+      "geometryKind": "solid",
+      "stlSha256": "1f2f8f2bf4ad544eadac13c11ea0c24029027e20d8b1b74b6a3b0b103c3eaf91",
+      "failures": []
+    },
+    {
+      "id": "toggle-clasp",
+      "geometryKind": "solid",
+      "stlSha256": "fb514d5e0b6545934e27d8e952ba66a92f707c0f7fd8d3b14b88a9ff1552934a",
+      "failures": []
+    },
+    {
+      "id": "tolerance-gap",
+      "geometryKind": "solid",
+      "stlSha256": "7a4d89a72ad5b0a17f1bbe36886a389fb2b9acaa83a5515034e4369d2940b480",
+      "failures": []
+    },
+    {
+      "id": "tombstone-shape",
+      "geometryKind": "solid",
+      "stlSha256": "9fc319c69fd98166af93bcc6b3ff98dee6734a26ed3f171be3a76b96529cb1cc",
+      "failures": []
+    },
+    {
+      "id": "tongue",
+      "geometryKind": "solid",
+      "stlSha256": "c2d7fec9c3d4c755a1eea3c6893abf45d245bf8c484d424db18c24394a8eb1b1",
+      "failures": []
+    },
+    {
+      "id": "tongue-and-groove-joint",
+      "geometryKind": "solid",
+      "stlSha256": "3ad111cb1237ca1898c2552fcfa9026643ca8132b253e49110fe1ddaea654d40",
+      "failures": []
+    },
+    {
+      "id": "tongue-and-groove-joint-enclosure",
+      "geometryKind": "solid",
+      "stlSha256": "11d8a300f3640182d0528e44a14464b6ecf14e4bebc9854102decee446364c72",
+      "failures": []
+    },
+    {
+      "id": "tool-radius-corner",
+      "geometryKind": "solid",
+      "stlSha256": "1b1b1d6acfcb077b8c3e5e40f2a2e16885488c53654e86e02f62890b452843e1",
+      "failures": []
+    },
+    {
+      "id": "tooth-lock-washer",
+      "geometryKind": "solid",
+      "stlSha256": "2eb042e65db360178c6385555ec79c21fd7562d82fb2d7f75e35f25c1d8306c9",
+      "failures": []
+    },
+    {
+      "id": "top-shell",
+      "geometryKind": "solid",
+      "stlSha256": "d4dd53216f7395e9205d685beb831baf7b95432a2c3afdd08169b33a8b0dd387",
+      "failures": []
+    },
+    {
+      "id": "topology-optimized-form",
+      "geometryKind": "solid",
+      "stlSha256": "6f069cd9da5112f99779a41067e2a4937e05a2f6342368b08a429b3a59f7065f",
+      "failures": []
+    },
+    {
+      "id": "toroidal-surface",
+      "geometryKind": "open-surface",
+      "stlSha256": "77896538efc78eb5eb7b4fd021122d1783a86daa7790b6d587153b1066380a8e",
+      "failures": []
+    },
+    {
+      "id": "torsion-spring",
+      "geometryKind": "solid",
+      "stlSha256": "5d2ba273d1ef17bb6dc8197e37fa5599eddecb1b6155c47d8c37f84e06e749e0",
+      "failures": []
+    },
+    {
+      "id": "torsional-snap-fit",
+      "geometryKind": "solid",
+      "stlSha256": "b3a52e30ed705939edff26f91dce2095769f1943ba6fa3032004e87ddadd2eef",
+      "failures": []
+    },
+    {
+      "id": "torus",
+      "geometryKind": "solid",
+      "stlSha256": "76d1cb929696dfbe754456e53fb76f0b9e506cd31858f4f46598d36d916b2662",
+      "failures": []
+    },
+    {
+      "id": "torus-molding",
+      "geometryKind": "solid",
+      "stlSha256": "3d70f5b4c8cf10a6638039bca56a9269750ada64556babad15325994eebbfc54",
+      "failures": []
+    },
+    {
+      "id": "transition-fit",
+      "geometryKind": "solid",
+      "stlSha256": "064ba2f87e49b18cf7c5f6b94b920b5f911c0f7e5a48abab6534487585edd09e",
+      "failures": []
+    },
+    {
+      "id": "translation",
+      "geometryKind": "solid",
+      "stlSha256": "29d74ab3f1ece74f5fbc8c32d88ec207e0f0ff12f29d15a74cc432be07c3cc51",
+      "failures": []
+    },
+    {
+      "id": "trapezohedron",
+      "geometryKind": "solid",
+      "stlSha256": "99b00ebf844de6b7b017f6b9dcba83afa9e5648ef524fe6cd392bc70a811e6f5",
+      "failures": []
+    },
+    {
+      "id": "trapezoid",
+      "geometryKind": "solid",
+      "stlSha256": "f7dda36d78cfbc77c204123c7c31e1177a9f5e7fa719048cbf0af77438c2e8af",
+      "failures": []
+    },
+    {
+      "id": "trapezoidal-thread",
+      "geometryKind": "solid",
+      "stlSha256": "3d1429843837151ce069b0e9288b51be05b1370c079c525dbc6d9705b16ce0fe",
+      "failures": []
+    },
+    {
+      "id": "tree-support",
+      "geometryKind": "solid",
+      "stlSha256": "f93ebee48f395b35afff8de2160d70e24f99d78742552958e0378461da82fd98",
+      "failures": []
+    },
+    {
+      "id": "trefoil",
+      "geometryKind": "solid",
+      "stlSha256": "34feb1e5731db81c417c3553a8e8aeaf34e247e0fc05da0fb789aca2db91e3f3",
+      "failures": []
+    },
+    {
+      "id": "trefoil-arch",
+      "geometryKind": "solid",
+      "stlSha256": "a7affcf0d2b471b9694572f4808ff5a327cdf45c85e3a04461e31eb0d74f3087",
+      "failures": []
+    },
+    {
+      "id": "trefoil-knot",
+      "geometryKind": "solid",
+      "stlSha256": "bcbc664991ae712bc9a6772c3cdc437100600c6c21ba18badbd99d6f08f74252",
+      "failures": []
+    },
+    {
+      "id": "trench",
+      "geometryKind": "solid",
+      "stlSha256": "195f9c49a2bc2070ad42d4676cc61d31a193850ae7fc6632f93fb6812f01ff0f",
+      "failures": []
+    },
+    {
+      "id": "trestle-base",
+      "geometryKind": "solid",
+      "stlSha256": "498bd36a572933c044de4f66d2af64302bd3d00cce374dc17be06d0b43de48b3",
+      "failures": []
+    },
+    {
+      "id": "triakis-tetrahedron",
+      "geometryKind": "solid",
+      "stlSha256": "c8a94bd90342406f3f848b432385b75965baf6a15d40e4a88768f672edfd49ec",
+      "failures": []
+    },
+    {
+      "id": "triangular-grid-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "42a744331fb239ff6ccad31d31ec1748cfa43a56241ee495be4f52849ca43068",
+      "failures": []
+    },
+    {
+      "id": "triangular-prism",
+      "geometryKind": "solid",
+      "stlSha256": "3aaf4f6645e0fe0db6770b7ba141ccf31a1bd2fc82fb1a50d1184c50550f1059",
+      "failures": []
+    },
+    {
+      "id": "triangular-pyramid",
+      "geometryKind": "solid",
+      "stlSha256": "18a9e4e3c0b2a73145ff7bcede2d81175d5ae90e96cea11cdd88ba17ea5201c8",
+      "failures": []
+    },
+    {
+      "id": "trim",
+      "geometryKind": "solid",
+      "stlSha256": "25b8a8dd6902eb6aa826cd5f2627f00438ea58b864dcd4988d6c924701df2587",
+      "failures": []
+    },
+    {
+      "id": "triple-pencil-edge",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "truncated-cube",
+      "geometryKind": "solid",
+      "stlSha256": "1fdee3eac5281db840a76a2b82cfa5e9be44f9156f823739fce508ad847c4dde",
+      "failures": []
+    },
+    {
+      "id": "truncated-icosahedron",
+      "geometryKind": "solid",
+      "stlSha256": "c8ffe4274497fe6e082bd03e160945dcf181d57c6b58b071b86b7277ad0d45f4",
+      "failures": []
+    },
+    {
+      "id": "truncated-octahedron",
+      "geometryKind": "solid",
+      "stlSha256": "9fed897db3fca1b0b4c6ecb16eca1f31368cb8ac004549b72d5be9aae3f66d16",
+      "failures": []
+    },
+    {
+      "id": "truncated-pyramid",
+      "geometryKind": "solid",
+      "stlSha256": "d733d0faccae783bdb1ee79987aea5d51a9c2ae6ada91de35a5753ab3945da4c",
+      "failures": []
+    },
+    {
+      "id": "truncated-tetrahedron",
+      "geometryKind": "solid",
+      "stlSha256": "1be712818c971023151243b3b3138777f9e3dad00f68f2912b632dd5b3342d60",
+      "failures": []
+    },
+    {
+      "id": "truss-head-screw",
+      "geometryKind": "solid",
+      "stlSha256": "073688bb032d32dd8cc92c5c5be6ca56129cc4aa5b60b37b15df1d4757da255b",
+      "failures": []
+    },
+    {
+      "id": "tube",
+      "geometryKind": "solid",
+      "stlSha256": "4249ea0867f4c324db1e50fdbaaa230367f6273ba257c56a77260d6b0cc14c4f",
+      "failures": []
+    },
+    {
+      "id": "tudor-arch",
+      "geometryKind": "solid",
+      "stlSha256": "603e93967fd2e3feae3f702017394c848b7a54dea42fd08aa84409795706d385",
+      "failures": []
+    },
+    {
+      "id": "turned-diameter",
+      "geometryKind": "solid",
+      "stlSha256": "37bdf6b72257bb0192bde677482456eb4f84b26748baeb218bcbe8df5d660639",
+      "failures": []
+    },
+    {
+      "id": "turned-groove",
+      "geometryKind": "solid",
+      "stlSha256": "d2195f3725993d6d33b77766596f576cc4e6336ce45a4f38853d383edebaf6e8",
+      "failures": []
+    },
+    {
+      "id": "turned-leg",
+      "geometryKind": "solid",
+      "stlSha256": "26fc7070870be7087cd068f7e4969453c7a9503743574c2afda32e692c53de2b",
+      "failures": []
+    },
+    {
+      "id": "turned-taper",
+      "geometryKind": "solid",
+      "stlSha256": "4ad3a757294b37e35211cda1d9d1fe8e27ed420da55716fad27abced86699571",
+      "failures": []
+    },
+    {
+      "id": "tusk-tenon",
+      "geometryKind": "solid",
+      "stlSha256": "1dc8a2487498490c3400a9c2fe4a4dbe8d3a5446a4d8163cbec610b64a3f2d41",
+      "failures": []
+    },
+    {
+      "id": "twist",
+      "geometryKind": "solid",
+      "stlSha256": "60b8ba79970bfe4de9a3eb1db1d787a282b57c758fed281f4c006be7fa9de4d1",
+      "failures": []
+    },
+    {
+      "id": "twisted-prism",
+      "geometryKind": "solid",
+      "stlSha256": "d300533d867795ead38ac7071a19e6b7276046ec5a908fdc26aa62e67b09b4b1",
+      "failures": []
+    },
+    {
+      "id": "two-distance-chamfer",
+      "geometryKind": "solid",
+      "stlSha256": "b457c91471c3ac0727dfa2d74ae17b3f25e3b3f6910279deb6f68ea384a3704b",
+      "failures": []
+    },
+    {
+      "id": "two-shot-molding",
+      "geometryKind": "solid",
+      "stlSha256": "b251e363673342d56e99d551d6905220c12f9c1133641a4618fb319b7188e5ed",
+      "failures": []
+    },
+    {
+      "id": "u-bolt",
+      "geometryKind": "solid",
+      "stlSha256": "add3b68b413c7c43afd443ede797a2005235691265bf3f815f4322866fdfe7ec",
+      "failures": []
+    },
+    {
+      "id": "u-groove",
+      "geometryKind": "solid",
+      "stlSha256": "fc5fa0c0a563cac6e4f5aba20e392d79d98d25c52878b1b74f2727ffce651681",
+      "failures": []
+    },
+    {
+      "id": "u-groove-weld",
+      "geometryKind": "solid",
+      "stlSha256": "eb8b6cd173bdcac635597572b774a60e6e58023d4df9fd8ee116a54250cd65d6",
+      "failures": []
+    },
+    {
+      "id": "u-notch",
+      "geometryKind": "solid",
+      "stlSha256": "cb11d4493f9ba500edb12f36b353eb7abd8a2567bb975a0b6a1e7daef5aa25b5",
+      "failures": []
+    },
+    {
+      "id": "u-section",
+      "geometryKind": "solid",
+      "stlSha256": "c1b5765bf2487d658a0804e3dc0356c4954a50b7daf521eb157a64c0d8f56e80",
+      "failures": []
+    },
+    {
+      "id": "u-shaped-snap-fit",
+      "geometryKind": "solid",
+      "stlSha256": "1279bb27bff145131c987ebee526fffd226c5d6ff749e1b14989eb0b7502281c",
+      "failures": []
+    },
+    {
+      "id": "undercut",
+      "geometryKind": "solid",
+      "stlSha256": "c0c728a9360d7e43acf711abd1792ff50c13619dd489f082daed0ef48bc3baa4",
+      "failures": []
+    },
+    {
+      "id": "undercut-edge",
+      "geometryKind": "solid",
+      "stlSha256": "30e320b5976d78d1cb4a4fed026db8072875676bf471e153dfd4899b6d079ef2",
+      "failures": []
+    },
+    {
+      "id": "unequal-angle",
+      "geometryKind": "solid",
+      "stlSha256": "70e10a5059052c97c7b7e9d63dc1e7cb5ff26c4a8055518d3421dda0558ed762",
+      "failures": []
+    },
+    {
+      "id": "unified-thread",
+      "geometryKind": "solid",
+      "stlSha256": "f841f71d1a2050ea23983b6b14cb37d092b148834579d3b7bd2ac3c4a1a57934",
+      "failures": []
+    },
+    {
+      "id": "uniform-scale",
+      "geometryKind": "solid",
+      "stlSha256": "0b4373471b9a22c0ebdb0662cc3904b7d6824d102c5f54bdb7888c6840b13a5a",
+      "failures": []
+    },
+    {
+      "id": "uniform-wall-thickness",
+      "geometryKind": "solid",
+      "stlSha256": "84a1ca7977a9134c777daa999ebb77b95f077e76fb8da070e9d27f57b54e0c4e",
+      "failures": []
+    },
+    {
+      "id": "universal-joint",
+      "geometryKind": "solid",
+      "stlSha256": "49ff7f964a651860e19b56bcfc1cecaeb56297fc3bbf1d945f9e2e22f6afbcd9",
+      "failures": []
+    },
+    {
+      "id": "upstand",
+      "geometryKind": "solid",
+      "stlSha256": "a1dd45cd3414b1e564e3a6fd5c30614947be90290ccf83c1bb5a22f834361f4a",
+      "failures": []
+    },
+    {
+      "id": "v-belt-pulley",
+      "geometryKind": "solid",
+      "stlSha256": "88c02c982ea2fa1198434f630adcc6042bfd10d96d6e5c1365c03dd576d178ac",
+      "failures": []
+    },
+    {
+      "id": "v-groove",
+      "geometryKind": "solid",
+      "stlSha256": "e7aef9bb7512c974f074b99d0fc9fffbfff8e1139e26f52875fbd66d7d510a8a",
+      "failures": []
+    },
+    {
+      "id": "v-groove-weld",
+      "geometryKind": "solid",
+      "stlSha256": "899e28066056af8b9f2345f3bab2db6c87be893d3602d8635fdf30c7dca53951",
+      "failures": []
+    },
+    {
+      "id": "v-notch",
+      "geometryKind": "solid",
+      "stlSha256": "9a732dbdfe3efb88553e2a206e78a3a1f0241bd7d54ee840263396ab619c849d",
+      "failures": []
+    },
+    {
+      "id": "v-slot-extrusion-profile",
+      "geometryKind": "solid",
+      "stlSha256": "a80521953dd6b269c14768e64835c09489e462a85cd630334535a9a0ef8c08df",
+      "failures": []
+    },
+    {
+      "id": "variable-radius-fillet",
+      "geometryKind": "solid",
+      "stlSha256": "7cfc1d50f68899a69ca9d0e4bfe26bdc398930364a6fafc679bd9b12a49e2353",
+      "failures": []
+    },
+    {
+      "id": "vase-mode-shell",
+      "geometryKind": "solid",
+      "stlSha256": "647b664865990e6fc0fe3e5516465cc61b689944ab93b8881498f1a0734dcec6",
+      "failures": []
+    },
+    {
+      "id": "vent-grille",
+      "geometryKind": "solid",
+      "stlSha256": "4d43a29f99816a9b95e1681853708a8e7e88dd05ec429349dff6b902ecd1bd31",
+      "failures": []
+    },
+    {
+      "id": "vent-hole",
+      "geometryKind": "solid",
+      "stlSha256": "8d7fc81e7812edc1092714b6c42ceb1d476ec149e6498164d44af342e6c8b802",
+      "failures": []
+    },
+    {
+      "id": "vertex-blend",
+      "geometryKind": "solid",
+      "stlSha256": "cb2962a6e92bfdabc98b949475038edca32f822424956ca38551b1c6a5203afb",
+      "failures": []
+    },
+    {
+      "id": "vesica-piscis",
+      "geometryKind": "solid",
+      "stlSha256": "23bc64c913345e960ccd5c7df9f131f98fffbf5a32b2bc0eb38465269a741078",
+      "failures": []
+    },
+    {
+      "id": "voronoi-pattern",
+      "geometryKind": "solid",
+      "stlSha256": "a84435011762c76d474ffa1e8bde2bc7be228e095e7b9c352ad8c17b29f8c0ab",
+      "failures": []
+    },
+    {
+      "id": "voronoi-shell",
+      "geometryKind": "solid",
+      "stlSha256": "b1dd720ff3d2ac61cad2bdd6dddf91fe4d736d0ee36e6eaca717cb56e6b85135",
+      "failures": []
+    },
+    {
+      "id": "voronoi-texture",
+      "geometryKind": "solid",
+      "stlSha256": "2d332670e4bcf0e986a74a1921fa18f30b8b778df8df997a25cd029a4df3db29",
+      "failures": []
+    },
+    {
+      "id": "voussoir",
+      "geometryKind": "solid",
+      "stlSha256": "3da73f9a466465ff2f7f495390e8c32568e9f49ffd95d80fc0c357daaf0ba874",
+      "failures": []
+    },
+    {
+      "id": "waffle-texture",
+      "geometryKind": "solid",
+      "stlSha256": "2ef364b44df69adb7e2676926f9df54f0df6d81961124b0aaa20ac2cc8af8679",
+      "failures": []
+    },
+    {
+      "id": "wall-mount-keyhole",
+      "geometryKind": "solid",
+      "stlSha256": "40eb51e0dc687f7487abd91f8c5c6083d496a06471916f9229141b1d54779ca4",
+      "failures": []
+    },
+    {
+      "id": "waterfall-edge",
+      "geometryKind": "solid",
+      "stlSha256": "1a329edea703e1a6d72fe3dbd4fa777879033a33dbec018541616a7acb0f1418",
+      "failures": []
+    },
+    {
+      "id": "wave-deformation",
+      "geometryKind": "solid",
+      "stlSha256": "87b7228c5da447b8977f4c8bc6088958c75decc2289a21340163f45c6f4b189c",
+      "failures": []
+    },
+    {
+      "id": "wave-form",
+      "geometryKind": "solid",
+      "stlSha256": "2e195ca40a4367768ab4e2a9f4e9f48206f74d2623c503fd621f46da4502ccd2",
+      "failures": []
+    },
+    {
+      "id": "wave-spring",
+      "geometryKind": "solid",
+      "stlSha256": "82a409eec0c0a0a512fbd6c0e0bbc427f05e7bfb0e818512439d27f8660e8134",
+      "failures": []
+    },
+    {
+      "id": "wave-washer",
+      "geometryKind": "solid",
+      "stlSha256": "f3b19f1d2a2264af6ae95cc9db1efee948f29556080b9be82c37b54bf3addfe8",
+      "failures": []
+    },
+    {
+      "id": "web",
+      "geometryKind": "solid",
+      "stlSha256": "3423a2757b1783bc4defccb87fce3496366950a8f54ea2724204be4b4526211a",
+      "failures": []
+    },
+    {
+      "id": "wedge",
+      "geometryKind": "solid",
+      "stlSha256": "994aca7c295f57b2cf109835403c741dcb67b434026a4ceb756afa72bf9e5530",
+      "failures": []
+    },
+    {
+      "id": "wedged-tenon",
+      "geometryKind": "solid",
+      "stlSha256": "1dc8a2487498490c3400a9c2fe4a4dbe8d3a5446a4d8163cbec610b64a3f2d41",
+      "failures": []
+    },
+    {
+      "id": "weld-bead",
+      "geometryKind": "solid",
+      "stlSha256": "083b9bcf39e98e5d4f8b7e540ec12f9b1c524f266149613eea16c681e41cecd4",
+      "failures": []
+    },
+    {
+      "id": "weld-nut",
+      "geometryKind": "solid",
+      "stlSha256": "6e1f09651f5f2566371ebfa4a91066a1859df845c9afa633087f8c71f437a16a",
+      "failures": []
+    },
+    {
+      "id": "weld-prep-bevel",
+      "geometryKind": "solid",
+      "stlSha256": "f2f78d07e4ab39c5d86e7547373487b9fb00d63e63558546156bfb1cc1052d49",
+      "failures": []
+    },
+    {
+      "id": "window",
+      "geometryKind": "solid",
+      "stlSha256": "a8e564434c3f762a9c6299efebffc4e2d89df44e1468b69273478b6a8f50e27c",
+      "failures": []
+    },
+    {
+      "id": "window-ledge",
+      "geometryKind": "solid",
+      "stlSha256": "a7daa537c4d5b64aa45a5b87d5735bf44591ea72542a25a417c2759f3acf0b25",
+      "failures": []
+    },
+    {
+      "id": "wing-knob",
+      "geometryKind": "solid",
+      "stlSha256": "e540d9a3aa483763f985f6412e1aa1d376d1ed69f537a3f0549fe565cf76270c",
+      "failures": []
+    },
+    {
+      "id": "wing-nut",
+      "geometryKind": "solid",
+      "stlSha256": "9de2b97ce6e0cc8f1ea25f9ee9fa5be0cc1bd2a05a1cc1f45eebedc6bea9c599",
+      "failures": []
+    },
+    {
+      "id": "wood-grain-texture",
+      "geometryKind": "solid",
+      "stlSha256": "229d7abde2f18e302d91a51a75d8a28610b56a41906bb1426bd568320cba0098",
+      "failures": []
+    },
+    {
+      "id": "wood-screw",
+      "geometryKind": "solid",
+      "stlSha256": "b0296e28a0294b02f647ec9207bdbbbdf20cb31e11c2ef961e93ada7f1900c3f",
+      "failures": []
+    },
+    {
+      "id": "woodruff-key",
+      "geometryKind": "solid",
+      "stlSha256": "b198f63825aee8fc93953b2cf51adda8bf5776c58841b55f5f015a3336961a6c",
+      "failures": []
+    },
+    {
+      "id": "worm",
+      "geometryKind": "solid",
+      "stlSha256": "2c6a46bb4e69eaca07bbd7f264abbac6b28f0013302d1dea3e3d6ae449900e7d",
+      "failures": []
+    },
+    {
+      "id": "worm-wheel",
+      "geometryKind": "solid",
+      "stlSha256": "08bd05ece2d4dc7c43ea6fd6e2577d8d69f1a14e9a44e0561fbb350a4f31e65b",
+      "failures": []
+    },
+    {
+      "id": "wrap",
+      "geometryKind": "solid",
+      "stlSha256": "69313a505d9d7e09ada0484fbfbd94bb3417654d0ab479e6a2496fc48c828b9e",
+      "failures": []
+    },
+    {
+      "id": "wrap-around-cylinder",
+      "geometryKind": "solid",
+      "stlSha256": "cadd2745e08b086096104d8d59104aad229d87e692adb86f5159ed80b9347fb4",
+      "failures": []
+    },
+    {
+      "id": "wrench-flats",
+      "geometryKind": "solid",
+      "stlSha256": "e19afc78da463be15db26854ba380f95ead510f08636f2cae75873f9a8899d47",
+      "failures": []
+    },
+    {
+      "id": "z-section",
+      "geometryKind": "solid",
+      "stlSha256": "0a4490abbd24c9e63b35a40c4c0fbe88d1d9fd584e0274c49de4fe4f8cb8e08e",
+      "failures": []
+    }
+  ],
+  "scope": "Actual delivered STL topology/measurements, source/render identities, nonempty image passes and raster hashes/sizes. Does not establish every vocabulary feature or physical printability.",
+  "publishedDownloadsAudited": 1027,
+  "publishedDownloadFailures": [],
+  "catalogueSha256": "cab94becf6d8cbf3fa3858d2cdec4f83a6b59488cb78282a6b310f3f33010d8f"
+}

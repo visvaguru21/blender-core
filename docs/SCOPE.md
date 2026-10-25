@@ -56,6 +56,16 @@ These paths are not deleted in this scope change. They are retained only for
 reference, fixture migration, or a future separately owned package. New product
 features and documentation should not add dependencies on them.
 
+## Experimental print assembly extension
+
+The preview-first local package `blender_core.print_assembly` is a separately
+owned experimental extension requested on 2026-10-15. It supports bounded planar
+decomposition, removable connector previews, closed color solids and real local
+slice comparisons. It does not depend on the historical optimizer or slicer
+pipelines and does not extend the supported portal path. See
+[Print Assembly Framework](PRINT_ASSEMBLY_FRAMEWORK.md) for its exact boundary,
+approval contract and outstanding color-segmentation/physical-fit work.
+
 ## Scope gate
 
 An implementation is not considered part of the supported product unless it can

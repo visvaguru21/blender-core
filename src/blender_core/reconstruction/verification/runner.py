@@ -57,6 +57,10 @@ def generate_diagnostic_renders(
     if not os.path.exists(stl_path):
         raise FileNotFoundError(f"STL file for rendering not found: {stl_path}")
 
+    # CI and callers can bind rendering to a validated Blender binary without
+    # mutating PATH or relying on an unrelated system installation.
+    blender_bin = os.environ.get("BLENDER_BIN", blender_bin)
+
     os.makedirs(output_dir, exist_ok=True)
     bridge_script = os.path.join(os.path.dirname(__file__), "render_bridge.py")
 

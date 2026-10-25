@@ -1,0 +1,7 @@
+block-60x40x20: {kind: box, size: [60, 40, 20]}
+plate-60x40x12: {kind: box, size: [60, 40, 12]}
+housing-80x50x16: {kind: box, size: [80, 50, 16], fillet: 3}
+shaft-d20x60: {kind: cylinder, diameter: 20, length: 60}
+sheet-60x40x1.5: {kind: sheet, size: [60, 40], thickness: 1.5}
+board-120x60x18: {kind: box, size: [120, 60, 18]}
+envelope-40: {kind: envelope, size: 40}

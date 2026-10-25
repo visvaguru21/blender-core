@@ -30,9 +30,6 @@ def test_session_serialization(sample_session, tmp_path):
 
 def test_session_player(sample_session):
     player = SessionPlayer()
-    
-    # We must run it with asyncio
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(player.play(sample_session))
+    asyncio.run(player.play(sample_session))
     
     # If it completed without raising, it was successful.

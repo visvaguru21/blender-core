@@ -11,6 +11,7 @@ import os
 import json
 import argparse
 import time
+import importlib
 
 try:
     import bpy
@@ -28,8 +29,10 @@ def parse_args():
         argv = []
 
     parser = argparse.ArgumentParser(description="Smart Remesh Blender Pipeline")
-    parser.add_argument("--input", required=True, help="Input file (.stl, .obj, .ply, .blend)")
-    parser.add_argument("--output", required=True, help="Output file (.stl, .obj, .ply, .blend, .3mf)")
+    parser.add_argument("--input", help="Input file (.stl, .obj, .ply, .blend)")
+    parser.add_argument("--output", help="Output file (.stl, .obj, .ply, .blend, .3mf)")
+    parser.add_argument("--probe-extension", action="store_true",
+                        help="Report whether this Blender can load Smart Remesh and exit")
     parser.add_argument("--object-name", default=None, help="Name of object to remesh (defaults to active/first mesh)")
     parser.add_argument("--mode", choices=["organic", "hardsurface", "loopdrop", "clean"], default="organic",
                         help="Remeshing mode")
@@ -106,15 +109,34 @@ def compute_mesh_stats(obj):
     }
 
 
+def _extension_candidates():
+    """Return known and discovered Smart Remesh module IDs for this Blender."""
+    candidates = ["bl_ext.user_default.smart_remesh", "smart_remesh"]
+    for module in addon_utils.modules():
+        module_id = getattr(module, "__name__", "")
+        info = getattr(module, "bl_info", {}) or {}
+        if module_id.endswith(".smart_remesh") or info.get("name") == "Smart Remesh":
+            candidates.append(module_id)
+    return list(dict.fromkeys(candidates))
+
+
 def ensure_extension():
-    """Ensure smart_remesh extension is loaded."""
-    ext_id = "bl_ext.user_default.smart_remesh"
-    mod = addon_utils.enable(ext_id, default_set=False)
-    if not mod:
-        mod = addon_utils.enable("smart_remesh", default_set=False)
-    if not mod:
-        raise RuntimeError("smart_remesh extension could not be enabled in Blender.")
-    return mod
+    """Enable Smart Remesh and return its importable module ID.
+
+    Blender extension repositories vary by provider, so filesystem presence is
+    not sufficient evidence that the selected Blender binary can load one.
+    """
+    failures = []
+    for module_id in _extension_candidates():
+        try:
+            addon_utils.enable(module_id, default_set=False)
+            _loaded, enabled = addon_utils.check(module_id)
+            if enabled:
+                return module_id
+        except Exception as exc:
+            failures.append(f"{module_id}: {exc}")
+    detail = "; ".join(failures) or "no compatible Smart Remesh module discovered"
+    raise RuntimeError(f"smart_remesh extension could not be enabled in Blender ({detail}).")
 
 
 def load_input_file(filepath):
@@ -171,7 +193,18 @@ def main():
     args = parse_args()
     t0 = time.perf_counter()
 
-    ensure_extension()
+    if args.probe_extension:
+        try:
+            extension_id = ensure_extension()
+        except RuntimeError as exc:
+            print(f"__SMART_REMESH_PROBE__={json.dumps({'available': False, 'reason': str(exc)})}")
+            return
+        print(f"__SMART_REMESH_PROBE__={json.dumps({'available': True, 'module_id': extension_id})}")
+        return
+
+    if not args.input or not args.output:
+        raise ValueError("--input and --output are required unless --probe-extension is used.")
+    extension_id = ensure_extension()
 
     # Load input
     load_input_file(args.input)
@@ -238,7 +271,7 @@ def main():
 
     elif args.mode == "loopdrop":
         import bmesh
-        from bl_ext.user_default.smart_remesh.core import panelize as PZ
+        PZ = importlib.import_module(f"{extension_id}.core.panelize")
 
         print(f"[smart_remesh] Running Loop Drop (flat_below={args.flat_below} deg, axis={args.axis})...")
         dup_obj = obj.copy()
@@ -258,7 +291,7 @@ def main():
 
     elif args.mode == "clean":
         import bmesh
-        from bl_ext.user_default.smart_remesh.core import panelize as PZ
+        PZ = importlib.import_module(f"{extension_id}.core.panelize")
 
         print(f"[smart_remesh] Running Planar Clean (merge flat regions)...")
         dup_obj = obj.copy()

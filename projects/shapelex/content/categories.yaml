@@ -1,0 +1,237 @@
+- id: edge
+  code: EDG
+  name: Edge Treatments & Edge Profiles
+  terms: 38
+  template: T6
+  base: block-60x40x20
+- id: corner
+  code: CRN
+  name: Corners & Vertex Blends
+  terms: 22
+  template: T1
+  base: block-60x40x20
+- id: shape-2d
+  code: S2D
+  name: 2D Geometric Shapes
+  terms: 60
+  template: T2
+  base: none
+- id: section
+  code: SEC
+  name: Structural Profiles & Sections
+  terms: 26
+  template: T2
+  base: 40mm nominal
+- id: solid
+  code: SOL
+  name: 3D Solids & Primitives
+  terms: 42
+  template: T3
+  base: envelope-40
+- id: polyhedron
+  code: PLY
+  name: Polyhedra
+  terms: 22
+  template: T3
+  base: envelope-40
+- id: curve
+  code: CRV
+  name: Curves & Paths
+  terms: 32
+  template: T2
+  base: none
+- id: surface
+  code: SRF
+  name: Surface Types
+  terms: 24
+  template: T3
+  base: 40mm patch
+- id: hole
+  code: HOL
+  name: Holes & Bores
+  terms: 30
+  template: T6
+  base: plate-60x40x12
+- id: slot
+  code: SLT
+  name: Slots
+  Openings & Cutouts: null
+  terms: 26
+  template: T1
+  base: plate-60x40x12
+- id: protrusion
+  code: PRO
+  name: Protrusions & Structural Features
+  terms: 34
+  template: T1
+  base: housing-80x50x16
+- id: recess
+  code: REC
+  name: Recesses
+  Pockets & Grooves: null
+  terms: 34
+  template: T6
+  base: block-60x40x20
+- id: texture
+  code: TEX
+  name: Surface Detail & Texture
+  terms: 34
+  template: T1
+  base: block-60x40x20
+- id: pattern
+  code: PAT
+  name: Patterns & Arrays
+  terms: 24
+  template: T2
+  base: plate-60x40x12
+- id: construction
+  code: CON
+  name: Solid Construction Methods
+  terms: 24
+  template: T5
+  base: envelope-40
+- id: deformation
+  code: DEF
+  name: Deformations & Transformations
+  terms: 22
+  template: T5
+  base: bar-60x10x10
+- id: thread-fastener
+  code: FST
+  name: Threads & Fasteners
+  terms: 78
+  template: T3
+  base: M6
+- id: power-transmission
+  code: PTX
+  name: Shafts
+  Keys: null
+  Gears & Drives: null
+  terms: 44
+  template: T3
+  base: shaft-d20x60
+- id: spring-flexure
+  code: SPR
+  name: Springs & Flexures
+  terms: 14
+  template: T3
+  base: 15x40
+- id: hinge-joint
+  code: HNG
+  name: Hinges
+  Pivots & Moving Joints: null
+  terms: 22
+  template: T4
+  base: 60mm
+- id: fit-assembly
+  code: FIT
+  name: Fits
+  Snaps & Assembly Features: null
+  terms: 28
+  template: T4
+  base: 40mm
+- id: joinery
+  code: JNT
+  name: Woodworking Joinery
+  terms: 32
+  template: T4
+  base: board-120x60x18
+- id: sheet-metal
+  code: SHM
+  name: Sheet Metal Features
+  terms: 30
+  template: T1
+  base: sheet-60x40x1.5
+- id: molding-casting
+  code: MLD
+  name: Molding & Casting Design
+  terms: 26
+  template: T1
+  base: housing-80x50x16
+- id: machining
+  code: MCH
+  name: Machining & Turning Features
+  terms: 22
+  template: T6
+  base: shaft-d20x60
+- id: weld
+  code: WLD
+  name: Welds & Fabrication Joints
+  terms: 18
+  template: T4
+  base: plates-t8
+- id: enclosure
+  code: ENC
+  name: Enclosure & Product Design Features
+  terms: 46
+  template: T1
+  base: housing-80x50x16
+- id: handle
+  code: HDL
+  name: Handles
+  Knobs & Grips: null
+  terms: 22
+  template: T3
+  base: scaled sample
+- id: architecture
+  code: ARC
+  name: Architectural Elements
+  Arches & Moldings: null
+  terms: 62
+  template: T3
+  base: scaled sample
+- id: furniture
+  code: FUR
+  name: Furniture & Woodwork Components
+  terms: 36
+  template: T3
+  base: scaled sample
+- id: print-3d
+  code: PRN
+  name: 3D-Printing Design Features
+  terms: 28
+  template: T1
+  base: 40mm
+- id: continuity
+  code: CNT
+  name: Surface Continuity & Transitions
+  terms: 12
+  template: T8
+  base: two patches
+- id: topology
+  code: TOP
+  name: Geometry & Topology Vocabulary
+  terms: 36
+  template: T7
+  base: reference cube
+- id: view
+  code: VEW
+  name: Views & Projection Vocabulary
+  terms: 26
+  template: T7
+  base: reference bracket
+- id: dimension-gdt
+  code: DIM
+  name: Dimensioning & GD&T Symbols
+  terms: 40
+  template: T7
+  base: reference part
+- id: freeform-lattice
+  code: FRE
+  name: Freeform
+  Organic & Lattice Forms: null
+  terms: 24
+  template: T3
+  base: envelope-40
+- id: jewelry
+  code: JWL
+  name: Jewelry & Small-Object Features
+  terms: 20
+  template: T3
+  base: ring-size / 10mm
+- id: locking
+  code: LCK
+  name: Locks, Latches & Retention Mechanisms
+  terms: 175
+  template: T4
+  base: conceptual-mechanism

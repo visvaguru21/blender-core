@@ -1,0 +1,34 @@
+{
+  "name": "shapelex",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "python3 scripts/generate_entry_schema.py && python3 scripts/build_catalog.py && python3 scripts/export_rasters.py",
+    "serve": "python3 scripts/serve.py",
+    "build:geometry": "python3 pipeline/geometry/generate.py",
+    "render:geometry": "python3 pipeline/geometry/render.py",
+    "render:passes": "python3 pipeline/geometry/render_passes.py",
+    "new": "python3 scripts/new_entry.py",
+    "draft": "python3 scripts/draft_batch.py",
+    "test:geometry": "python3 pipeline/geometry/generate.py && python3 pipeline/geometry/render.py && python3 -m unittest tests/test_geometry_pipeline.py -v",
+    "test": "node --test tests/*.test.js && python3 -m unittest discover -s tests -p 'test_*.py'",
+    "test:browser": "node tests/browser_portable_fonts.mjs && node tests/browser_quality.mjs && node tests/browser_routes_quality.mjs && node tests/browser_offline_quality.mjs && node tests/browser_responsive_quality.mjs && node tests/browser_accessibility_controls.mjs && node tests/browser_image_delivery.mjs",
+    "test:incremental": "python3 scripts/assert_incremental_build.py",
+    "test:lighthouse": "lighthouse http://127.0.0.1:4173/ --chrome-flags=\"--headless --no-sandbox\" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=/tmp/shapelex-lighthouse.json --quiet && node tests/assert_lighthouse.mjs /tmp/shapelex-lighthouse.json",
+    "build:rasters": "python3 scripts/export_rasters.py",
+    "implementation:inventory": "python3 scripts/implementation_inventory.py",
+    "import:locks": "python3 scripts/import_locking_library.py && python3 scripts/generate_entry_schema.py",
+    "publish:locks": "python3 scripts/publish_locking_extension.py",
+    "build:geometry:batch": "python3 pipeline/geometry/generate_batch.py",
+    "render:geometry:batch": "python3 pipeline/geometry/render_batch.py",
+    "build:complete": "python3 scripts/complete_catalogue.py",
+    "content:readiness": "python3 scripts/content_readiness.py"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.63.0",
+    "@resvg/resvg-js": "2.6.2",
+    "lighthouse": "13.5.0"
+  }
+}

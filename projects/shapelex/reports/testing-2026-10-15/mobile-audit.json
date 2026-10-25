@@ -1,0 +1,142 @@
+[
+  {
+    "route": "",
+    "layout": {
+      "viewport": 390,
+      "documentWidth": 485,
+      "bodyWidth": 485,
+      "offenders": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "class": "nav-item",
+          "left": 310.3125,
+          "right": 400.5625,
+          "width": 90.25
+        },
+        {
+          "tag": "BUTTON",
+          "id": "review-nav",
+          "class": "nav-item",
+          "left": 403.5625,
+          "right": 484.640625,
+          "width": 81.078125
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "class": "nav-icon",
+          "left": 412.5625,
+          "right": 424.03125,
+          "width": 11.46875
+        }
+      ]
+    },
+    "violations": []
+  },
+  {
+    "route": "c/locking",
+    "layout": {
+      "viewport": 390,
+      "documentWidth": 485,
+      "bodyWidth": 485,
+      "offenders": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "class": "nav-item",
+          "left": 310.3125,
+          "right": 400.5625,
+          "width": 90.25
+        },
+        {
+          "tag": "BUTTON",
+          "id": "review-nav",
+          "class": "nav-item",
+          "left": 403.5625,
+          "right": 484.640625,
+          "width": 81.078125
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "class": "nav-icon",
+          "left": 412.5625,
+          "right": 424.03125,
+          "width": 11.46875
+        }
+      ]
+    },
+    "violations": []
+  },
+  {
+    "route": "i/cotter-pin",
+    "layout": {
+      "viewport": 390,
+      "documentWidth": 485,
+      "bodyWidth": 485,
+      "offenders": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "class": "nav-item",
+          "left": 310.3125,
+          "right": 400.5625,
+          "width": 90.25
+        },
+        {
+          "tag": "BUTTON",
+          "id": "review-nav",
+          "class": "nav-item",
+          "left": 403.5625,
+          "right": 484.640625,
+          "width": 81.078125
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "class": "nav-icon",
+          "left": 412.5625,
+          "right": 424.03125,
+          "width": 11.46875
+        }
+      ]
+    },
+    "violations": []
+  },
+  {
+    "route": "review",
+    "layout": {
+      "viewport": 390,
+      "documentWidth": 484,
+      "bodyWidth": 484,
+      "offenders": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "class": "nav-item",
+          "left": 307.859375,
+          "right": 398.109375,
+          "width": 90.25
+        },
+        {
+          "tag": "BUTTON",
+          "id": "review-nav",
+          "class": "nav-item is-active",
+          "left": 401.109375,
+          "right": 484.03125,
+          "width": 82.921875
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "class": "nav-icon",
+          "left": 410.109375,
+          "right": 421.578125,
+          "width": 11.46875
+        }
+      ]
+    },
+    "violations": []
+  }
+]

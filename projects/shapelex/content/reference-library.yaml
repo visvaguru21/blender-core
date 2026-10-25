@@ -1,0 +1,27 @@
+scope: Family reading for editorial review. A listed document is not proof that an individual entry conforms to a standard.
+sources:
+- title: ASME — Dimensioning and tolerancing
+  url: https://www.asme.org/codes-standards/find-codes-standards/dimensioning-and-tolerancing
+  categories: [dimension-gdt, view, hole]
+  checkedOn: '2026-10-15'
+  scope: Standard publisher overview; consult the applicable edition for normative symbols and definitions.
+- title: Open CASCADE — Modeling data and topology
+  url: https://sso.opencascade.com/doc/occt-6.8.0/overview/html/occt_user_guides__modeling_data.html
+  categories: [topology, construction, surface]
+  checkedOn: '2026-10-15'
+  scope: Kernel documentation explaining BREP entities and connectivity; terminology aid, not an industry standard.
+- title: BASF — Snap-fit design introduction
+  url: https://ultrasimweb.basf.com/snapfit/blog/introduction/
+  categories: [fit-assembly, enclosure, molding-casting, spring-flexure]
+  checkedOn: '2026-10-15'
+  scope: Manufacturer guidance on snap-fit concepts; specific design and material limits require separate verification.
+- title: GIA — Guide to ring settings
+  url: https://4cs.gia.edu/en-us/blog/guide-to-ring-settings/
+  categories: [jewelry]
+  checkedOn: '2026-10-15'
+  scope: Gemological terminology and visual descriptions of common stone-setting families.
+- title: GIA — Designing with melee
+  url: https://www.gia.edu/UK-EN/design-with-melee
+  categories: [jewelry]
+  checkedOn: '2026-10-15'
+  scope: Trade explanations of prong, channel and small-stone setting concepts.

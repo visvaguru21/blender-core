@@ -1,0 +1,102 @@
+{
+  "state": "PASS",
+  "resolvedIssueCount": 11,
+  "pythonTests": 229,
+  "pythonRuns": {
+    "geometry": 90,
+    "remaining": 137,
+    "server-bursts": 2
+  },
+  "javascriptTests": 12,
+  "browserSuites": [
+    {
+      "suite": "portable_fonts",
+      "exitCode": 0,
+      "seconds": 1.05,
+      "log": "browser-portable_fonts.log"
+    },
+    {
+      "suite": "quality",
+      "exitCode": 0,
+      "seconds": 38.23,
+      "log": "browser-quality.log"
+    },
+    {
+      "suite": "routes_quality",
+      "exitCode": 0,
+      "seconds": 14.22,
+      "log": "browser-routes_quality.log"
+    },
+    {
+      "suite": "offline_quality",
+      "exitCode": 0,
+      "seconds": 3.48,
+      "log": "browser-offline_quality.log"
+    },
+    {
+      "suite": "responsive_quality",
+      "exitCode": 0,
+      "seconds": 16.42,
+      "log": "browser-responsive_quality.log"
+    },
+    {
+      "suite": "accessibility_controls",
+      "exitCode": 0,
+      "seconds": 2.14,
+      "log": "browser-accessibility_controls.log"
+    },
+    {
+      "suite": "image_delivery",
+      "exitCode": 0,
+      "seconds": 0.99,
+      "log": "browser-image_delivery.log"
+    }
+  ],
+  "lighthouse": {
+    "performance": 94,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "deliveredModels": 1027,
+  "deliveredRasterFiles": 3948,
+  "publishedDownloads": 1027,
+  "unchangedBuildFiles": 16711,
+  "categoryImageDelivery": {
+    "categoryImageCount": 152,
+    "uniqueImages": 151,
+    "thumbnailBytes": 222562,
+    "formerCardBytes": 1276326,
+    "savedBytes": 1053764,
+    "reductionPercent": 83
+  },
+  "assetBudget": {
+    "schemaVersion": 1,
+    "fontBytes": 60167143,
+    "classes": {
+      "cad": {
+        "count": 1027,
+        "sceneBytes": 18659455,
+        "averageBytes": 18168.89,
+        "maximumBytes": 70638,
+        "limits": {
+          "average": 24576,
+          "maximum": 98304
+        }
+      },
+      "vector": {
+        "count": 289,
+        "sceneBytes": 1225484,
+        "averageBytes": 4240.43,
+        "maximumBytes": 13687,
+        "limits": {
+          "average": 8192,
+          "maximum": 24576
+        }
+      }
+    }
+  },
+  "humanReviewPending": 1153,
+  "catalogueSha256": "cab94becf6d8cbf3fa3858d2cdec4f83a6b59488cb78282a6b310f3f33010d8f",
+  "localUrl": "http://127.0.0.1:4174/"
+}

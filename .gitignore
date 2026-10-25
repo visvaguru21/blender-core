@@ -43,6 +43,11 @@
 !rfl-core/
 !rfl-core/**
 
+# Standalone ShapeLex app requested as a separate, removable web package.
+!projects/
+!projects/shapelex/
+!projects/shapelex/**
+
 # ── Allow core root files ────────────────────────────────────────────────────
 !.gitignore
 !.fantasticonrc.js
@@ -71,6 +76,13 @@ env/
 build/
 node_modules/
 dist/
+
+# ShapeLex regenerates its delivery assets and intermediate evidence from source.
+/projects/shapelex/public/
+/projects/shapelex/pipeline/output/
+/projects/shapelex/reports/**/*.png
+/projects/shapelex/reports/**/*.jpg
+/projects/shapelex/reports/**/*.webp
 
 # Blender binary files
 *.blend

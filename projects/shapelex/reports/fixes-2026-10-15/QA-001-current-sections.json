@@ -1,0 +1,27 @@
+[
+  {
+    "id": "eye-bolt",
+    "sectionPresent": true,
+    "sourceMatches": true
+  },
+  {
+    "id": "parallel-pipe-thread",
+    "sectionPresent": true,
+    "sourceMatches": true
+  },
+  {
+    "id": "round-thread",
+    "sectionPresent": true,
+    "sourceMatches": true
+  },
+  {
+    "id": "thumb-screw",
+    "sectionPresent": true,
+    "sourceMatches": true
+  },
+  {
+    "id": "u-bolt",
+    "sectionPresent": true,
+    "sourceMatches": true
+  }
+]

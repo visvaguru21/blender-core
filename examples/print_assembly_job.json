@@ -1,0 +1,29 @@
+{
+  "sources": [
+    {"id": "model", "path": "model.stl", "scale_to_mm": 1, "color": "#4279B0"}
+  ],
+  "printer": {
+    "name": "Bambu Lab P1S",
+    "nozzle_mm": 0.4,
+    "material": "PLA",
+    "build_volume_mm": [256, 256, 256]
+  },
+  "connector": {
+    "kind": "loose_dowels",
+    "radius_mm": 2,
+    "engagement_mm": 4,
+    "root_mm": 3,
+    "radial_clearance_mm": 0.15,
+    "axial_clearance_mm": 0.25,
+    "min_wall_mm": 1.2,
+    "count": 2
+  },
+  "cuts": [],
+  "joints": [],
+  "objective": {
+    "min_time_savings_percent": 5,
+    "min_filament_savings_percent": 5,
+    "max_time_regression_percent": 0,
+    "max_filament_regression_percent": 0
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shapelex.local/schema/entries.schema.json",
+  "title": "ShapeLex catalogue entries",
+  "description": "Schema for content/entries.yaml. Cross-entry naming, code-prefix and relationship rules are checked by scripts/build_catalog.py.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "code",
+      "name",
+      "category",
+      "definition",
+      "family",
+      "variant",
+      "sampleDims"
+    ],
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "category": {
+              "const": "locking"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "lockingGroup",
+            "retentionPrinciple",
+            "releaseAction",
+            "lockingFeature",
+            "lockingDiagram"
+          ]
+        }
+      }
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^[A-Z0-9]{3}-[0-9]{3}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "baseTerm": {
+        "type": "string",
+        "minLength": 1
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "edge",
+          "corner",
+          "shape-2d",
+          "section",
+          "solid",
+          "polyhedron",
+          "curve",
+          "surface",
+          "hole",
+          "slot",
+          "protrusion",
+          "recess",
+          "texture",
+          "pattern",
+          "construction",
+          "deformation",
+          "thread-fastener",
+          "power-transmission",
+          "spring-flexure",
+          "hinge-joint",
+          "fit-assembly",
+          "joinery",
+          "sheet-metal",
+          "molding-casting",
+          "machining",
+          "weld",
+          "enclosure",
+          "handle",
+          "architecture",
+          "furniture",
+          "print-3d",
+          "continuity",
+          "topology",
+          "view",
+          "dimension-gdt",
+          "freeform-lattice",
+          "jewelry",
+          "locking"
+        ]
+      },
+      "definition": {
+        "type": "string",
+        "maxLength": 140
+      },
+      "family": {
+        "type": "string",
+        "minLength": 1
+      },
+      "variant": {
+        "type": "string",
+        "minLength": 1
+      },
+      "aliases": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "hiddenAliases": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "misspellings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "relatedCategories": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "edge",
+            "corner",
+            "shape-2d",
+            "section",
+            "solid",
+            "polyhedron",
+            "curve",
+            "surface",
+            "hole",
+            "slot",
+            "protrusion",
+            "recess",
+            "texture",
+            "pattern",
+            "construction",
+            "deformation",
+            "thread-fastener",
+            "power-transmission",
+            "spring-flexure",
+            "hinge-joint",
+            "fit-assembly",
+            "joinery",
+            "sheet-metal",
+            "molding-casting",
+            "machining",
+            "weld",
+            "enclosure",
+            "handle",
+            "architecture",
+            "furniture",
+            "print-3d",
+            "continuity",
+            "topology",
+            "view",
+            "dimension-gdt",
+            "freeform-lattice",
+            "jewelry",
+            "locking"
+          ]
+        }
+      },
+      "lockingGroup": {
+        "type": "string",
+        "enum": [
+          "snap",
+          "bayonet",
+          "draw",
+          "cam",
+          "rotary",
+          "bolt",
+          "clip",
+          "ratchet",
+          "clamp",
+          "fastener",
+          "buckle",
+          "coupling",
+          "catch",
+          "security",
+          "electronic",
+          "position",
+          "clasp",
+          "tamper"
+        ]
+      },
+      "retentionPrinciple": {
+        "type": "string",
+        "minLength": 1
+      },
+      "releaseAction": {
+        "type": "string",
+        "minLength": 1
+      },
+      "lockingFeature": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 44
+      },
+      "lockingDiagram": {
+        "type": "string",
+        "enum": [
+          "adhesive",
+          "ball-catch",
+          "ball-pin",
+          "ball-socket",
+          "barb",
+          "barrel",
+          "bayonet",
+          "bayonet-detent",
+          "bead",
+          "bolt",
+          "brake",
+          "breech",
+          "buckle-cam",
+          "buckle-center",
+          "buckle-ratchet",
+          "buckle-side",
+          "bullet",
+          "c-ring",
+          "cam",
+          "cam-adjust",
+          "captive-screw",
+          "clasp-barrel",
+          "clasp-box",
+          "clasp-ring",
+          "cleat",
+          "collar",
+          "collar-lever",
+          "collet",
+          "compression",
+          "coupling-ball",
+          "coupling-cam",
+          "coupling-sleeve",
+          "deadbolt",
+          "detent-pin",
+          "dial-lock",
+          "disc-lock",
+          "dovetail-clamp",
+          "draw",
+          "draw-adjust",
+          "draw-flex",
+          "draw-hidden",
+          "draw-rotary",
+          "eccentric",
+          "electromagnet",
+          "electronic-latch",
+          "face-teeth",
+          "flush",
+          "friction",
+          "gate",
+          "gate-screw",
+          "gate-twist",
+          "gravity",
+          "hairpin",
+          "hasp",
+          "hinge-detent",
+          "hinge-latch",
+          "hinge-pin",
+          "hirth",
+          "hold-down",
+          "hook-bolt",
+          "hook-eye",
+          "index-pin",
+          "interrupted",
+          "j-slot",
+          "jam-cleat",
+          "key-cam",
+          "keypad",
+          "ladder",
+          "lever-lock",
+          "lift-turn",
+          "locking-rings",
+          "locknut",
+          "lynch",
+          "magnet",
+          "mortise",
+          "motor-bolt",
+          "multipoint",
+          "paddle",
+          "padlock",
+          "park-pin",
+          "parking",
+          "pin-cylinder",
+          "push-close",
+          "push-nut",
+          "push-push",
+          "push-turn",
+          "quarter",
+          "rack-ratchet",
+          "ramp",
+          "ratchet",
+          "rfid",
+          "rim",
+          "roller",
+          "roller-catch",
+          "rotary",
+          "rotary-two",
+          "safety-clip",
+          "safety-wire",
+          "seal",
+          "serrated-nut",
+          "slam",
+          "slide-secondary",
+          "snap",
+          "snap-double",
+          "snap-l",
+          "snap-ring",
+          "snap-s",
+          "solenoid",
+          "spiral-ring",
+          "sprag",
+          "spring-bolt",
+          "strike",
+          "tab-washer",
+          "taper-bush",
+          "tear-tab",
+          "tie",
+          "tie-release",
+          "toggle",
+          "toggle-safety",
+          "tube-collet",
+          "tubular",
+          "twist-head",
+          "wafer",
+          "wedge",
+          "wedge-washer",
+          "wire-pin"
+        ]
+      },
+      "referenceUrls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "priorityTags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "confusedWith": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "difference"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "difference": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        }
+      },
+      "notes": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "contentStatus": {
+        "type": "string",
+        "enum": [
+          "draft-imported"
+        ]
+      },
+      "plateStatus": {
+        "type": "string",
+        "enum": [
+          "schematic-review-needed",
+          "draft-review-needed"
+        ]
+      },
+      "sampleDims": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "mm",
+                "deg",
+                "count",
+                "none"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

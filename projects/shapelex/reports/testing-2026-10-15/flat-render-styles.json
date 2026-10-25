@@ -1,0 +1,886 @@
+{
+  "status": "PASS",
+  "scope": "All measured flat sections and 2D shapes",
+  "measurements": [
+    {
+      "id": "angle-section",
+      "darkPixels": 3120,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "annular-sector",
+      "darkPixels": 2678,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "annulus",
+      "darkPixels": 4592,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "arbelos",
+      "darkPixels": 3878,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "arrow",
+      "darkPixels": 3312,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "bulb-flat",
+      "darkPixels": 2096,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "c-section",
+      "darkPixels": 3904,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "chamfered-rectangle",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "channel-section",
+      "darkPixels": 3956,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "chevron",
+      "darkPixels": 4186,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "circle",
+      "darkPixels": 4160,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "circular-hollow-section",
+      "darkPixels": 4384,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "circular-segment",
+      "darkPixels": 2060,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "corrugated-profile",
+      "darkPixels": 5458,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "crescent",
+      "darkPixels": 4152,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "d-shape",
+      "darkPixels": 3432,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "decagon",
+      "darkPixels": 4056,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "dodecagon",
+      "darkPixels": 4160,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "double-d",
+      "darkPixels": 3328,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "ellipse",
+      "darkPixels": 3328,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "equal-angle",
+      "darkPixels": 2080,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "equilateral-triangle",
+      "darkPixels": 2896,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "flat-bar",
+      "darkPixels": 1816,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "gear-outline-2d",
+      "darkPixels": 5206,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "greek-cross",
+      "darkPixels": 4160,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "h-section",
+      "darkPixels": 4528,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "half-round-bar",
+      "darkPixels": 1864,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "hat-section",
+      "darkPixels": 4060,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "heart",
+      "darkPixels": 4102,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "heptagon",
+      "darkPixels": 3998,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "hexagon",
+      "darkPixels": 3876,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "hexagonal-bar",
+      "darkPixels": 2236,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "hexagram",
+      "darkPixels": 5136,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "i-section",
+      "darkPixels": 4376,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "irregular-polygon",
+      "darkPixels": 3741,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "isosceles-trapezoid",
+      "darkPixels": 3324,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "isosceles-triangle",
+      "darkPixels": 3000,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "keyhole-shape",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "kite",
+      "darkPixels": 3104,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "latin-cross",
+      "darkPixels": 3536,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "lipped-channel",
+      "darkPixels": 3956,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "lobed-shape",
+      "darkPixels": 3952,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "obtuse-triangle",
+      "darkPixels": 2351,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "octagon",
+      "darkPixels": 4152,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "oval",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "oval-tube",
+      "darkPixels": 4800,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "ovoid",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "parallelogram",
+      "darkPixels": 3012,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "pentagon",
+      "darkPixels": 3852,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "pentagram",
+      "darkPixels": 4436,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "quadrant",
+      "darkPixels": 2080,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "quatrefoil",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "rail-section",
+      "darkPixels": 3856,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "rectangle",
+      "darkPixels": 3328,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "rectangular-hollow-section",
+      "darkPixels": 4800,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "reuleaux-triangle",
+      "darkPixels": 4158,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "rhombus",
+      "darkPixels": 3312,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "right-trapezoid",
+      "darkPixels": 3325,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "right-triangle",
+      "darkPixels": 2899,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "round-bar",
+      "darkPixels": 2080,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "rounded-polygon",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "rounded-rectangle",
+      "darkPixels": 3328,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "rounded-triangle",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "salinon",
+      "darkPixels": 3978,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "scalene-triangle",
+      "darkPixels": 2739,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "scalloped-circle",
+      "darkPixels": 4480,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "sector",
+      "darkPixels": 2080,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "semicircle",
+      "darkPixels": 3120,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "sigma-section",
+      "darkPixels": 4152,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "square",
+      "darkPixels": 2912,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "square-bar",
+      "darkPixels": 2080,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "square-hollow-section",
+      "darkPixels": 4800,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "squircle",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "stadium",
+      "darkPixels": 2912,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "star-polygon",
+      "darkPixels": 6484,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "strut-channel",
+      "darkPixels": 3956,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "superellipse",
+      "darkPixels": 3744,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "t-section",
+      "darkPixels": 3432,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "t-slot-extrusion-profile",
+      "darkPixels": 7712,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "teardrop",
+      "darkPixels": 3956,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "tombstone-shape",
+      "darkPixels": 2912,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "trapezoid",
+      "darkPixels": 2700,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "trefoil",
+      "darkPixels": 3792,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "u-section",
+      "darkPixels": 4216,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "unequal-angle",
+      "darkPixels": 2600,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "v-slot-extrusion-profile",
+      "darkPixels": 7712,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "vesica-piscis",
+      "darkPixels": 2836,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    },
+    {
+      "id": "z-section",
+      "darkPixels": 2808,
+      "silhouetteInkCoverage": 1.0,
+      "dominantFillRgb": [
+        255,
+        227,
+        207
+      ]
+    }
+  ]
+}

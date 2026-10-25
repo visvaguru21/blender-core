@@ -10,6 +10,7 @@ import sys
 import tempfile
 import uuid
 import zipfile
+import threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import urllib.parse
 
@@ -60,10 +61,33 @@ from blender_core.runtime.security import (
     resolve_in_scope,
     token_is_authorized,
 )
+from blender_core.lithophane.jobs import LithophaneJobManager
+from blender_core.lithophane.project import create_project_archive, open_project_archive, MAX_ARCHIVE_BYTES
+from blender_core.lithophane.calibration import build_calibration_profile, generate_step_wedge_card, generate_tone_verification_mesh
+from blender_core.lithophane.slicer_bambu import export_binary_stl
+from blender_core.lithophane.spec import LithophaneSpec
+from blender_core.lithophane.print_handoff import available_local_slicers, open_model_in_slicer
+from blender_core.lithophane.stand import make_panel_stand, lightbox_plan
+from blender_core.lithophane.qa import audit_mesh
+from blender_core.lithophane.slicer_adapter import verify_bambu_slice
+from blender_core.lithophane.color_study import analyze_color_channels
+import base64
+import binascii
+import numpy as np
 
 
 FRONTEND_DIST_ROOT = (WORKSPACE_ROOT / "frontend" / "dist").resolve()
 ARTIFACTS_ROOT = (WORKSPACE_ROOT / "artifacts").resolve()
+_LITHOPHANE_MANAGERS = {}
+_LITHOPHANE_MANAGERS_LOCK = threading.Lock()
+
+
+def lithophane_manager():
+    key = str(WORKSPACE_ROOT.resolve())
+    with _LITHOPHANE_MANAGERS_LOCK:
+        if key not in _LITHOPHANE_MANAGERS:
+            _LITHOPHANE_MANAGERS[key] = LithophaneJobManager(WORKSPACE_ROOT)
+        return _LITHOPHANE_MANAGERS[key]
 MAX_REQUEST_BODY_BYTES = int(
     os.environ.get("BLENDER_CORE_MAX_REQUEST_BYTES", str(192 * 1024 * 1024))
 )
@@ -153,10 +177,28 @@ POST /api/jobs/{id}/feedback -> Record print failure/success outcomes
 class Handler(BaseHTTPRequestHandler):
     auth_token = os.environ.get("BLENDER_CORE_DASHBOARD_TOKEN")
 
+    def _local_request(self):
+        host = self.headers.get("Host")
+        origin = self.headers.get("Origin")
+        try:
+            if host:
+                parsed_host = urllib.parse.urlsplit("//" + host).hostname
+                if parsed_host not in {"127.0.0.1", "localhost", "::1"}:
+                    return False
+            if origin:
+                parsed_origin = urllib.parse.urlsplit(origin)
+                if parsed_origin.scheme not in {"http", "https"} or parsed_origin.hostname not in {"127.0.0.1", "localhost", "::1"}:
+                    return False
+        except ValueError:
+            return False
+        return True
+
     def do_HEAD(self):
         self.do_GET()
 
     def do_GET(self):
+        if not self._local_request():
+            return self._json({"error": "Local host required"}, 403)
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
@@ -184,7 +226,10 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/repo/tools/blender":
             self._json(get_repo_tools_blender(WORKSPACE_ROOT))
         elif path == "/api/repo/artifacts":
-            self._json({"artifacts": get_repo_artifacts(WORKSPACE_ROOT)})
+            artifacts = get_repo_artifacts(WORKSPACE_ROOT)
+            if not self._authorized():
+                artifacts = [a for a in artifacts if not a["task_id"].startswith("litho_")]
+            self._json({"artifacts": artifacts})
         elif path == "/api/user-model/limits":
             try:
                 from blender_core.user_model_backend import MAX_SOURCE_BYTES
@@ -198,6 +243,24 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"filaments": get_lithophane_filaments()})
         elif path == "/api/lithophane/presets":
             self._json({"presets": get_lithophane_presets()})
+        elif path == "/api/lithophane/slicers":
+            self._json({"slicers": available_local_slicers()})
+        elif path == "/api/lithophane/calibration/coupon":
+            if not self._authorized():
+                return self._json({"error": "Authentication required"}, 401)
+            with tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / "transmission-coupon.stl"
+                steps = [round(float(value), 3) for value in np.linspace(0.6, 4.0, 12)]
+                export_binary_stl(*generate_step_wedge_card(steps, step_width_mm=15.0), output)
+                self._send_file(output.read_bytes(), "model/stl", output.name)
+        elif path.startswith("/api/lithophane/jobs/"):
+            if not self._authorized():
+                return self._json({"error": "Authentication required"}, 401)
+            try:
+                job = lithophane_manager().get(path.removeprefix("/api/lithophane/jobs/"))
+                self._json(job if job is not None else {"error": "Job not found"}, 200 if job else 404)
+            except ValueError:
+                self._json({"error": "Job not found"}, 404)
 
         # Existing Print Optimizer Endpoints
         elif path == "/api/printers":
@@ -227,14 +290,18 @@ class Handler(BaseHTTPRequestHandler):
             fname = "bambu_settings.json" if fmt == "bambu_json" else "prusa_config.ini"
             self._send_file(content.encode("utf-8"), mime, fname)
         elif path.startswith("/artifacts/"):
-            if path.startswith("/artifacts/user_models/") and not self._authorized():
-                self._json({"error": "Authentication required"}, 401)
-                return
             rel = urllib.parse.unquote(path[len("/artifacts/"):])
             try:
                 full_path = resolve_in_scope(ARTIFACTS_ROOT, Path(rel), must_exist=True)
             except (WorkspacePathError, OSError, ValueError):
                 self._json({"error": "Artifact file not found"}, 404)
+                return
+            # Check the canonical path: an in-root "../" alias must not bypass
+            # protection for photo originals or their derived artifacts.
+            relative_parts = full_path.relative_to(ARTIFACTS_ROOT).parts
+            task_name = relative_parts[0] if relative_parts else ""
+            if (task_name == "user_models" or task_name.startswith("litho_")) and not self._authorized():
+                self._json({"error": "Authentication required"}, 401)
                 return
             if full_path.is_file():
                 ext = full_path.suffix.lower()
@@ -278,6 +345,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(404)
 
     def do_POST(self):
+        if not self._local_request():
+            return self._json({"error": "Local host required"}, 403)
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
@@ -377,6 +446,147 @@ class Handler(BaseHTTPRequestHandler):
             return self._slice()
         elif path == "/api/lithophane/generate":
             return self._generate_lithophane()
+        elif path == "/api/lithophane/jobs":
+            try:
+                payload = self._read_json()
+                if not isinstance(payload, dict):
+                    raise ValueError("Request must be an object")
+                verify_blender = payload.get("verify_in_blender", False)
+                if not isinstance(verify_blender, bool):
+                    raise ValueError("verify_in_blender must be true or false")
+                experimental = payload.get("allow_experimental_shapes", False)
+                if not isinstance(experimental, bool):
+                    raise ValueError("allow_experimental_shapes must be true or false")
+                job = lithophane_manager().start(
+                    payload.get("image"), payload.get("spec", {}), run_blender=verify_blender,
+                    allow_experimental_shapes=experimental,
+                )
+                return self._json(job, 202)
+            except (ValueError, TypeError) as exc:
+                return self._json({"error": str(exc)}, 422)
+            except RuntimeError as exc:
+                return self._json({"error": str(exc)}, 429)
+        elif path == "/api/lithophane/projects/export":
+            try:
+                payload = self._read_json()
+                archive = create_project_archive(
+                    payload.get("image"), payload.get("spec", {}),
+                    include_source=payload.get("include_source", True),
+                )
+                return self._send_file(archive, "application/zip", "lithophane-project.litho")
+            except (ValueError, TypeError, AttributeError) as exc:
+                return self._json({"error": str(exc)}, 422)
+        elif path == "/api/lithophane/projects/import":
+            try:
+                payload = self._read_json()
+                encoded = payload.get("archive", "")
+                if not isinstance(encoded, str) or ";base64," not in encoded:
+                    raise ValueError("A base64 project archive is required")
+                raw = base64.b64decode(encoded.split(";base64,", 1)[1], validate=True)
+                if len(raw) > MAX_ARCHIVE_BYTES:
+                    raise ValueError("Project archive exceeds the 96 MiB limit")
+                return self._json(open_project_archive(raw))
+            except (ValueError, TypeError, AttributeError, binascii.Error) as exc:
+                return self._json({"error": str(exc)}, 422)
+        elif path == "/api/lithophane/calibration/solve":
+            try:
+                payload = self._read_json()
+                profile = build_calibration_profile(
+                    payload["measured_thickness_mm"], payload["light_readings"],
+                    payload["dark_reference"], payload["open_reference"], payload["process"],
+                )
+                return self._json({"profile": profile})
+            except (ValueError, TypeError, KeyError) as exc:
+                return self._json({"error": str(exc)}, 422)
+        elif path == "/api/lithophane/calibration/tone-coupon":
+            try:
+                payload = self._read_json()
+                spec = LithophaneSpec.from_dict(payload["spec"])
+                with tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory) / "tone-verification-coupon.stl"
+                    export_binary_stl(*generate_tone_verification_mesh(spec), output)
+                    return self._send_file(output.read_bytes(), "model/stl", output.name)
+            except (ValueError, TypeError, KeyError) as exc:
+                return self._json({"error": str(exc)}, 422)
+        elif path == "/api/lithophane/stand":
+            try:
+                payload = self._read_json()
+                vertices, faces, report = make_panel_stand(
+                    payload["panel_width_mm"], payload["measured_thickness_mm"],
+                    total_clearance_mm=payload.get("total_clearance_mm", 0.5),
+                    depth_mm=payload.get("depth_mm", 45.0),
+                )
+                qa = audit_mesh(vertices, faces, expected_width_mm=report["stand_length_mm"],
+                                expected_height_mm=report["stand_height_mm"])
+                if qa["status"] != "PASS":
+                    raise ValueError("Stand geometry did not pass the closed-mesh check")
+                with tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory) / "lithophane-stand-unverified-fit.stl"
+                    export_binary_stl(vertices, faces, output)
+                    return self._send_file(output.read_bytes(), "model/stl", output.name)
+            except (ValueError, TypeError, KeyError) as exc:
+                return self._json({"error": str(exc)}, 422)
+        elif path == "/api/lithophane/lightbox-plan":
+            try:
+                payload = self._read_json()
+                return self._json(lightbox_plan(
+                    led_to_panel_mm=payload["led_to_panel_mm"],
+                    diffuser=payload["diffuser"],
+                    low_voltage_supply=payload["low_voltage_supply"],
+                ))
+            except (ValueError, TypeError, KeyError) as exc:
+                return self._json({"error": str(exc)}, 422)
+        elif path == "/api/lithophane/color-study":
+            try:
+                payload = self._read_json()
+                return self._json(analyze_color_channels(payload["image"], payload["spec"]))
+            except (ValueError, TypeError, KeyError) as exc:
+                return self._json({"error": str(exc)}, 422)
+        elif path.startswith("/api/lithophane/jobs/") and path.endswith("/cancel"):
+            try:
+                job_id = path[len("/api/lithophane/jobs/"):-len("/cancel")]
+                job = lithophane_manager().cancel(job_id)
+                return self._json(job if job is not None else {"error": "Job not found"}, 200 if job else 404)
+            except ValueError:
+                return self._json({"error": "Job not found"}, 404)
+        elif path.startswith("/api/lithophane/jobs/") and path.endswith("/open-in-slicer"):
+            try:
+                job_id = path[len("/api/lithophane/jobs/"):-len("/open-in-slicer")]
+                job = lithophane_manager().get(job_id)
+                if job is None or job["status"] != "COMPLETED" or not job.get("result"):
+                    raise ValueError("A completed checked model is required")
+                payload = self._read_json()
+                stl_path = resolve_in_scope(WORKSPACE_ROOT, Path(job["result"]["stl_path"]), must_exist=True)
+                if not stl_path.is_relative_to(ARTIFACTS_ROOT / job_id):
+                    raise ValueError("Checked model path is outside the job")
+                return self._json(open_model_in_slicer(stl_path, payload.get("slicer_id")))
+            except (ValueError, WorkspacePathError, KeyError) as exc:
+                return self._json({"error": str(exc)}, 422)
+            except RuntimeError as exc:
+                return self._json({"error": str(exc)}, 503)
+        elif path.startswith("/api/lithophane/jobs/") and path.endswith("/verify-bambu-slice"):
+            try:
+                job_id = path[len("/api/lithophane/jobs/"):-len("/verify-bambu-slice")]
+                job = lithophane_manager().get(job_id)
+                if job is None or job["status"] != "COMPLETED" or not job.get("result"):
+                    raise ValueError("A completed checked model is required")
+                payload = self._read_json()
+                stl_path = resolve_in_scope(WORKSPACE_ROOT, Path(job["result"]["stl_path"]), must_exist=True)
+                if not stl_path.is_relative_to(ARTIFACTS_ROOT / job_id):
+                    raise ValueError("Checked model path is outside the job")
+                audit_dir = ARTIFACTS_ROOT / job_id / "rev1" / "slicer_audit" / uuid.uuid4().hex
+                report = verify_bambu_slice(stl_path, audit_dir, payload.get("profiles"))
+                report["report_artifact_path"] = str((audit_dir / "slicer_audit.json").relative_to(WORKSPACE_ROOT))
+                return self._json(report)
+            except (ValueError, WorkspacePathError, KeyError) as exc:
+                return self._json({"error": str(exc)}, 422)
+        elif path.startswith("/api/lithophane/jobs/") and path.endswith("/delete"):
+            try:
+                job_id = path[len("/api/lithophane/jobs/"):-len("/delete")]
+                deleted = lithophane_manager().delete(job_id)
+                return self._json({"deleted": deleted}, 200 if deleted else 404)
+            except ValueError as exc:
+                return self._json({"error": str(exc)}, 409)
         elif path.startswith("/api/jobs/") and path.endswith("/feedback"):
             job_id = path[len("/api/jobs/"): -len("/feedback")]
             return self._submit_feedback(job_id)
@@ -693,6 +903,8 @@ def main():
         help="Bearer/X-Blender-Core-Token value; generated when omitted",
     )
     args = parser.parse_args()
+    if args.host not in {"127.0.0.1", "localhost", "::1"}:
+        parser.error("The local editor must bind to a loopback host")
     Handler.auth_token = args.auth_token or secrets.token_urlsafe(32)
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"Serving at http://{args.host}:{args.port}")

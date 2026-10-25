@@ -1,0 +1,10 @@
+{
+  "name": "ShapeLex — 3D Shape Vocabulary",
+  "short_name": "ShapeLex",
+  "description": "A visual, tool-neutral dictionary of 3D forms and features.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#f6f5f1",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

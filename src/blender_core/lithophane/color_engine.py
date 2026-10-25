@@ -14,8 +14,8 @@ def decompose_cmykw_layers(
     spec: LithophaneSpec,
 ) -> Dict[str, np.ndarray]:
     """
-    Decomposes an RGB image into 4 registered thickness fields:
-    'white', 'cyan', 'magenta', 'yellow'.
+    Decomposes an RGB image into five registered candidate thickness fields:
+    'white', 'cyan', 'magenta', 'yellow', 'black'.
 
     In FDM subtractive lithophanes (e.g. Bambu CMYK kit):
     - White acts as the primary diffuser and luminance modulator (0.8mm - 2.4mm).
@@ -44,6 +44,8 @@ def decompose_cmykw_layers(
     c = np.clip(1.0 - r, 0.0, 1.0)
     m = np.clip(1.0 - g, 0.0, 1.0)
     y = np.clip(1.0 - b, 0.0, 1.0)
+    k = np.minimum(np.minimum(c, m), y)
+    c, m, y = c - k, m - k, y - k
 
     # 3. Micro-color layer thickness mapping (quantized to layer height)
     max_color_layers = 5  # Up to 0.40mm at 0.08mm layer height
@@ -52,6 +54,7 @@ def decompose_cmykw_layers(
     thick_c = np.round((c * max_color_thick) / lh) * lh
     thick_m = np.round((m * max_color_thick) / lh) * lh
     thick_y = np.round((y * max_color_thick) / lh) * lh
+    thick_k = np.round((k * max_color_thick) / lh) * lh
 
     # 4. White diffuser base thickness modulated by luminance
     lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -67,4 +70,5 @@ def decompose_cmykw_layers(
         "cyan": np.clip(thick_c, 0.0, max_color_thick).astype(np.float32),
         "magenta": np.clip(thick_m, 0.0, max_color_thick).astype(np.float32),
         "yellow": np.clip(thick_y, 0.0, max_color_thick).astype(np.float32),
+        "black": np.clip(thick_k, 0.0, max_color_thick).astype(np.float32),
     }

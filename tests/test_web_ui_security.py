@@ -87,6 +87,30 @@ def test_static_and_artifact_roots_reject_traversal(dashboard_roots):
     assert b"outside-secret" not in body
 
 
+def test_lithophane_task_artifacts_require_token(dashboard_roots):
+    private = web_ui.ARTIFACTS_ROOT / "litho_fixture" / "rev1"
+    private.mkdir(parents=True)
+    (private / "source_image.png").write_bytes(b"private-photo")
+    (private / "lithophane_model.stl").write_bytes(b"private-model")
+    for filename in ("source_image.png", "lithophane_model.stl"):
+        path = f"/artifacts/litho_fixture/rev1/{filename}"
+        status, body = request("GET", path)
+        assert status == 401
+        assert b"private-" not in body
+        status, body = request("GET", path, headers={"X-Blender-Core-Token": "test-token"})
+        assert status == 200
+        assert body.startswith(b"private-")
+    status, body = request("GET", "/artifacts/safe/../litho_fixture/rev1/source_image.png")
+    assert status == 401
+    assert b"private-photo" not in body
+
+    status, body = request("GET", "/api/repo/artifacts")
+    assert status == 200
+    assert b"litho_fixture" not in body
+    status, body = request("GET", "/api/repo/artifacts", headers={"X-Blender-Core-Token": "test-token"})
+    assert status == 200
+    assert b"litho_fixture" in body
+
 def test_mutation_routes_require_token(dashboard_roots):
     status, _ = request(
         "POST",

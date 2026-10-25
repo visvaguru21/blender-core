@@ -74,3 +74,8 @@ tracked in [Implementation Status](docs/IMPLEMENTATION_STATUS.md).
 
 OpenSCAD, Fusion, ParamaCraft, optimizer, slicer, and print-performance commands
 are retained for historical reference only; they are not supported usage.
+
+The new [Print Assembly Framework](docs/PRINT_ASSEMBLY_FRAMEWORK.md) is an
+experimental local extension for previewing planar splits, removable connectors,
+color-separated solids and measured slice comparisons. Its limits and approval
+workflow are documented separately from the supported product paths.

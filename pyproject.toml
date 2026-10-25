@@ -27,6 +27,9 @@ dev = [
     "pillow",
     "trimesh",
 ]
+e2e = [
+    "playwright",
+]
 reconstruction = [
     "build123d",
     "pydantic>=2.0",
@@ -36,6 +39,7 @@ mcp = [
     "mcp>=1.0",
 ]
 dashboard = [
+    "fastapi>=0.110",
     "pydantic>=2.0",
     "pillow",
     "trimesh",
@@ -67,4 +71,6 @@ testpaths = ["tests"]
 norecursedirs = ["scratch", "artifacts", "tools/model_qa/tests", "tests/print_opt"]
 markers = [
     "e2e: End-to-end integration tests requiring live web server",
+    "blender: Tests requiring a usable Blender binary",
+    "requires_smart_remesh: Tests requiring the optional Smart Remesh Blender extension",
 ]

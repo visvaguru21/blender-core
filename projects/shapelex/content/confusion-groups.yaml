@@ -1,0 +1,29 @@
+- entries:
+    - id: bevel
+      difference: An angled cut removes material from an edge.
+    - id: bezel
+      difference: A raised rim frames an opening or lens.
+- entries:
+    - id: counterbore
+      difference: A counterbore has a flat-bottomed cylindrical step.
+    - id: countersink
+      difference: A countersink has a conical entry.
+    - id: spotface
+      difference: A spotface is a shallow flat seating surface.
+- entries:
+    - id: through-hole
+      difference: A through-hole exits the opposite side of the part.
+    - id: blind-hole
+      difference: A blind hole stops inside the part.
+- entries:
+    - id: stadium
+      difference: A stadium is the flat 2D outline.
+    - id: rounded-rectangle
+      difference: A rounded rectangle has corner radii smaller than half its height.
+    - id: capsule
+      difference: A capsule is the corresponding 3D solid.
+- entries:
+    - id: face-offset
+      difference: Face offset moves a face and adapts adjacent faces.
+    - id: thicken
+      difference: Thicken adds wall thickness to a surface.

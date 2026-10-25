@@ -12,6 +12,7 @@ from typing import Any, Dict, Optional
 
 class ShapeType(str, Enum):
     FLAT = "flat"
+    CIRCULAR_FLAT = "circular_flat"
     CURVED_ARC = "curved_arc"
     CYLINDER = "cylinder"
     GLOBE = "globe"
@@ -104,11 +105,20 @@ class LithophaneSpec:
     # 0.25 mm is the reliable default for a 90x120 mm panel; finer sampling
     # remains available explicitly but increases mesh size and render memory.
     pitch_mm: float = 0.25
+    adaptive_max_thickness_error_mm: Optional[float] = None
 
     # Optical DSP settings
     filament_id: str = "generic_lithophane_pla_white"
+    calibration_profile: Optional[Dict[str, Any]] = None
     optical_gamma: float = 2.0
+    exposure_ev: float = 0.0
+    black_point: float = 0.0
+    white_point: float = 1.0
+    tone_gamma: float = 1.0
+    photo_treatment: str = "neutral"
     aspect_mode: AspectMode = AspectMode.PRESERVE
+    rotation_deg: int = 0  # Clockwise after EXIF orientation.
+    mirror_horizontal: bool = False  # Mirror as viewed from the relief side.
     enable_deconvolution: bool = False
     psf_sigma_mm: float = 0.35
     rl_iterations: int = 8
@@ -130,6 +140,28 @@ class LithophaneSpec:
     add_mouse_ears: bool = False
     mouse_ear_diameter_mm: float = 20.0
     mouse_ear_thickness_mm: float = 0.2
+    printer_volume_mm: Optional[Dict[str, float]] = None
+    brim_width_mm: float = 0.0
+    nozzle_diameter_mm: float = 0.4
+
+    def estimate_panel_resources(self) -> Dict[str, int]:
+        """Exact regular-grid counts for released flat/arc panels, before optional adapters."""
+        image_cols = math.ceil(self.width_mm / self.pitch_mm) + 1
+        image_rows = math.ceil(self.height_mm / self.pitch_mm) + 1
+        border = (
+            math.ceil(self.border_width_mm / self.pitch_mm)
+            if self.mount_type == MountType.FRAME_BORDER and self.border_width_mm > 0 else 0
+        )
+        cols, rows = image_cols + 2 * border, image_rows + 2 * border
+        faces = 4 * (cols - 1) * (rows - 1) + 4 * (cols + rows - 2)
+        return {
+            "image_cols": image_cols, "image_rows": image_rows,
+            "mesh_cols": cols, "mesh_rows": rows,
+            "mesh_points": cols * rows,
+            "vertices": 2 * cols * rows,
+            "triangles": faces,
+            "binary_stl_bytes": 84 + 50 * faces,
+        }
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -181,10 +213,12 @@ class LithophaneSpec:
         numeric_fields = (
             "width_mm", "height_mm", "radius_mm", "arc_angle_deg",
             "min_thickness_mm", "max_thickness_mm", "layer_height_mm",
-            "pitch_mm", "optical_gamma", "psf_sigma_mm", "border_width_mm",
+            "pitch_mm", "optical_gamma", "exposure_ev", "black_point",
+            "white_point", "tone_gamma", "psf_sigma_mm", "border_width_mm",
             "frame_thickness_mm", "color_layer_thickness_mm",
             "white_base_thickness_mm", "mouse_ear_diameter_mm",
             "mouse_ear_thickness_mm",
+            "brim_width_mm", "nozzle_diameter_mm",
         )
         for name in numeric_fields:
             value = getattr(self, name)
@@ -193,9 +227,11 @@ class LithophaneSpec:
             if not math.isfinite(float(value)):
                 raise ValueError(f"{name} must be finite")
 
-        for name in ("enable_deconvolution", "enable_dithering", "add_mouse_ears"):
+        for name in ("enable_deconvolution", "enable_dithering", "add_mouse_ears", "mirror_horizontal"):
             if not isinstance(getattr(self, name), bool):
                 raise TypeError(f"{name} must be true or false")
+        if type(self.rotation_deg) is not int or self.rotation_deg not in (0, 90, 180, 270):
+            raise ValueError("rotation_deg must be 0, 90, 180, or 270 clockwise")
         if not isinstance(self.buttress.enabled, bool):
             raise TypeError("buttress.enabled must be true or false")
         for name in ("taper_angle_deg", "min_aspect_ratio", "thickness_mm", "depth_ratio"):
@@ -205,8 +241,29 @@ class LithophaneSpec:
 
         if self.spec_version != 2:
             raise ValueError(f"Unsupported spec_version {self.spec_version}; expected 2")
+        if self.adaptive_max_thickness_error_mm is not None:
+            tolerance = self.adaptive_max_thickness_error_mm
+            if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)) or not math.isfinite(tolerance) or not 0.005 <= tolerance <= 0.1:
+                raise ValueError("adaptive_max_thickness_error_mm must be 0.005–0.1 mm or null")
+        from .print_handoff import validate_print_settings
+        validate_print_settings(self.printer_volume_mm, self.brim_width_mm)
+        if not 0.2 <= self.nozzle_diameter_mm <= 1.2:
+            raise ValueError("nozzle_diameter_mm must be between 0.2 and 1.2 mm")
+        if self.calibration_profile is not None:
+            from .calibration import validate_calibration_profile
+            validate_calibration_profile(self.calibration_profile)
+            measured = self.calibration_profile["measured_thickness_mm"]
+            if self.min_thickness_mm < measured[0] or self.max_thickness_mm > measured[-1]:
+                raise ValueError("Selected thickness range exceeds the measured calibration range")
+            process = self.calibration_profile["process"]
+            if abs(float(process["layer_height_mm"]) - self.layer_height_mm) > 1e-6:
+                raise ValueError("Calibration layer height differs from the selected print process")
+            if abs(float(process["nozzle_mm"]) - self.nozzle_diameter_mm) > 1e-6:
+                raise ValueError("Calibration nozzle differs from the selected print process")
         if not isinstance(self.algorithm_version, str) or not self.algorithm_version.strip():
             raise ValueError("algorithm_version must be a non-empty string")
+        if self.photo_treatment not in {"neutral", "portrait", "landscape", "low_light", "line_art", "custom"}:
+            raise ValueError("Unsupported photo_treatment")
         if self.preset_id is not None and not isinstance(self.preset_id, str):
             raise TypeError("preset_id must be a string or null")
         if self.preset_version is not None and (
@@ -231,6 +288,12 @@ class LithophaneSpec:
             raise ValueError(f"pitch_mm ({self.pitch_mm}) must be in range [0.08, 2.0] mm")
         if not (0.1 <= self.optical_gamma <= 5.0):
             raise ValueError("optical_gamma must be in range [0.1, 5.0]")
+        if not (-3.0 <= self.exposure_ev <= 3.0):
+            raise ValueError("exposure_ev must be in range [-3, 3]")
+        if not (0.0 <= self.black_point < self.white_point <= 1.0) or self.white_point - self.black_point < 0.01:
+            raise ValueError("black_point and white_point must define at least 0.01 of tonal range")
+        if not (0.25 <= self.tone_gamma <= 4.0):
+            raise ValueError("tone_gamma must be in range [0.25, 4]")
         if not (0.0 <= self.psf_sigma_mm <= 3.0):
             raise ValueError("psf_sigma_mm must be in range [0, 3.0] mm")
         if self.border_width_mm < 0.0 or self.border_width_mm > 20.0:
@@ -276,16 +339,13 @@ class LithophaneSpec:
                 raise ValueError(f"arc_angle_deg ({self.arc_angle_deg}) must be in [10, 180] degrees")
         if self.shape in (ShapeType.CYLINDER, ShapeType.GLOBE) and self.radius_mm <= 0:
             raise ValueError(f"radius_mm ({self.radius_mm}) must be positive for {self.shape.value}")
+        if self.shape == ShapeType.CIRCULAR_FLAT and (self.width_mm != self.height_mm or self.mount_type != MountType.NONE):
+            raise ValueError("Circular flat panels require equal width and height, and no rectangular frame")
 
-        total_width = self.width_mm
-        total_height = self.height_mm
-        if self.mount_type == MountType.FRAME_BORDER:
-            total_width += 2.0 * self.border_width_mm
-            total_height += 2.0 * self.border_width_mm
-        cols = math.ceil(total_width / self.pitch_mm) + 1
-        rows = math.ceil(total_height / self.pitch_mm) + 1
-        if rows * cols > 4_000_000:
+        estimate = self.estimate_panel_resources()
+        if estimate["mesh_points"] > 4_000_000:
             raise ValueError(
-                f"Requested sampling grid ({rows}x{cols}) exceeds the 4,000,000 point limit; "
+                f"Requested sampling grid ({estimate['mesh_rows']}x{estimate['mesh_cols']}) "
+                "exceeds the 4,000,000 point limit; "
                 "increase pitch_mm or reduce image size"
             )

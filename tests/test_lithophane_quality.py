@@ -8,7 +8,7 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from blender_core.lithophane import LithophaneSpec, audit_mesh, get_preset_catalog
+from blender_core.lithophane import LithophaneSpec, audit_mesh, get_filament_profile, get_preset_catalog, process_image_to_thickness
 from blender_core.runtime.web_api import generate_lithophane_job
 
 
@@ -41,6 +41,8 @@ class TestLithophaneQuality(unittest.TestCase):
             LithophaneSpec.from_dict({"width_mm": float("nan")})
         with self.assertRaisesRegex(ValueError, "4,000,000 point limit"):
             LithophaneSpec.from_dict({"width_mm": 250.0, "height_mm": 250.0, "pitch_mm": 0.08})
+        with self.assertRaisesRegex(ValueError, "rotation_deg"):
+            LithophaneSpec.from_dict({"rotation_deg": 45})
 
     def test_catalog_has_complete_deterministic_active_presets(self):
         catalog = get_preset_catalog()
@@ -70,6 +72,8 @@ class TestLithophaneQuality(unittest.TestCase):
         self.assertEqual(result["gates"]["topology_and_dimensions"], "PASS")
         self.assertEqual(result["gates"]["geometry"], "BLOCKED")
         self.assertEqual(result["gates"]["stl_reload"], "PASS")
+        self.assertEqual(result["gates"]["3mf_geometry_reload"], "PASS")
+        self.assertEqual(result["gates"]["slicer_import"], "BLOCKED")
         self.assertEqual(result["gates"]["blender_evaluated_export"], "BLOCKED")
         self.assertEqual(result["filament"]["filament_id"], "generic_lithophane_pla_white")
         self.assertEqual(result["filament"]["calibration_status"], "uncalibrated_estimate")
@@ -78,6 +82,17 @@ class TestLithophaneQuality(unittest.TestCase):
         self.assertTrue((self.root / result["stl_path"]).is_file())
         self.assertTrue((self.root / result["threemf_path"]).is_file())
         self.assertTrue((self.root / "artifacts" / result["task_id"] / "state.json").is_file())
+        preview = next(a for a in result["artifacts"] if a["kind"] == "backlit_thickness_preview")
+        source = self.root / "artifacts" / result["task_id"] / "rev1" / "source_image.png"
+        thickness, _ = process_image_to_thickness(
+            source, LithophaneSpec.from_dict(result["spec"]),
+            get_filament_profile(result["filament"]["filament_id"]),
+        )
+        with Image.open(self.root / preview["path"]) as image:
+            self.assertEqual(image.mode, "L")
+            self.assertEqual(image.size, tuple(result["image"]["grid_size_px"]))
+            expected = np.rint(255 * np.exp(-result["filament"]["extinction_coeff_mu"] * thickness)).astype("uint8")
+            np.testing.assert_array_equal(np.asarray(image), expected)
 
     def test_qa_rejects_disconnected_positive_solids(self):
         # Two separate tetrahedra are individually closed but not one product solid.

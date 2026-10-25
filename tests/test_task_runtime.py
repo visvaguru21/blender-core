@@ -283,7 +283,12 @@ class TaskRuntimeTests(unittest.TestCase):
 
     def test_registry_retains_all_existing_skills_and_marks_missing_tools(self):
         registry = CapabilityRegistry.discover(ROOT)
-        self.assertEqual(len(registry.all()), 21)
+        discovered_ids = {item.skill_id for item in registry.all()}
+        expected_ids = {
+            path.parent.name for path in (ROOT / ".agents" / "skills").glob("*/SKILL.md")
+        }
+        self.assertEqual(discovered_ids, expected_ids)
+        self.assertIn("repo-maintain", discovered_ids)
         snapshot = {
             "binaries": {"blender": {"available": False}, "bambu_studio": {"available": False}},
             "services": {},

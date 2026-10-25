@@ -1,0 +1,71 @@
+name: ShapeLex
+
+on:
+  push:
+    paths:
+      - 'projects/shapelex/**'
+      - '.github/workflows/shapelex.yml'
+  pull_request:
+    paths:
+      - 'projects/shapelex/**'
+      - '.github/workflows/shapelex.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: projects/shapelex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            projects/shapelex/requirements.txt
+            projects/shapelex/requirements-geometry.txt
+      - run: python -m pip install -r requirements.txt -r requirements-geometry.txt
+      - name: Install native image renderer
+        run: sudo apt-get update && sudo apt-get install -y blender
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: node --check app.js
+      - run: npm run build:complete -- --workers 4 --timeout 300
+      - run: npm test
+      - run: npm run test:incremental
+      - run: python3 scripts/serve.py --port 4173 > /tmp/shapelex-server.log 2>&1 &
+      - run: |
+          python3 - <<'PY'
+          import time
+          import urllib.request
+          for attempt in range(40):
+              try:
+                  urllib.request.urlopen('http://127.0.0.1:4173/', timeout=1).read(1)
+                  break
+              except Exception:
+                  time.sleep(0.5)
+          else:
+              raise SystemExit('ShapeLex server did not start')
+          PY
+      - run: npm run test:browser
+      - run: npm run test:lighthouse
+      - name: Preserve production reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shapelex-production-reports
+          path: |
+            projects/shapelex/pipeline/output/*report.json
+            projects/shapelex/pipeline/output/geometry/*report.json
+            projects/shapelex/pipeline/output/geometry/logs/*.log
+          retention-days: 7

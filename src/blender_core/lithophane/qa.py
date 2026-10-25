@@ -5,6 +5,8 @@ from __future__ import annotations
 from hashlib import sha256
 from pathlib import Path
 from typing import Any, Dict, Optional, Union
+import xml.etree.ElementTree as ET
+import zipfile
 
 import numpy as np
 
@@ -191,3 +193,78 @@ def audit_stl(path: Union[str, Path], **kwargs: Any) -> Dict[str, Any]:
         "reload_processing": "trimesh process=True (STL vertex welding)",
     })
     return result
+
+
+def audit_3mf(
+    path: Union[str, Path], *, expected_vertex_count: int,
+    expected_face_count: int, expected_bounds_mm: np.ndarray,
+    dimension_tolerance_mm: float = 0.05,
+) -> Dict[str, Any]:
+    """Read the serialized geometry-only 3MF and check units, counts and bounds.
+
+    This is a format round trip, not a slicer import or print-process check.
+    """
+    artifact = Path(path)
+    errors: list[str] = []
+    if not artifact.is_file():
+        return {"status": "FAIL", "errors": [f"Artifact not found: {artifact}"]}
+    vertex_count = face_count = build_items = 0
+    min_xyz = np.full(3, np.inf)
+    max_xyz = np.full(3, -np.inf)
+    max_face_index = -1
+    unit = None
+    try:
+        with zipfile.ZipFile(artifact) as package:
+            with package.open("3D/3dmodel.model") as model:
+                for event, element in ET.iterparse(model, events=("start", "end")):
+                    tag = element.tag.rsplit("}", 1)[-1]
+                    if event == "start" and tag == "model":
+                        unit = element.attrib.get("unit")
+                    if event != "end":
+                        continue
+                    if tag == "vertex":
+                        xyz = np.array([float(element.attrib[axis]) for axis in ("x", "y", "z")])
+                        if not np.all(np.isfinite(xyz)):
+                            errors.append("Non-finite vertex in 3MF")
+                        min_xyz = np.minimum(min_xyz, xyz)
+                        max_xyz = np.maximum(max_xyz, xyz)
+                        vertex_count += 1
+                    elif tag == "triangle":
+                        indices = [int(element.attrib[key]) for key in ("v1", "v2", "v3")]
+                        if min(indices) < 0:
+                            errors.append("Negative triangle index in 3MF")
+                        max_face_index = max(max_face_index, *indices)
+                        face_count += 1
+                    elif tag == "item":
+                        build_items += 1
+                    element.clear()
+    except (OSError, ValueError, KeyError, ET.ParseError, zipfile.BadZipFile) as exc:
+        errors.append(f"3MF could not be decoded: {type(exc).__name__}")
+
+    if unit != "millimeter":
+        errors.append("3MF model unit is not millimeter")
+    if build_items != 1:
+        errors.append(f"Expected one 3MF build item, found {build_items}")
+    if vertex_count != expected_vertex_count or face_count != expected_face_count:
+        errors.append("3MF vertex or triangle count differs from exported mesh")
+    if max_face_index >= vertex_count:
+        errors.append("3MF triangle index exceeds vertex count")
+    bounds = np.array([min_xyz, max_xyz])
+    if not np.all(np.isfinite(bounds)) or not np.allclose(
+        bounds, expected_bounds_mm, atol=dimension_tolerance_mm, rtol=0,
+    ):
+        errors.append("3MF bounds differ from exported mesh")
+    blob = artifact.read_bytes()
+    return {
+        "status": "FAIL" if errors else "PASS",
+        "errors": errors,
+        "unit": unit,
+        "build_items": build_items,
+        "vertex_count": vertex_count,
+        "face_count": face_count,
+        "bounds_mm": bounds.tolist(),
+        "artifact_path": str(artifact),
+        "artifact_bytes": len(blob),
+        "sha256": sha256(blob).hexdigest(),
+        "slicer_import": "BLOCKED",
+    }

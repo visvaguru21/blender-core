@@ -1,0 +1,10 @@
+{
+  "state": "PASS",
+  "cadCount": 1027,
+  "nonLockingVectorCount": 146,
+  "lockingVectorCount": 143,
+  "totalVectorCount": 289,
+  "totalEntries": 1316,
+  "helixClassification": "covered-by-existing-family-renderer",
+  "catalogueMatchesTestedBuild": true
+}

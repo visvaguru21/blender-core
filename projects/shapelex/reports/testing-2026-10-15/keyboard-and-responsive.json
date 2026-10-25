@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "name": "skip-link-focus",
+      "status": "PASS"
+    },
+    {
+      "name": "slash-search-focus",
+      "status": "PASS"
+    },
+    {
+      "name": "command-search-copies-canonical-name",
+      "status": "PASS"
+    },
+    {
+      "name": "command-search-opens-detail",
+      "status": "PASS"
+    },
+    {
+      "name": "escape-closes-detail",
+      "status": "PASS"
+    }
+  ],
+  "widths": [
+    {
+      "viewport": 320,
+      "documentWidth": 485
+    },
+    {
+      "viewport": 390,
+      "documentWidth": 485
+    },
+    {
+      "viewport": 768,
+      "documentWidth": 768
+    },
+    {
+      "viewport": 1024,
+      "documentWidth": 1024
+    },
+    {
+      "viewport": 1440,
+      "documentWidth": 1440
+    }
+  ]
+}

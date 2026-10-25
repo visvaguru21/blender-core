@@ -1,0 +1,659 @@
+{
+  "scores": {
+    "performance": 77,
+    "accessibility": 97,
+    "best-practices": 96,
+    "seo": 100
+  },
+  "metrics": {
+    "first-contentful-paint": "1.2\u00a0s",
+    "largest-contentful-paint": "6.0\u00a0s",
+    "total-blocking-time": "0\u00a0ms",
+    "speed-index": "1.8\u00a0s",
+    "cumulative-layout-shift": "0.072"
+  },
+  "consoleErrors": [
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/open-pocket.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/stepped-pocket.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/torsion-spring.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/butt-hinge.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/piano-hinge.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/living-hinge.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/print-in-place-hinge.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/annular-snap-fit.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/torsional-snap-fit.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/butt-joint.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/miter-joint.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/splined-miter-joint.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/cabriole-leg.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/solid-body.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/isometric-view.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/dimetric-view.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    },
+    {
+      "source": "network",
+      "description": "Failed to load resource: net::ERR_CONNECTION_RESET",
+      "sourceLocation": {
+        "type": "source-location",
+        "url": "http://127.0.0.1:4174/cards/trimetric-view.webp",
+        "urlProvider": "network",
+        "line": 0,
+        "column": 0
+      }
+    }
+  ],
+  "labelNameIssues": [
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-8-A",
+        "path": "1,HTML,1,BODY,1,DIV,0,HEADER,0,A",
+        "selector": "body > div.app-shell > header.topbar > a.brand",
+        "boundingRect": {
+          "top": 19,
+          "bottom": 47,
+          "left": 17,
+          "right": 127,
+          "width": 110,
+          "height": 28
+        },
+        "snippet": "<a class=\"brand\" href=\"#all\" aria-label=\"ShapeLex home\">",
+        "nodeLabel": "S\nshapelex",
+        "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-9-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,1,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.copy-button",
+        "boundingRect": {
+          "top": 2622,
+          "bottom": 2647,
+          "left": 307,
+          "right": 381,
+          "width": 74,
+          "height": 25
+        },
+        "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"bevel\" aria-label=\"Copy Bevel\">",
+        "nodeLabel": "\u25a2\nCopy name",
+        "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-10-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,2,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.copy-button",
+        "boundingRect": {
+          "top": 3088,
+          "bottom": 3113,
+          "left": 307,
+          "right": 381,
+          "width": 74,
+          "height": 25
+        },
+        "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"fillet\" aria-label=\"Copy Fillet\">",
+        "nodeLabel": "\u25a2\nCopy name",
+        "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-11-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,3,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.copy-button",
+        "boundingRect": {
+          "top": 3554,
+          "bottom": 3579,
+          "left": 307,
+          "right": 381,
+          "width": 74,
+          "height": 25
+        },
+        "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"chamfer\" aria-label=\"Copy Chamfer\">",
+        "nodeLabel": "\u25a2\nCopy name",
+        "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-12-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,4,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.copy-button",
+        "boundingRect": {
+          "top": 4020,
+          "bottom": 4045,
+          "left": 307,
+          "right": 381,
+          "width": 74,
+          "height": 25
+        },
+        "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"bullnose\" aria-label=\"Copy Bullnose\">",
+        "nodeLabel": "\u25a2\nCopy name",
+        "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-13-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,5,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.copy-button",
+        "boundingRect": {
+          "top": 4486,
+          "bottom": 4511,
+          "left": 307,
+          "right": 381,
+          "width": 74,
+          "height": 25
+        },
+        "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"rounded-rectangle\" aria-label=\"Copy Rounded rectangle\">",
+        "nodeLabel": "\u25a2\nCopy name",
+        "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-14-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,6,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.copy-button",
+        "boundingRect": {
+          "top": 4952,
+          "bottom": 4977,
+          "left": 307,
+          "right": 381,
+          "width": 74,
+          "height": 25
+        },
+        "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"stadium\" aria-label=\"Copy Stadium\">",
+        "nodeLabel": "\u25a2\nCopy name",
+        "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-15-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,7,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.copy-button",
+        "boundingRect": {
+          "top": 5418,
+          "bottom": 5443,
+          "left": 307,
+          "right": 381,
+          "width": 74,
+          "height": 25
+        },
+        "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"trapezoid\" aria-label=\"Copy Trapezoid\">",
+        "nodeLabel": "\u25a2\nCopy name",
+        "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+      }
+    }
+  ],
+  "smallTargetIssues": [
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-16-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,1,ARTICLE,1,DIV,2,DIV,1,DIV,1,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.favorite-button",
+        "boundingRect": {
+          "top": 2647,
+          "bottom": 2670,
+          "left": 307,
+          "right": 334,
+          "width": 27,
+          "height": 23
+        },
+        "snippet": "<button class=\"favorite-button \" type=\"button\" data-favorite=\"bevel\" aria-label=\"Add Bevel to favorites\">",
+        "nodeLabel": "\u2661",
+        "explanation": "Fix any of the following:\n  Target has insufficient size (27px by 23px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+      },
+      "subItems": {
+        "type": "subitems",
+        "items": [
+          {
+            "relatedNode": {
+              "type": "node",
+              "lhId": "1-9-BUTTON",
+              "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,1,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+              "selector": "div.card-body > div.card-actions > div > button.copy-button",
+              "boundingRect": {
+                "top": 2622,
+                "bottom": 2647,
+                "left": 307,
+                "right": 381,
+                "width": 74,
+                "height": 25
+              },
+              "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"bevel\" aria-label=\"Copy Bevel\">",
+              "nodeLabel": "\u25a2\nCopy name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-17-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,2,ARTICLE,1,DIV,2,DIV,1,DIV,1,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.favorite-button",
+        "boundingRect": {
+          "top": 3113,
+          "bottom": 3136,
+          "left": 307,
+          "right": 334,
+          "width": 27,
+          "height": 23
+        },
+        "snippet": "<button class=\"favorite-button \" type=\"button\" data-favorite=\"fillet\" aria-label=\"Add Fillet to favorites\">",
+        "nodeLabel": "\u2661",
+        "explanation": "Fix any of the following:\n  Target has insufficient size (27px by 23px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+      },
+      "subItems": {
+        "type": "subitems",
+        "items": [
+          {
+            "relatedNode": {
+              "type": "node",
+              "lhId": "1-10-BUTTON",
+              "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,2,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+              "selector": "div.card-body > div.card-actions > div > button.copy-button",
+              "boundingRect": {
+                "top": 3088,
+                "bottom": 3113,
+                "left": 307,
+                "right": 381,
+                "width": 74,
+                "height": 25
+              },
+              "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"fillet\" aria-label=\"Copy Fillet\">",
+              "nodeLabel": "\u25a2\nCopy name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-18-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,3,ARTICLE,1,DIV,2,DIV,1,DIV,1,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.favorite-button",
+        "boundingRect": {
+          "top": 3579,
+          "bottom": 3602,
+          "left": 307,
+          "right": 334,
+          "width": 27,
+          "height": 23
+        },
+        "snippet": "<button class=\"favorite-button \" type=\"button\" data-favorite=\"chamfer\" aria-label=\"Add Chamfer to favorites\">",
+        "nodeLabel": "\u2661",
+        "explanation": "Fix any of the following:\n  Target has insufficient size (27px by 23px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+      },
+      "subItems": {
+        "type": "subitems",
+        "items": [
+          {
+            "relatedNode": {
+              "type": "node",
+              "lhId": "1-11-BUTTON",
+              "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,3,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+              "selector": "div.card-body > div.card-actions > div > button.copy-button",
+              "boundingRect": {
+                "top": 3554,
+                "bottom": 3579,
+                "left": 307,
+                "right": 381,
+                "width": 74,
+                "height": 25
+              },
+              "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"chamfer\" aria-label=\"Copy Chamfer\">",
+              "nodeLabel": "\u25a2\nCopy name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-19-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,4,ARTICLE,1,DIV,2,DIV,1,DIV,1,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.favorite-button",
+        "boundingRect": {
+          "top": 4045,
+          "bottom": 4068,
+          "left": 307,
+          "right": 334,
+          "width": 27,
+          "height": 23
+        },
+        "snippet": "<button class=\"favorite-button \" type=\"button\" data-favorite=\"bullnose\" aria-label=\"Add Bullnose to favorites\">",
+        "nodeLabel": "\u2661",
+        "explanation": "Fix any of the following:\n  Target has insufficient size (27px by 23px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+      },
+      "subItems": {
+        "type": "subitems",
+        "items": [
+          {
+            "relatedNode": {
+              "type": "node",
+              "lhId": "1-12-BUTTON",
+              "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,4,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+              "selector": "div.card-body > div.card-actions > div > button.copy-button",
+              "boundingRect": {
+                "top": 4020,
+                "bottom": 4045,
+                "left": 307,
+                "right": 381,
+                "width": 74,
+                "height": 25
+              },
+              "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"bullnose\" aria-label=\"Copy Bullnose\">",
+              "nodeLabel": "\u25a2\nCopy name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-20-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,5,ARTICLE,1,DIV,2,DIV,1,DIV,1,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.favorite-button",
+        "boundingRect": {
+          "top": 4511,
+          "bottom": 4534,
+          "left": 307,
+          "right": 334,
+          "width": 27,
+          "height": 23
+        },
+        "snippet": "<button class=\"favorite-button \" type=\"button\" data-favorite=\"rounded-rectangle\" aria-label=\"Add Rounded rectangle to favorites\">",
+        "nodeLabel": "\u2661",
+        "explanation": "Fix any of the following:\n  Target has insufficient size (27px by 23px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+      },
+      "subItems": {
+        "type": "subitems",
+        "items": [
+          {
+            "relatedNode": {
+              "type": "node",
+              "lhId": "1-13-BUTTON",
+              "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,5,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+              "selector": "div.card-body > div.card-actions > div > button.copy-button",
+              "boundingRect": {
+                "top": 4486,
+                "bottom": 4511,
+                "left": 307,
+                "right": 381,
+                "width": 74,
+                "height": 25
+              },
+              "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"rounded-rectangle\" aria-label=\"Copy Rounded rectangle\">",
+              "nodeLabel": "\u25a2\nCopy name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-21-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,6,ARTICLE,1,DIV,2,DIV,1,DIV,1,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.favorite-button",
+        "boundingRect": {
+          "top": 4977,
+          "bottom": 5000,
+          "left": 307,
+          "right": 334,
+          "width": 27,
+          "height": 23
+        },
+        "snippet": "<button class=\"favorite-button \" type=\"button\" data-favorite=\"stadium\" aria-label=\"Add Stadium to favorites\">",
+        "nodeLabel": "\u2661",
+        "explanation": "Fix any of the following:\n  Target has insufficient size (27px by 23px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+      },
+      "subItems": {
+        "type": "subitems",
+        "items": [
+          {
+            "relatedNode": {
+              "type": "node",
+              "lhId": "1-14-BUTTON",
+              "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,6,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+              "selector": "div.card-body > div.card-actions > div > button.copy-button",
+              "boundingRect": {
+                "top": 4952,
+                "bottom": 4977,
+                "left": 307,
+                "right": 381,
+                "width": 74,
+                "height": 25
+              },
+              "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"stadium\" aria-label=\"Copy Stadium\">",
+              "nodeLabel": "\u25a2\nCopy name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "type": "node",
+        "lhId": "1-22-BUTTON",
+        "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,7,ARTICLE,1,DIV,2,DIV,1,DIV,1,BUTTON",
+        "selector": "div.card-body > div.card-actions > div > button.favorite-button",
+        "boundingRect": {
+          "top": 5443,
+          "bottom": 5466,
+          "left": 307,
+          "right": 334,
+          "width": 27,
+          "height": 23
+        },
+        "snippet": "<button class=\"favorite-button \" type=\"button\" data-favorite=\"trapezoid\" aria-label=\"Add Trapezoid to favorites\">",
+        "nodeLabel": "\u2661",
+        "explanation": "Fix any of the following:\n  Target has insufficient size (27px by 23px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+      },
+      "subItems": {
+        "type": "subitems",
+        "items": [
+          {
+            "relatedNode": {
+              "type": "node",
+              "lhId": "1-15-BUTTON",
+              "path": "1,HTML,1,BODY,1,DIV,1,DIV,1,MAIN,8,SECTION,7,ARTICLE,1,DIV,2,DIV,1,DIV,0,BUTTON",
+              "selector": "div.card-body > div.card-actions > div > button.copy-button",
+              "boundingRect": {
+                "top": 5418,
+                "bottom": 5443,
+                "left": 307,
+                "right": 381,
+                "width": 74,
+                "height": 25
+              },
+              "snippet": "<button class=\"copy-button\" type=\"button\" data-copy=\"trapezoid\" aria-label=\"Copy Trapezoid\">",
+              "nodeLabel": "\u25a2\nCopy name"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "imageSavingsBytes": {
+    "FCP": 0,
+    "LCP": 300
+  },
+  "testArtifactCatalogueSha256": "fe86dafe27aa5570ca67cf95221e157b41b7ad0dd389d986469a124fa45816de"
+}

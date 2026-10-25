@@ -1,0 +1,195 @@
+{
+  "scope": "Automated QA of the local ShapeLex build; no application fixes applied in this pass.",
+  "catalogueSha256": "fe86dafe27aa5570ca67cf95221e157b41b7ad0dd389d986469a124fa45816de",
+  "python": {
+    "tests": 220,
+    "failureRecords": 12,
+    "errors": 1,
+    "seconds": 425.442,
+    "note": "Failure count includes subtest records; do not subtract it to infer unique passing methods."
+  },
+  "javascript": {
+    "tests": 11,
+    "passed": 10,
+    "failed": 1
+  },
+  "browserOriginalSuites": [
+    {
+      "name": "portable-fonts",
+      "command": [
+        "node",
+        "tests/browser_portable_fonts.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.22,
+      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/portable-fonts.log"
+    },
+    {
+      "name": "browser-main",
+      "command": [
+        "node",
+        "tests/browser_quality.mjs"
+      ],
+      "exitCode": 1,
+      "seconds": 4.12,
+      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-main.log"
+    },
+    {
+      "name": "browser-routes",
+      "command": [
+        "node",
+        "tests/browser_routes_quality.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 12.73,
+      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-routes.log"
+    },
+    {
+      "name": "browser-offline",
+      "command": [
+        "node",
+        "tests/browser_offline_quality.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.85,
+      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-offline.log"
+    }
+  ],
+  "deliveredGeometryAudit": {
+    "models": 1027,
+    "failures": 0
+  },
+  "rasterAudit": {
+    "images": 2632,
+    "failures": 0
+  },
+  "publishedStlDownloads": {
+    "files": 1027,
+    "failures": 0
+  },
+  "lighthouseQuietScores": {
+    "performance": 94,
+    "accessibility": 97,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "lighthouseInitialScores": {
+    "performance": 77,
+    "accessibility": 97,
+    "best-practices": 96,
+    "seo": 100
+  },
+  "issues": [
+    {
+      "id": "QA-001",
+      "priority": "P1",
+      "area": "Rendering",
+      "issue": "Five native-rendered models lose required section insets",
+      "observed": "eye-bolt, parallel-pipe-thread, round-thread, thumb-screw and u-bolt have no sectionView. The dense-thread section test fails on round-thread.",
+      "nextStep": "Bring native anchor/section generation into parity with the CPU renderer, rebuild these images/plates and rerun section tests.",
+      "evidence": "section-coverage-audit.json",
+      "source": "pipeline/geometry/render_blender.py"
+    },
+    {
+      "id": "QA-002",
+      "priority": "P1",
+      "area": "Mobile layout",
+      "issue": "Navigation forces horizontal scrolling on narrow screens",
+      "observed": "At 320 px and 390 px viewport widths, home is 485 px wide. Home, locking, detail and review routes overflow at 390 px; the last navigation buttons extend beyond the viewport. 768/1024/1440 px checks pass.",
+      "nextStep": "Correct the narrow-screen navigation layout and rerun the four mobile routes plus responsive width checks.",
+      "evidence": "mobile-audit.json",
+      "source": "styles.css"
+    },
+    {
+      "id": "QA-003",
+      "priority": "P1",
+      "area": "Test maintenance",
+      "issue": "Outdated and incomplete fixtures block the release suites",
+      "observed": "Tests still assume 37 categories, 1,173 terms, 444 renders, footer y=1066, only four open surfaces, three dimensions on planar surfaces and a 12 mm pinned-drive head. Cache fixtures lack newly required source/geometry inputs; a private schematic check asserts an obsolete stroke width. Browser text expects \u201copen surface patch\u201d instead of the current equivalent wording.",
+      "nextStep": "Update fixtures to explicit current contracts without removing geometry, accessibility, cache or feature assertions. The authored 10\u00d710\u00d74 mm pinned drive and its cavity/post pass a direct probe.",
+      "evidence": "python-tests.log",
+      "source": "tests"
+    },
+    {
+      "id": "QA-004",
+      "priority": "P2",
+      "area": "Cache identity",
+      "issue": "Active CAD kernel version is absent from the geometry fingerprint",
+      "observed": "The host uses cadquery-ocp-novtk 7.9.3.1.1. Identity queries cadquery-ocp instead. A diagnostic changing the active kernel distribution version leaves the source fingerprint unchanged. Current delivered files still pass integrity checks.",
+      "nextStep": "Fingerprint the actual installed kernel distribution/module version, invalidate affected caches deliberately and add a version-change negative regression.",
+      "evidence": "kernel-identity-probe.json",
+      "source": "pipeline/geometry/artifact_identity.py"
+    },
+    {
+      "id": "QA-005",
+      "priority": "P2",
+      "area": "Build consistency",
+      "issue": "Switching the batch and legacy build commands rewrites the manifest",
+      "observed": "The isolated incremental build fails because only manifest.json changes: 289 intentional vector entries are relabelled from \u201cIntentional vector illustration\u201d to \u201cNo reviewed exact builder is implemented for this variant yet.\u201d Models, published assets and raster pairs are reused.",
+      "nextStep": "Use a shared manifest contract/serializer for both entry points and rerun the no-change build check in the isolated copy.",
+      "evidence": "incremental-build.log",
+      "source": "pipeline/geometry/generate.py"
+    },
+    {
+      "id": "QA-006",
+      "priority": "P2",
+      "area": "Search/content",
+      "issue": "The new locking category has no qualifying alias regression example",
+      "observed": "After adapting only the stale category total in a diagnostic test copy, the all-category search regression reaches locking and fails because no primary locking entry supplies an alias/misspelling example. Canonical lock names and all 18 family filters work.",
+      "nextStep": "Author useful verified alternate names for locking mechanisms and add canonical/alias search regressions for the extension.",
+      "evidence": "search-current-category-count.log",
+      "source": "content/entries.yaml"
+    },
+    {
+      "id": "QA-007",
+      "priority": "P2",
+      "area": "Accessibility",
+      "issue": "Visible labels do not match accessible names",
+      "observed": "Lighthouse reports eight label-content-name mismatches: the brand and visible \u201cCopy name\u201d controls whose accessible names omit that exact visible text. Selected serious/critical WCAG 2.1 Axe gates still pass.",
+      "nextStep": "Align visible and accessible names, hide decorative brand glyphs from assistive naming where appropriate, and rerun voice-control/accessibility checks.",
+      "evidence": "lighthouse-quiet-full.json",
+      "source": "app.js"
+    },
+    {
+      "id": "QA-008",
+      "priority": "P2",
+      "area": "Touch usability",
+      "issue": "Favorite controls are too small or too closely spaced",
+      "observed": "Lighthouse reports seven small touch targets; sampled favorite buttons measure 27\u00d723 CSS pixels.",
+      "nextStep": "Increase effective target size/spacing without changing visual semantics, then rerun the target-size audit on mobile.",
+      "evidence": "lighthouse-quiet-full.json",
+      "source": "styles.css"
+    },
+    {
+      "id": "QA-009",
+      "priority": "P2",
+      "area": "Asset budget",
+      "issue": "Embedded scene payload exceeds the configured aggregate budget",
+      "observed": "The test measures 19,855,336 bytes of embedded render imagery against a 10,485,760 byte budget. The catalogue has grown from 444 to 1,027 CAD images; this needs a scale-aware budget decision. Lighthouse also identifies about 620 KiB of avoidable image transfer, including 480\u00d7360 cards displayed as tiny category-collage thumbnails.",
+      "nextStep": "Measure per-image and first-view budgets, optimize thumbnail delivery/compression, and adjust the aggregate gate only with a documented scaling rationale.",
+      "evidence": "python-tests.log",
+      "source": "tests/test_catalogue.py"
+    }
+  ],
+  "pythonFailureDetails": [
+    "test_auto_renderer_does_not_launch_a_process_for_current_evidence (test_artifact_identity.ArtifactIdentityTests.test_auto_renderer_does_not_launch_a_process_for_current_evidence)",
+    "test_draft_plates_are_marked_and_coverage_report_is_honest (test_catalogue.CatalogueBuildTests.test_draft_plates_are_marked_and_coverage_report_is_honest)",
+    "test_every_master_uses_the_plan_footer_and_unitless_main_dimensions (test_catalogue.CatalogueBuildTests.test_every_master_uses_the_plan_footer_and_unitless_main_dimensions)",
+    "test_every_measured_cad_plate_has_projected_dimensions (test_catalogue.CatalogueBuildTests.test_every_measured_cad_plate_has_projected_dimensions)",
+    "test_every_measured_render_has_a_nonempty_transparent_silhouette_mask (test_catalogue.CatalogueBuildTests.test_every_measured_render_has_a_nonempty_transparent_silhouette_mask)",
+    "test_imported_visual_families_get_distinct_schematic_primitives (test_catalogue.CatalogueBuildTests.test_imported_visual_families_get_distinct_schematic_primitives)",
+    "test_measured_plates_embed_compact_webp_and_offline_cache_stays_with_plates (test_catalogue.CatalogueBuildTests.test_measured_plates_embed_compact_webp_and_offline_cache_stays_with_plates)",
+    "test_every_currently_published_variant_exports_closed_mesh (test_geometry_pipeline.GeometryPipelineTests.test_every_currently_published_variant_exports_closed_mesh)",
+    "test_full_geometry_rebuild_retains_only_compatible_render_evidence (test_geometry_pipeline.GeometryPipelineTests.test_full_geometry_rebuild_retains_only_compatible_render_evidence)",
+    "test_fastener_drive_catalogue_exports_have_measured_cavities (test_helical_threads.HelicalThreadTests.test_fastener_drive_catalogue_exports_have_measured_cavities) (name='tamper-resistant-hexalobular')",
+    "test_fastener_drive_recesses_are_distinct_dimensioned_single_solids (test_helical_threads.HelicalThreadTests.test_fastener_drive_recesses_are_distinct_dimensioned_single_solids) (name='tamper-resistant-hexalobular')",
+    "test_fastener_drive_recesses_are_distinct_dimensioned_single_solids (test_helical_threads.HelicalThreadTests.test_fastener_drive_recesses_are_distinct_dimensioned_single_solids)",
+    "test_dense_thread_sections_are_simplified_for_compact_plate_vectors (test_section_views.SectionViewTests.test_dense_thread_sections_are_simplified_for_compact_plate_vectors)"
+  ],
+  "limits": [
+    "Default artifact integrity is not proof of every vocabulary feature or all parameter combinations.",
+    "The existing all-family regeneration test stops at a misclassified planar surface. The independent audit covers all delivered default artifacts but not exhaustive new-family min/default/max behavior.",
+    "1,153 imported terms still require human terminology/dimension/illustration review.",
+    "No physical printing, slicing qualification or optional AI/cloud services were tested; this is an illustrative local dictionary."
+  ]
+}

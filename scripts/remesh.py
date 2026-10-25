@@ -59,7 +59,7 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__
     )
-    parser.add_argument("input", help="Path to input 3D model (.stl, .obj, .ply, .blend)")
+    parser.add_argument("input", nargs="?", help="Path to input 3D model (.stl, .obj, .ply, .blend)")
     parser.add_argument("--out", default=None, help="Path to output 3D model (default: <stem>_<mode>.<ext>)")
     parser.add_argument("--mode", choices=["organic", "hardsurface", "loopdrop", "clean"], default="organic",
                         help="Remesh mode (default: organic)")
@@ -86,20 +86,10 @@ def main():
     parser.add_argument("--json", default=None, help="Save execution summary to JSON file")
     parser.add_argument("--quiet", action="store_true", help="Suppress Blender console stream")
     parser.add_argument("--blender", default=None, help="Path to Blender binary")
+    parser.add_argument("--check", action="store_true",
+                        help="Check whether the selected Blender can load Smart Remesh and exit")
 
     args = parser.parse_args()
-
-    input_path = os.path.abspath(args.input)
-    if not os.path.isfile(input_path):
-        print(f"Error: Input file does not exist: {input_path}", file=sys.stderr)
-        sys.exit(1)
-
-    # Determine default output
-    if args.out:
-        out_path = os.path.abspath(args.out)
-    else:
-        p = Path(input_path)
-        out_path = str(p.parent / f"{p.stem}_{args.mode}{p.suffix}")
 
     blender_bin = args.blender or find_blender()
     if not blender_bin:
@@ -112,6 +102,37 @@ def main():
     if not ops_script.is_file():
         print(f"Error: Ops script not found at {ops_script}", file=sys.stderr)
         sys.exit(1)
+
+    if args.check:
+        probe = subprocess.run(
+            [blender_bin, "--background", "--python-exit-code", "1", "--python", str(ops_script), "--", "--probe-extension"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        probe_result = None
+        for line in probe.stdout.splitlines():
+            if line.startswith("__SMART_REMESH_PROBE__="):
+                probe_result = json.loads(line.split("=", 1)[1])
+                break
+        if not probe_result:
+            print("Smart Remesh probe did not return a status.", file=sys.stderr)
+            print((probe.stderr or probe.stdout).strip(), file=sys.stderr)
+            sys.exit(probe.returncode or 1)
+        print(json.dumps(probe_result, sort_keys=True))
+        sys.exit(0 if probe_result["available"] else 2)
+
+    if not args.input:
+        parser.error("input is required unless --check is used")
+    input_path = os.path.abspath(args.input)
+    if not os.path.isfile(input_path):
+        print(f"Error: Input file does not exist: {input_path}", file=sys.stderr)
+        sys.exit(1)
+
+    # Determine default output
+    if args.out:
+        out_path = os.path.abspath(args.out)
+    else:
+        p = Path(input_path)
+        out_path = str(p.parent / f"{p.stem}_{args.mode}{p.suffix}")
 
     # Build Blender command
     cmd = [

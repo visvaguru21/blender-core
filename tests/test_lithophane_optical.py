@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageCms, ImageOps
 
 from blender_core.lithophane import (
     FilamentProfile,
@@ -85,10 +85,62 @@ class TestLithophaneOptical(unittest.TestCase):
         )
         self.assertEqual(rgb.shape, (41, 41, 3))
         self.assertEqual(metadata["source_size_px"], [40, 80])
+        self.assertAlmostEqual(metadata["source_pixels_per_mm"], 2.0)
+        self.assertAlmostEqual(metadata["source_upsample_ratio"], 0.5)
         # Portrait remains narrow with white side padding; it is not widened.
         self.assertTrue(np.all(rgb[20, 0] > 0.99))
         self.assertGreater(rgb[20, 20, 0], 0.99)
         self.assertLess(rgb[20, 20, 1], 0.01)
+
+    def test_icc_tagged_png_preserves_alpha_before_white_composite(self):
+        image = Image.new("RGBA", (2, 2), (0, 0, 0, 0))
+        image.putpixel((0, 0), (255, 0, 0, 255))
+        path = self.tmp_path / "profiled-alpha.png"
+        profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
+        image.save(path, icc_profile=profile.tobytes())
+
+        rgb, _lum, metadata = load_and_resample_image(
+            path, 10.0, 10.0, 10.0, return_metadata=True,
+        )
+        self.assertTrue(metadata["icc_applied"])
+        self.assertTrue(np.all(rgb[-1, -1] > 0.99))
+        self.assertGreater(rgb[0, 0, 0], 0.99)
+        self.assertLess(rgb[0, 0, 1], 0.01)
+
+    def test_exif_orientation_is_applied_once(self):
+        source = Image.fromarray(np.array([
+            [0, 30], [90, 120], [180, 255],
+        ], dtype=np.uint8), mode="L")
+        exif = Image.Exif()
+        exif[274] = 6
+        path = self.tmp_path / "oriented.png"
+        source.save(path, exif=exif)
+        _rgb, luminance, metadata = load_and_resample_image(
+            path, 20.0, 10.0, 10.0, aspect_mode="crop", return_metadata=True,
+        )
+        self.assertEqual(metadata["source_size_px"], [2, 3])
+        self.assertEqual(metadata["oriented_size_px"], [3, 2])
+        self.assertEqual(metadata["exif_orientation"], 6)
+        with Image.open(path) as original:
+            expected = np.asarray(ImageOps.exif_transpose(original).resize((3, 2), Image.Resampling.LANCZOS))
+        # The oriented asymmetric pattern keeps its bright corner in the
+        # expected position after exactly one transpose.
+        self.assertEqual(int(np.unravel_index(np.argmax(luminance), luminance.shape)[1]), int(np.unravel_index(np.argmax(expected), expected.shape)[1]))
+
+    def test_rotation_then_mirror_matches_recorded_transform(self):
+        pixels = np.array([
+            [[255, 0, 0], [0, 255, 0]],
+            [[0, 0, 255], [255, 255, 255]],
+        ], dtype=np.uint8)
+        path = self.tmp_path / "asymmetric.png"
+        Image.fromarray(pixels, mode="RGB").save(path)
+        rgb, _lum, metadata = load_and_resample_image(
+            path, 10.0, 10.0, 10.0,
+            rotation_deg=90, mirror_horizontal=True, return_metadata=True,
+        )
+        np.testing.assert_allclose(rgb, np.fliplr(np.rot90(pixels, -1)) / 255.0)
+        self.assertEqual(metadata["rotation_deg"], 90)
+        self.assertTrue(metadata["mirror_horizontal"])
 
     def test_richardson_lucy_deconvolution(self):
         # Create a step edge

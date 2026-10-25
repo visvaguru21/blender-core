@@ -1,0 +1,102 @@
+[
+  {
+    "route": "home",
+    "viewport": 320,
+    "documentWidth": 320
+  },
+  {
+    "route": "c/locking",
+    "viewport": 320,
+    "documentWidth": 320
+  },
+  {
+    "route": "i/cotter-pin",
+    "viewport": 320,
+    "documentWidth": 320
+  },
+  {
+    "route": "review",
+    "viewport": 320,
+    "documentWidth": 320
+  },
+  {
+    "route": "home",
+    "viewport": 390,
+    "documentWidth": 390
+  },
+  {
+    "route": "c/locking",
+    "viewport": 390,
+    "documentWidth": 390
+  },
+  {
+    "route": "i/cotter-pin",
+    "viewport": 390,
+    "documentWidth": 390
+  },
+  {
+    "route": "review",
+    "viewport": 390,
+    "documentWidth": 390
+  },
+  {
+    "route": "home",
+    "viewport": 768,
+    "documentWidth": 768
+  },
+  {
+    "route": "c/locking",
+    "viewport": 768,
+    "documentWidth": 768
+  },
+  {
+    "route": "i/cotter-pin",
+    "viewport": 768,
+    "documentWidth": 768
+  },
+  {
+    "route": "review",
+    "viewport": 768,
+    "documentWidth": 768
+  },
+  {
+    "route": "home",
+    "viewport": 1024,
+    "documentWidth": 1024
+  },
+  {
+    "route": "c/locking",
+    "viewport": 1024,
+    "documentWidth": 1024
+  },
+  {
+    "route": "i/cotter-pin",
+    "viewport": 1024,
+    "documentWidth": 1024
+  },
+  {
+    "route": "review",
+    "viewport": 1024,
+    "documentWidth": 1024
+  },
+  {
+    "route": "home",
+    "viewport": 1440,
+    "documentWidth": 1440
+  },
+  {
+    "route": "c/locking",
+    "viewport": 1440,
+    "documentWidth": 1440
+  },
+  {
+    "route": "i/cotter-pin",
+    "viewport": 1440,
+    "documentWidth": 1440
+  },
+  {
+    "route": "review",
+    "viewport": 1440,
+    "documentWidth": 1440
+  }
+]

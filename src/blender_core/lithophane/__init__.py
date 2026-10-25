@@ -27,6 +27,7 @@ from .mesh_engine import (
     generate_curved_arc_mesh,
     generate_cylinder_mesh,
     generate_flat_mesh,
+    generate_circular_flat_mesh,
     generate_globe_mesh,
     generate_lithophane_mesh,
 )
@@ -36,7 +37,7 @@ from .calibration import (
     generate_step_wedge_card,
     solve_extinction_coefficient,
 )
-from .qa import audit_mesh, audit_stl
+from .qa import audit_mesh, audit_stl, audit_3mf
 from .presets import get_preset_catalog, get_selectable_preset
 
 try:
@@ -71,6 +72,7 @@ __all__ = [
     "decompose_cmykw_layers",
     "generate_lithophane_mesh",
     "generate_flat_mesh",
+    "generate_circular_flat_mesh",
     "generate_curved_arc_mesh",
     "generate_cylinder_mesh",
     "generate_globe_mesh",
@@ -81,6 +83,7 @@ __all__ = [
     "export_calibration_card_stl",
     "audit_mesh",
     "audit_stl",
+    "audit_3mf",
     "get_preset_catalog",
     "get_selectable_preset",
     "build_lithophane_in_blender",

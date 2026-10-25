@@ -1,0 +1,43 @@
+{
+  "id": "tamper-resistant-hexalobular",
+  "sampleDimensions": [
+    {
+      "label": "Head diameter",
+      "value": 10,
+      "unit": "mm"
+    },
+    {
+      "label": "Head height",
+      "value": 4,
+      "unit": "mm"
+    },
+    {
+      "label": "Recess depth",
+      "value": 2,
+      "unit": "mm"
+    },
+    {
+      "label": "Drive diameter",
+      "value": 5,
+      "unit": "mm"
+    },
+    {
+      "label": "Post diameter",
+      "value": 1.5,
+      "unit": "mm"
+    }
+  ],
+  "actualBoundsMm": [
+    10.0,
+    10.0,
+    4.0
+  ],
+  "expectedBoundsMm": [
+    10.0,
+    10.0,
+    4.0
+  ],
+  "centerPostPresent": true,
+  "DriveCavityPresent": true,
+  "status": "PASS"
+}

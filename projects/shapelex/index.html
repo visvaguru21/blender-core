@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base href="/" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="description" content="A visual, tool-neutral dictionary of 3D shapes and design features." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css?v=43" />
+    <title>ShapeLex — visual vocabulary for 3D</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to catalogue</a>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#all"><span class="brand-mark" aria-hidden="true">S</span><span>shape<span class="brand-accent">lex</span></span></a>
+        <div class="topbar-note"><span class="live-dot"></span><span>Loading catalogue…</span><span class="topbar-divider">·</span><span>Works offline</span></div>
+        <div class="topbar-actions"><button id="theme-button" class="quiet-button" type="button" aria-pressed="false">◐ <span>Dark mode</span></button><button id="offline-button" class="quiet-button" type="button" title="Save every plate for offline use">↓ <span>Save offline</span></button></div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar" aria-label="Catalogue navigation">
+          <div class="sidebar-label">LIBRARY</div>
+          <nav class="primary-nav" aria-label="Views">
+            <button class="nav-item is-active" data-view="all"><span class="nav-icon">▦</span> All terms <span class="nav-count" id="all-count">60</span></button>
+            <button class="nav-item" data-view="az"><span class="nav-icon">A</span> A–Z index</button>
+            <button class="nav-item" data-view="favorites"><span class="nav-icon">♡</span> Favorites <span class="nav-count" id="favorite-count">0</span></button>
+            <button class="nav-item" data-view="compare"><span class="nav-icon">⇄</span> Compare</button>
+            <button class="nav-item" data-view="review" id="review-nav" hidden><span class="nav-icon">✓</span> Review drafts</button>
+          </nav>
+          <div class="sidebar-rule"></div>
+          <div class="sidebar-label category-heading">CATEGORIES <span id="category-count"></span></div>
+          <nav id="category-nav" class="category-nav" aria-label="Categories"></nav>
+          <div class="sidebar-foot"><span class="foot-icon" aria-hidden="true">✳</span><span>One clear name.<br />One useful picture.</span></div>
+        </aside>
+
+        <main id="main-content" class="content" tabindex="-1">
+          <section class="hero">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> THE VISUAL 3D DICTIONARY</div>
+              <h1>Find the word<br />for <em>that shape.</em></h1>
+              <p>Browse familiar forms, edges and features. Find the standard name, see it in context, and copy it.</p>
+            </div>
+            <div class="hero-stamp" aria-hidden="true"><span>FORM</span><span class="stamp-glyph">◒</span><span>FUNCTION</span></div>
+          </section>
+
+          <section class="toolbar" aria-label="Search and filter">
+            <label class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Try “basil”, “press pull” or a shape name…”" aria-label="Search names, aliases, and misspellings" /><kbd aria-hidden="true">/</kbd><button id="clear-search" class="clear-search" type="button" aria-label="Clear search" hidden>×</button></label>
+            <div class="toolbar-end"><span class="result-count" id="result-count" aria-live="polite"></span><div class="sort-control"><span>Sort</span><select id="sort" aria-label="Sort terms"><option value="featured">Featured</option><option value="az">A to Z</option><option value="code">Catalogue code</option></select></div><div class="sort-control"><label for="card-size">Cards</label><select id="card-size" aria-label="Card size"><option value="m">Medium</option><option value="s">Small</option><option value="l">Large</option></select></div></div>
+          </section>
+
+          <div id="active-filter" class="active-filter" hidden></div>
+          <section class="results-heading"><div><div class="section-kicker" id="view-kicker">THE STARTING SET</div><h2 id="view-title">Explore the vocabulary</h2></div><span id="view-note" class="view-note">Select a card to see its catalogue plate</span></section>
+          <section id="locking-controls" class="locking-controls" aria-label="Locking mechanism families" hidden></section>
+          <section id="category-tiles" class="category-tiles" aria-label="Browse by category" hidden></section>
+          <section id="recent-strip" class="recent-strip" aria-label="Recently viewed terms" hidden></section>
+          <div id="empty-state" class="empty-state" hidden><span>⌕</span><h3>No exact match yet</h3><p>Try a shorter spelling, an alias, or browse a category.</p><button id="reset-filters" type="button" class="text-button">Show all terms</button></div>
+          <section id="catalogue-grid" class="catalogue-grid" aria-label="Catalogue entries"></section>
+          <section id="route-panel" class="route-panel" hidden></section>
+          <footer class="content-foot"><span>SHAPELEX <span id="footer-year"></span></span><span>Illustrative dimensions · millimetres unless marked</span><span>TOOL-NEUTRAL VOCABULARY</span></footer>
+        </main>
+      </div>
+    </div>
+
+    <dialog id="entry-dialog" class="entry-dialog" aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="Close details">×</button><div id="dialog-content"></div></dialog>
+    <dialog id="command-dialog" class="command-dialog" aria-label="Search catalogue"><label for="command-search">Search the catalogue <kbd>Enter copies · Shift+Enter opens details</kbd></label><input id="command-search" type="search" autocomplete="off" placeholder="Type a name, alias, or misspelling" /><div id="command-results" role="listbox"></div><button type="button" class="dialog-close command-close" aria-label="Close search">×</button></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js?v=43"></script>
+  </body>
+</html>

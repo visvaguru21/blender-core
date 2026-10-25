@@ -22,6 +22,7 @@ except ImportError:
     fftconvolve = None
 
 from .filament_db import get_filament_profile
+from .calibration import map_luminance_with_calibration
 from .spec import AspectMode, FilamentProfile, LithophaneSpec
 
 
@@ -32,6 +33,9 @@ def load_and_resample_image(
     pitch_mm: float,
     aspect_mode: Union[AspectMode, str] = AspectMode.PRESERVE,
     return_metadata: bool = False,
+    *,
+    rotation_deg: int = 0,
+    mirror_horizontal: bool = False,
 ) -> Union[Tuple[np.ndarray, np.ndarray], Tuple[np.ndarray, np.ndarray, Dict[str, Any]]]:
     """
     Load image, composite RGBA onto white, resample to physical pixel pitch,
@@ -62,9 +66,17 @@ def load_and_resample_image(
         if icc_bytes and ImageCms is not None:
             try:
                 import io
+                # Color conversion operates on RGB. Keep transparency separate so
+                # an ICC-tagged PNG is composited just like an untagged PNG.
+                alpha = img.getchannel("A") if "A" in img.getbands() else None
                 source_profile = ImageCms.ImageCmsProfile(io.BytesIO(icc_bytes))
                 target_profile = ImageCms.createProfile("sRGB")
-                img = ImageCms.profileToProfile(img.convert("RGB"), source_profile, target_profile, outputMode="RGB")
+                converted = ImageCms.profileToProfile(
+                    img.convert("RGB"), source_profile, target_profile, outputMode="RGB"
+                )
+                if alpha is not None:
+                    converted.putalpha(alpha)
+                img = converted
                 icc_applied = True
             except Exception as exc:
                 icc_warning = f"ICC conversion failed; assumed sRGB ({type(exc).__name__})"
@@ -73,6 +85,20 @@ def load_and_resample_image(
         # Composite onto solid white background
         background = Image.new("RGBA", img.size, (255, 255, 255, 255))
         composite = Image.alpha_composite(background, img).convert("RGB")
+        if rotation_deg not in (0, 90, 180, 270):
+            raise ValueError("rotation_deg must be 0, 90, 180, or 270 clockwise")
+        if not isinstance(mirror_horizontal, bool):
+            raise TypeError("mirror_horizontal must be true or false")
+        if rotation_deg:
+            composite = composite.rotate(-rotation_deg, expand=True)
+        if mirror_horizontal:
+            composite = ImageOps.mirror(composite)
+        transformed_size = composite.size
+        width_scale = target_width_mm / transformed_size[0]
+        height_scale = target_height_mm / transformed_size[1]
+        image_scale_mm_per_px = max(width_scale, height_scale) if mode == AspectMode.CROP else min(width_scale, height_scale)
+        source_pixels_per_mm = 1.0 / image_scale_mm_per_px
+        mesh_samples_per_mm = 1.0 / pitch_mm
 
         cols = max(2, int(math.ceil(target_width_mm / pitch_mm)) + 1)
         rows = max(2, int(math.ceil(target_height_mm / pitch_mm)) + 1)
@@ -109,7 +135,10 @@ def load_and_resample_image(
         "source_format": source_format,
         "source_size_px": list(source_size),
         "oriented_size_px": list(oriented_size),
+        "transformed_size_px": list(transformed_size),
         "exif_orientation": exif_orientation,
+        "rotation_deg": rotation_deg,
+        "mirror_horizontal": mirror_horizontal,
         "icc_applied": icc_applied,
         "icc_warning": icc_warning,
         "aspect_mode": mode.value,
@@ -118,6 +147,9 @@ def load_and_resample_image(
             float(target_width_mm) / max(1, cols - 1),
             float(target_height_mm) / max(1, rows - 1),
         ],
+        "source_pixels_per_mm": source_pixels_per_mm,
+        "mesh_samples_per_mm": mesh_samples_per_mm,
+        "source_upsample_ratio": mesh_samples_per_mm / source_pixels_per_mm,
     }
     return rgb, luminance, metadata
 
@@ -213,6 +245,15 @@ def apply_beer_lambert_mapping(
     return np.clip(thickness, t_min, t_max).astype(np.float32)
 
 
+def apply_tone_controls(luminance: np.ndarray, spec: LithophaneSpec) -> np.ndarray:
+    """Reversible linear-light tone controls; increasing gamma darkens midtones."""
+    exposed = np.clip(luminance * (2.0 ** spec.exposure_ev), 0.0, 1.0)
+    normalized = np.clip(
+        (exposed - spec.black_point) / (spec.white_point - spec.black_point), 0.0, 1.0,
+    )
+    return np.power(normalized, spec.tone_gamma).astype(np.float32)
+
+
 def apply_thickness_error_diffusion(
     continuous_thickness: np.ndarray,
     layer_height: float,
@@ -255,6 +296,7 @@ def process_image_to_thickness(
     spec: LithophaneSpec,
     filament: Optional[FilamentProfile] = None,
     return_metadata: bool = False,
+    return_luminance: bool = False,
 ) -> Union[Tuple[np.ndarray, np.ndarray], Tuple[np.ndarray, np.ndarray, Dict[str, Any]]]:
     """
     Executes full optical DSP pipeline from source image to continuous/dithered thickness grid.
@@ -272,6 +314,8 @@ def process_image_to_thickness(
         target_height_mm=spec.height_mm,
         pitch_mm=spec.pitch_mm,
         aspect_mode=spec.aspect_mode,
+        rotation_deg=spec.rotation_deg,
+        mirror_horizontal=spec.mirror_horizontal,
         return_metadata=return_metadata,
     )
     if return_metadata:
@@ -279,7 +323,7 @@ def process_image_to_thickness(
     else:
         rgb, luminance = loaded
 
-    processed_lum = luminance
+    processed_lum = apply_tone_controls(luminance, spec)
     if spec.enable_deconvolution:
         sigma_px = max(0.5, spec.psf_sigma_mm / spec.pitch_mm)
         processed_lum = richardson_lucy_deconvolution(
@@ -288,13 +332,19 @@ def process_image_to_thickness(
             iterations=spec.rl_iterations,
         )
 
-    thickness = apply_beer_lambert_mapping(
-        luminance=processed_lum,
-        mu=filament.extinction_coeff_mu,
-        t_min=spec.min_thickness_mm,
-        t_max=spec.max_thickness_mm,
-        gamma=spec.optical_gamma,
-    )
+    if spec.calibration_profile is None:
+        thickness = apply_beer_lambert_mapping(
+            luminance=processed_lum,
+            mu=filament.extinction_coeff_mu,
+            t_min=spec.min_thickness_mm,
+            t_max=spec.max_thickness_mm,
+            gamma=spec.optical_gamma,
+        )
+    else:
+        thickness = map_luminance_with_calibration(
+            processed_lum, spec.calibration_profile,
+            spec.min_thickness_mm, spec.max_thickness_mm, spec.optical_gamma,
+        )
 
     if spec.enable_dithering:
         thickness = apply_thickness_error_diffusion(
@@ -310,5 +360,12 @@ def process_image_to_thickness(
             "deconvolution": bool(spec.enable_deconvolution),
             "dithering": bool(spec.enable_dithering),
         }
+        metadata["optical_mapping"] = "measured_lut" if spec.calibration_profile else "generic_beer_lambert"
+        metadata["tone_controls"] = {
+            "exposure_ev": spec.exposure_ev, "black_point": spec.black_point,
+            "white_point": spec.white_point, "tone_gamma": spec.tone_gamma,
+        }
+        if return_luminance:
+            return thickness, rgb, metadata, processed_lum
         return thickness, rgb, metadata
     return thickness, rgb

@@ -23,6 +23,7 @@ def helper(name, *args):
 
 
 def main():
+    print("BLENDER_WORKFLOW_STAGE=scene_setup", flush=True)
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 0.001
@@ -38,6 +39,7 @@ def main():
     modifier.relative_offset_displace = (1.5, 0, 0)
     bpy.context.view_layer.update()
 
+    print("BLENDER_WORKFLOW_STAGE=audit", flush=True)
     helper("audit_scene.py", "--collection", "Task", "--output", OUT / "audit.json")
     report = json.loads((OUT / "audit.json").read_text())
     audited = report["scene_objects_audited"][0]
@@ -68,6 +70,7 @@ def main():
     else:
         raise AssertionError("Open mesh incorrectly passed audit")
 
+    print("BLENDER_WORKFLOW_STAGE=checkpoint", flush=True)
     original = OUT / "original.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(original))
     original_bytes = original.read_bytes()
@@ -76,6 +79,7 @@ def main():
     assert len(list((OUT / "checkpoints").glob("*.blend"))) == 2
     assert bpy.data.filepath == str(original) and original.read_bytes() == original_bytes
 
+    print("BLENDER_WORKFLOW_STAGE=export_import", flush=True)
     for obj in bpy.context.selected_objects:
         obj.select_set(False)
     cube.select_set(True)
@@ -106,6 +110,7 @@ def main():
         raise AssertionError("Unsupported import did not fail")
     assert bpy.data.collections.get("Invalid") is None
 
+    print("BLENDER_WORKFLOW_STAGE=render", flush=True)
     state = (scene.camera, scene.render.engine, scene.render.filepath,
              scene.render.resolution_x, scene.render.resolution_y)
     counts = tuple(len(items) for items in (bpy.data.objects, bpy.data.meshes,

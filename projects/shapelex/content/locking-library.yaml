@@ -1,0 +1,1030 @@
+scope: Broad engineering vocabulary, not an exhaustive list of proprietary mechanisms. Schematic references, not
+  manufacturing designs.
+groups:
+- id: snap
+  name: Snap fits
+  principle: Elastic deflection lets a hook pass a keeper and recover behind it.
+  note: Reusable when release access is provided; fatigue depends on material and strain.
+  references:
+  - https://ultrasimweb.basf.com/snapfit/blog/introduction/
+  existing:
+  - snap-fit
+  - cantilever-snap-fit
+  - annular-snap-fit
+  - torsional-snap-fit
+  - u-shaped-snap-fit
+  - snap-fit-lid
+  - snap-undercut
+- id: bayonet
+  name: Twist & bayonet locks
+  principle: Lugs enter slots and rotate behind shoulders; ramps may apply preload.
+  note: Release requires the specified rotation, sometimes after an axial push.
+  references:
+  - https://us.dirak.com/sample-case/quarter-turns/
+  existing:
+  - bayonet-mount
+- id: draw
+  name: Draw & toggle latches
+  principle: A link, hook or bail draws a closure against a keeper, often past dead centre.
+  note: Load and gasket compression are specific to the chosen hardware.
+  references:
+  - https://southco.com/latches/draw-latches
+  existing:
+  - latch
+- id: cam
+  name: Cam & compression latches
+  principle: Rotation moves a cam behind a keeper; compression types add axial draw.
+  note: A cam latch retains a panel; key control is an additional feature.
+  references:
+  - https://southco.com/en_us_int/latches/cam-latches/adjustable-grip-cam-latches/01-flush-cup-cam-latches
+  existing:
+  - cam-lock
+- id: rotary
+  name: Rotary & push latches
+  principle: A striker is captured by a claw, hook or plunger controlled by a release element.
+  note: Push-to-close describes engagement; the release mechanism must be specified separately.
+  references:
+  - https://southco.com/en_us_int/latches/rotary-latch-systems
+  existing: []
+- id: bolt
+  name: Bolts & locking pins
+  principle: A rigid bolt, pin or projecting ball obstructs withdrawal or motion.
+  note: The pin and receiving feature must both be sized for the actual load.
+  references:
+  - https://www.jwwinco.com/en-us/products/product-families
+  existing:
+  - cotter-pin
+  - hitch-pin
+- id: clip
+  name: Clips & retaining rings
+  principle: A clip or ring occupies a groove, shoulder or edge to obstruct separation.
+  note: Some clips deform during removal and must be replaced.
+  references:
+  - https://www.rotorclip.com/retaining-rings/
+  existing:
+  - external-retaining-ring
+  - internal-retaining-ring
+  - e-clip
+  - push-on-clip
+  - spring-clip
+  - din-rail-clip
+- id: ratchet
+  name: Ratchets & one-way locks
+  principle: A pawl or wedging element allows motion in one direction and restrains reverse motion.
+  note: A ratchet position is discrete; a friction wedge may hold continuously.
+  references:
+  - https://www.stieberclutch.com/technical/function-principle
+  existing: []
+- id: clamp
+  name: Friction, wedge & clamp locks
+  principle: Preload creates friction or a wedge action that restrains relative movement.
+  note: Holding depends on preload, friction, geometry and surface condition.
+  references:
+  - https://www.destaco.com/clamping/manual-clamping/hold-down-clamps/hold-down-clamps-202
+  existing: []
+- id: fastener
+  name: Thread locking & captive fasteners
+  principle: A prevailing torque, opposing preload or positive stop resists thread loosening or loss.
+  note: Captive retention and resistance to unscrewing are different functions.
+  references:
+  - https://www.nord-lock.com/nord-lock/technology/
+  existing:
+  - nylon-insert-lock-nut
+  - castle-nut
+  - jam-nut
+  - split-lock-washer
+  - tooth-lock-washer
+  - threaded-joint
+  - nut-trap
+  - captive-nut-pocket
+- id: buckle
+  name: Buckles, straps & tether locks
+  principle: A latch, friction path or lever retains a strap, belt or tether.
+  note: Illustrations describe closure topology, not a certified restraint.
+  references:
+  - https://na.itwnexus.com/products/categories/plastic-buckles/side-release-buckles
+  - https://na.itwnexus.com/content/ladderloc-0
+  existing: []
+- id: coupling
+  name: Quick-release coupling locks
+  principle: Balls, cams, sleeves or keys retain mating connector bodies.
+  note: Fluid sealing, pressure capability and electrical compatibility require separate specifications.
+  references:
+  - https://dixonvalve.com/en/news-and-events/news/look-dixonr-cam-and-groove-couplings
+  existing: []
+- id: catch
+  name: Catches & detents
+  principle: A spring, friction or magnetic force holds a closure or selected position.
+  note: A catch may provide retention without access security.
+  references:
+  - https://shop.southco.com/en_us/latches/push-to-close-latches
+  existing:
+  - catch
+  - detent
+  - magnetic-joint
+- id: security
+  name: Keyed & combination locks
+  principle: A credential-controlled mechanism permits an actuator to withdraw or rotate a locking element.
+  note: Mechanism sketches do not establish security ratings or resistance to attack.
+  references:
+  - https://www.assaabloy.com/us/en/solutions/products/cylinders-locks-and-keys
+  - https://www.abloy.com/gb/en/product-solutions/mechanisms
+  existing: []
+- id: electronic
+  name: Electronic & magnetic locks
+  principle: An electrical actuator, magnetic field or electronically authorised clutch controls release.
+  note: Power-loss behaviour is a product choice and must be specified explicitly.
+  references:
+  - https://www.assaabloy.com/uk/en/solutions/products/digital-access-solutions/electronic-access-and-locking/electromagnetic-locks/electromagnetic-locks
+  existing: []
+- id: position
+  name: Position & motion locks
+  principle: A tooth, pin, clamp or brake holds a selected translation or rotation.
+  note: Holding a position is distinct from locking access to a closure.
+  references:
+  - https://www.voith.com/corp-en/products-services/connection-components-couplings/hirth-serrations/our-product-portfolio.html
+  existing:
+  - interlocking-tabs
+- id: clasp
+  name: Clasps & small closures
+  principle: A small hook, tongue, link or magnetic interface retains a wearable or accessory closure.
+  note: Clasp geometry and release access must suit the wearer and application.
+  references: []
+  existing:
+  - lobster-clasp
+  - toggle-clasp
+- id: tamper
+  name: Seals & permanent locks
+  principle: An irreversible retainer or breakable witness prevents reuse or reveals opening.
+  note: Removal is destructive by design; tamper indication is different from access security.
+  references: []
+  existing: []
+entries:
+- name: Double cantilever snap fit
+  group: snap
+  definition: Two opposing flexible arms engage separate keeper edges.
+  release: Squeeze both arms inward.
+  recipe: snap-double
+  feature: Opposed hooks
+- name: L-shaped snap fit
+  group: snap
+  definition: A bent cantilever provides a compliant hook within a short enclosure envelope.
+  release: Deflect the bent arm away from the keeper.
+  recipe: snap-l
+  feature: Bent beam
+- name: S-shaped snap fit
+  group: snap
+  definition: A folded flexible beam lengthens the compliant path supporting a retaining hook.
+  release: Press the hook clear of its keeper.
+  recipe: snap-s
+  feature: Folded beam
+- name: Ball-and-socket snap fit
+  group: snap
+  definition: An elastic socket expands over a ball and recovers around its neck.
+  release: Pull apart within the socket's intended elastic range.
+  recipe: ball-socket
+  feature: Socket lip
+- name: Bead-and-groove snap fit
+  group: snap
+  definition: A bead passes a compliant lip and seats in a matching groove.
+  release: Peel or expand the lip to clear the bead.
+  recipe: bead
+  feature: Bead and groove
+- name: Segmented annular snap fit
+  group: snap
+  definition: Slotted fingers form a compliant ring that catches behind a circular shoulder.
+  release: Compress or expand the slotted fingers.
+  recipe: snap-ring
+  feature: Slotted fingers
+- name: Snap hook
+  group: snap
+  definition: A flexible hooked tab deflects during insertion and recovers behind a retaining edge.
+  release: Deflect the tab until the hook clears.
+  recipe: snap
+  feature: Hook undercut
+- name: Snap tongue
+  group: snap
+  definition: A projecting flexible tongue carries a retaining feature into a mating opening.
+  release: Bend the tongue clear of the mating edge.
+  recipe: snap
+  feature: Tongue and window
+- name: Snap barb
+  group: snap
+  definition: An angled retaining tooth passes an opening and resists withdrawal behind its edge.
+  release: Provide access to deflect the barb; some designs are permanent.
+  recipe: barb
+  feature: Withdrawal shoulder
+- name: Living-hinge latch
+  group: snap
+  definition: A thin flexible hinge lets a latch flap swing over a keeper.
+  release: Lift the flap and disengage its hook.
+  recipe: hinge-latch
+  feature: Integral hinge
+- name: Squeeze-release latch
+  group: snap
+  definition: Opposing flexible arms release their hooks when pressed toward each other.
+  release: Squeeze the release tabs and separate the parts.
+  recipe: snap-double
+  feature: Release tabs
+- name: Push-to-release snap latch
+  group: snap
+  definition: Pressing an accessible flexible tab disengages a captured hook.
+  release: Press the release tab, then withdraw the part.
+  recipe: snap
+  feature: Accessible release tab
+- name: Quarter-turn fastener
+  group: bayonet
+  definition: A stud engages a receptacle and secures a panel through approximately a quarter turn.
+  release: Rotate the stud back to its release position.
+  recipe: quarter
+  feature: Captive stud
+  hiddenAliases:
+  - quarter turn panel fastener
+- name: Bayonet coupling
+  group: bayonet
+  definition: Lugs enter axial slots and rotate into transverse tracks to retain mating bodies.
+  release: Rotate to align the lugs with the entry slots, then pull apart.
+  recipe: bayonet
+  feature: Lug and track
+  hiddenAliases:
+  - bayonet twist coupling
+- name: J-slot lock
+  group: bayonet
+  definition: A pin follows a J-shaped track into a hooked seat that resists axial withdrawal.
+  release: Push out of the seat, rotate to the entry track and withdraw.
+  recipe: j-slot
+  feature: Hooked end seat
+- name: Helical-ramp twist lock
+  group: bayonet
+  definition: A rotating lug follows a ramp that draws two parts together.
+  release: Reverse rotation until the lug reaches the entry opening.
+  recipe: ramp
+  feature: Inclined track
+- name: Push-and-turn lock
+  group: bayonet
+  definition: Axial movement permits rotation past an interlock before the lock can release.
+  release: Push axially while turning to the release position.
+  recipe: push-turn
+  feature: Axial interlock
+- name: Detented bayonet lock
+  group: bayonet
+  definition: A spring detent holds a bayonet connection at its locked rotational position.
+  release: Overcome or retract the detent, reverse rotation and withdraw.
+  recipe: bayonet-detent
+  feature: Position detent
+- name: Breech lock
+  group: bayonet
+  definition: Interrupted circumferential sectors overlap after a short rotation to retain mating parts.
+  release: Rotate until the sectors align with the gaps and separate.
+  recipe: breech
+  feature: Interrupted sectors
+- name: Interrupted-thread lock
+  group: bayonet
+  definition: Separated thread sectors engage after insertion and partial rotation.
+  release: Rotate until the thread sectors reach the mating gaps.
+  recipe: interrupted
+  feature: Thread sectors
+- name: Twist-lock container latch
+  group: bayonet
+  definition: A rotating head passes through an opening and turns behind it to retain a container fitting.
+  release: Rotate the head to align with the opening.
+  recipe: twist-head
+  feature: Rotating crosshead
+- name: Draw latch
+  group: draw
+  definition: A latch pulls two closure surfaces together using a hook or bail attached to a lever.
+  release: Raise the lever and unhook the keeper.
+  recipe: draw
+  feature: Draw hook
+- name: Over-center latch
+  group: draw
+  definition: A linkage passes dead centre so closure load tends to hold its lever shut.
+  release: Lift the lever back across dead centre.
+  recipe: toggle
+  feature: Dead-centre line
+  hiddenAliases:
+  - over-centre latch
+- name: Toggle latch
+  group: draw
+  definition: A linked lever draws a hook against a keeper and locks through toggle action.
+  release: Lift the lever to relax the linkage and remove the hook.
+  recipe: toggle
+  feature: Linked lever
+- name: Adjustable draw latch
+  group: draw
+  definition: A draw latch has a threaded hook or link for setting its closed grip length.
+  release: Lift the lever and unhook; adjust only as intended.
+  recipe: draw-adjust
+  feature: Threaded link
+- name: Flexible draw latch
+  group: draw
+  definition: An elastic body stretches over a keeper and maintains tension on the closure.
+  release: Stretch and lift the latch off the keeper.
+  recipe: draw-flex
+  feature: Elastic strap
+- name: Rotary draw latch
+  group: draw
+  definition: A rotating handle draws a hook into engagement to pull a closure tight.
+  release: Reverse the handle rotation and disengage the hook.
+  recipe: draw-rotary
+  feature: Rotating draw arm
+- name: Safety toggle latch
+  group: draw
+  definition: A secondary catch prevents an over-center latch lever from opening accidentally.
+  release: Release the safety catch, then lift the lever.
+  recipe: toggle-safety
+  feature: Secondary catch
+- name: Concealed draw latch
+  group: draw
+  definition: A hidden latch draws closure edges together while keeping the linkage behind the panel.
+  release: Operate the accessible actuator to release the hidden link.
+  recipe: draw-hidden
+  feature: Hidden linkage
+- name: Cam latch
+  group: cam
+  definition: A rotating cam swings behind a frame or keeper to retain a panel.
+  release: Rotate the cam clear of the keeper.
+  recipe: cam
+  feature: Rotating tongue
+- name: Compression latch
+  group: cam
+  definition: A latch draws a panel toward its frame after engagement to compress a seal.
+  release: Reverse the compression stroke and disengage the keeper.
+  recipe: compression
+  feature: Axial draw
+- name: Lift-and-turn latch
+  group: cam
+  definition: Lifting a handle releases compression before rotation moves its cam clear.
+  release: Lift the handle, turn it and open the panel.
+  recipe: lift-turn
+  feature: Lift then rotate
+- name: Quarter-turn compression latch
+  group: cam
+  definition: A short rotation engages a cam and applies axial draw against the frame.
+  release: Reverse the quarter turn to remove draw and engagement.
+  recipe: compression
+  feature: Cam and draw ramp
+- name: Adjustable-grip cam latch
+  group: cam
+  definition: A cam latch permits adjustment of the distance between the cam and panel face.
+  release: Rotate the cam clear; set grip for the intended panel.
+  recipe: cam-adjust
+  feature: Adjustable grip
+- name: Multi-point latch
+  group: cam
+  definition: One actuator drives multiple bolts or cams along a closure.
+  release: Operate the actuator to retract all connected locking points.
+  recipe: multipoint
+  feature: Linked rods
+- name: Espagnolette bolt
+  group: cam
+  definition: A rotating handle drives rods to engage sockets at multiple door or window edges.
+  release: Turn the handle to retract the rods.
+  recipe: multipoint
+  feature: Opposing rods
+- name: Rotary latch
+  group: rotary
+  definition: A rotating claw captures a striker and a pawl holds the claw in its latched position.
+  release: Retract the pawl with its release actuator.
+  recipe: rotary
+  feature: Claw and pawl
+- name: Single-stage rotary latch
+  group: rotary
+  definition: A rotary claw has one retained closed position.
+  release: Release its pawl to let the claw rotate open.
+  recipe: rotary
+  feature: One latch notch
+- name: Two-stage rotary latch
+  group: rotary
+  definition: A rotary claw has intermediate and fully latched positions.
+  release: Operate the release to clear the retained positions.
+  recipe: rotary-two
+  feature: Two latch notches
+- name: Bear-claw latch
+  group: rotary
+  definition: A claw-shaped rotary member captures a striker when the closure is pushed shut.
+  release: Operate the connected pawl release.
+  recipe: rotary
+  feature: Captured striker
+- name: Push-to-close latch
+  group: rotary
+  definition: Closing movement engages a spring-loaded catch without a separate locking action.
+  release: Operate the specified button, lever or pull release.
+  recipe: push-close
+  feature: Spring catch
+- name: Push-push latch
+  group: rotary
+  definition: Successive pushes alternate a closure between latched and released states.
+  release: Push again through the release stroke.
+  recipe: push-push
+  feature: Alternating cam track
+- name: Touch latch
+  group: rotary
+  definition: A concealed push-operated latch releases a closure when its face is pressed.
+  release: Press the closure to trigger the release stroke.
+  recipe: push-push
+  feature: Face-operated plunger
+- name: Slam latch
+  group: rotary
+  definition: A spring-loaded latch retracts on contact with a striker and re-engages when a closure shuts.
+  release: Pull or actuate the latch to clear the striker.
+  recipe: slam
+  feature: Bevelled latch nose
+- name: Paddle latch
+  group: rotary
+  definition: A recessed paddle operates the release of a closure latch.
+  release: Lift the paddle to retract the latch.
+  recipe: paddle
+  feature: Recessed paddle
+- name: Slide bolt
+  group: bolt
+  definition: A bolt slides into a keeper to prevent a closure from opening.
+  release: Slide the bolt out of the keeper.
+  recipe: bolt
+  feature: Sliding bolt
+- name: Barrel bolt
+  group: bolt
+  definition: A cylindrical sliding bolt travels within a barrel-shaped guide and enters a keeper.
+  release: Slide the bolt using its handle.
+  recipe: barrel
+  feature: Cylindrical guide
+- name: Flush bolt
+  group: bolt
+  definition: A recessed bolt projects from the edge of a door into a frame socket.
+  release: Operate its recessed lever to retract the bolt.
+  recipe: flush
+  feature: Recessed actuator
+- name: Spring bolt
+  group: bolt
+  definition: A spring biases a sliding bolt into its keeper.
+  release: Pull the bolt back against its spring.
+  recipe: spring-bolt
+  feature: Bias spring
+- name: Shoot bolt
+  group: bolt
+  definition: A rod projects from a closure edge into a receiving socket.
+  release: Retract the rod using its lever or linked actuator.
+  recipe: bolt
+  feature: Edge socket
+- name: Ball-lock pin
+  group: bolt
+  definition: Retractable balls project from a pin to prevent withdrawal through a receiving hole.
+  release: Press the release button to retract the balls and pull the pin.
+  recipe: ball-pin
+  feature: Retractable balls
+  hiddenAliases:
+  - ball locking pin
+- name: Button-release pin
+  group: bolt
+  definition: A button controls a retention element on a quick-release pin.
+  release: Hold the release button while withdrawing the pin.
+  recipe: ball-pin
+  feature: Release button
+- name: Indexing plunger
+  group: bolt
+  definition: A spring-loaded pin engages indexed holes to fix a selected position.
+  release: Pull the plunger clear and move to the next position.
+  recipe: index-pin
+  feature: Indexed holes
+- name: Pull-and-turn plunger
+  group: bolt
+  definition: A pulled and rotated actuator holds an indexing pin in its retracted position.
+  release: Pull and turn to park; turn back to re-engage.
+  recipe: park-pin
+  feature: Retraction park slot
+- name: Detent pin
+  group: bolt
+  definition: A spring-loaded ball or similar detent resists unintended pin withdrawal.
+  release: Pull the pin while overcoming its detent resistance.
+  recipe: detent-pin
+  feature: Spring detent ball
+- name: Lynch pin
+  group: bolt
+  definition: A pin with a pivoting spring ring prevents a shaft or axle fitting from sliding off.
+  release: Flip the ring open and withdraw the pin.
+  recipe: lynch
+  feature: Spring ring
+- name: Wire-lock pin
+  group: bolt
+  definition: A bent spring wire snaps over the end of a pin to prevent withdrawal.
+  release: Unclip the wire loop and pull out the pin.
+  recipe: wire-pin
+  feature: Wire loop
+- name: Spiral retaining ring
+  group: clip
+  definition: A flat coiled ring winds into a groove to retain a component axially.
+  release: Unwind the ring from the groove with the intended access.
+  recipe: spiral-ring
+  feature: Overlapping spiral
+- name: C-clip
+  group: clip
+  definition: A C-shaped spring clip fits a groove to resist axial separation.
+  release: Expand or slide the clip out using its intended removal method.
+  recipe: c-ring
+  feature: Open spring ring
+- name: Hairpin cotter
+  group: clip
+  definition: A bent wire clip passes through a hole and grips around a pin or shaft.
+  release: Pull the clip from the cross-hole.
+  recipe: hairpin
+  feature: Double wire leg
+- name: R-clip
+  group: clip
+  definition: An R-shaped spring wire clip retains a cross-drilled pin.
+  release: Pull the clip out of the pin's cross-hole.
+  recipe: hairpin
+  feature: Curved outer leg
+- name: Push nut
+  group: clip
+  definition: A toothed sheet-metal retainer pushes onto a shaft and resists backing off.
+  release: Remove with the specified tool; the retainer may need replacement.
+  recipe: push-nut
+  feature: Angled retaining teeth
+- name: Safety clip
+  group: clip
+  definition: A secondary clip obstructs accidental opening or withdrawal of another fastener.
+  release: Remove or disengage the clip before releasing the primary fastener.
+  recipe: safety-clip
+  feature: Secondary blocker
+- name: Ratchet-and-pawl lock
+  group: ratchet
+  definition: A pawl engages ratchet teeth to permit forward motion and block reverse motion.
+  release: Lift the pawl clear of the teeth.
+  recipe: ratchet
+  feature: Pawl and teeth
+- name: Linear ratchet lock
+  group: ratchet
+  definition: A pawl engages teeth along a straight rack to hold stepped linear positions.
+  release: Lift or retract the pawl and slide the rack.
+  recipe: rack-ratchet
+  feature: Linear rack
+- name: Cable tie lock
+  group: ratchet
+  definition: A pawl in the head engages teeth on a strap to resist loosening.
+  release: Cut a permanent tie or operate a provided reusable release.
+  recipe: tie
+  feature: Strap teeth
+- name: Reusable cable tie
+  group: ratchet
+  definition: A release tab lifts a strap-locking pawl so the tie can be loosened and reused.
+  release: Lift the release tab and withdraw the strap.
+  recipe: tie-release
+  feature: Release tab
+- name: One-way roller clutch
+  group: ratchet
+  definition: Rollers wedge between races to transmit torque in one direction and freewheel in the other.
+  release: Reverse relative rotation into the freewheeling direction.
+  recipe: roller
+  feature: Wedge pockets
+- name: Sprag clutch
+  group: ratchet
+  definition: Tilting sprags wedge between races in one rotational direction.
+  release: Reverse relative rotation to tilt the sprags out of their wedged position.
+  recipe: sprag
+  feature: Tilting sprags
+- name: Eccentric lever clamp
+  group: clamp
+  definition: An off-centre rotating cam applies clamping force as its lever closes.
+  release: Rotate the lever toward its low-radius position.
+  recipe: eccentric
+  feature: Offset cam centre
+- name: Wedge lock
+  group: clamp
+  definition: A tapered element develops holding force when driven between mating surfaces.
+  release: Retract the wedge to release the contact force.
+  recipe: wedge
+  feature: Tapered wedge
+- name: Collet lock
+  group: clamp
+  definition: An axially loaded taper contracts a split sleeve around a shaft or tool.
+  release: Release the axial load and let the sleeve expand.
+  recipe: collet
+  feature: Split tapered sleeve
+- name: Split-collar clamp
+  group: clamp
+  definition: A split collar tightens around a shaft to hold by friction.
+  release: Loosen the clamping screw or lever.
+  recipe: collar
+  feature: Collar split
+- name: Lever-operated collar
+  group: clamp
+  definition: A lever applies force to close a split collar around a tube or shaft.
+  release: Open the lever to reduce the grip.
+  recipe: collar-lever
+  feature: Lever actuator
+- name: Over-center toggle clamp
+  group: clamp
+  definition: A toggle linkage crosses dead centre to press a workpiece against a support.
+  release: Lift the handle back across dead centre.
+  recipe: hold-down
+  feature: Clamping foot
+- name: Cam cleat
+  group: clamp
+  definition: Spring-loaded toothed cams grip a rope against reverse movement.
+  release: Lift the rope out of the cams' gripping path.
+  recipe: cleat
+  feature: Opposing toothed cams
+- name: Jam cleat
+  group: clamp
+  definition: A rope wedges into a tapered toothed groove to resist tension-driven movement.
+  release: Lift the rope out of the tapered groove.
+  recipe: jam-cleat
+  feature: V-shaped rope groove
+- name: Taper-lock bushing
+  group: clamp
+  definition: A split tapered bushing is drawn into a hub to grip a shaft by friction.
+  release: Use the specified extraction screws to release the taper.
+  recipe: taper-bush
+  feature: Draw-in taper
+- name: Shaft locking assembly
+  group: clamp
+  definition: Tapered rings compress onto a shaft and expand into a hub under screw preload.
+  release: Loosen screws in the specified sequence to release the rings.
+  recipe: locking-rings
+  feature: Conical pressure rings
+- name: All-metal prevailing-torque nut
+  group: fastener
+  definition: A deliberately distorted metal thread creates friction that resists nut rotation.
+  release: Unscrew with the specified torque and replacement rules.
+  recipe: locknut
+  feature: Distorted thread zone
+- name: Serrated flange nut
+  group: fastener
+  definition: Serrations under a nut flange resist sliding at the bearing surface.
+  release: Unscrew while overcoming the bearing-surface resistance.
+  recipe: serrated-nut
+  feature: Flange serrations
+- name: Tab washer
+  group: fastener
+  definition: A washer tab bends against a nut flat to obstruct rotation.
+  release: Unbend or replace the locking tab before unscrewing.
+  recipe: tab-washer
+  feature: Folded locking tab
+- name: Safety wire locking
+  group: fastener
+  definition: Wire connects drilled fasteners so loosening rotation tensions the wire.
+  release: Cut and replace the wire before removing the fasteners.
+  recipe: safety-wire
+  feature: Tensioned wire path
+- name: Threadlocker
+  group: fastener
+  definition: An adhesive in engaged threads increases resistance to loosening.
+  release: Use the release method specified for the adhesive grade.
+  recipe: adhesive
+  feature: Adhesive in threads
+- name: Wedge-lock washer pair
+  group: fastener
+  definition: Mating cam-faced washers oppose loosening through axial rise under relative rotation.
+  release: Unscrew using the specified procedure for the washer pair.
+  recipe: wedge-washer
+  feature: Mating cam faces
+- name: Captive panel screw
+  group: fastener
+  definition: A retained screw can disengage its mating thread without falling out of the panel.
+  release: Unscrew from the receptacle; the screw stays with the panel.
+  recipe: captive-screw
+  feature: Panel retainer
+- name: Captive quarter-turn fastener
+  group: fastener
+  definition: A retained stud engages a panel receptacle through a short rotation.
+  release: Rotate to disengage; the stud remains attached to its panel.
+  recipe: quarter
+  feature: Stud retaining ring
+- name: Side-release buckle
+  group: buckle
+  definition: Opposing snap arms engage a buckle body and release when squeezed.
+  release: Squeeze both side tabs and pull the buckle halves apart.
+  recipe: buckle-side
+  feature: Opposing snap arms
+  hiddenAliases:
+  - side squeeze buckle
+- name: Center-release buckle
+  group: buckle
+  definition: A central button disengages the latch retaining a buckle tongue.
+  release: Press the central release and withdraw the tongue.
+  recipe: buckle-center
+  feature: Central push button
+- name: Cam buckle
+  group: buckle
+  definition: A spring-loaded cam grips webbing against a backing surface.
+  release: Lift the cam and slide the webbing.
+  recipe: buckle-cam
+  feature: Webbing gripping cam
+- name: Ladder-lock buckle
+  group: buckle
+  definition: Webbing follows a folded path around bars to hold its adjusted length by friction.
+  release: Tilt the buckle and feed the strap back through.
+  recipe: ladder
+  feature: Webbing return path
+- name: Ratchet buckle
+  group: buckle
+  definition: A lever advances a toothed or wound strap mechanism held by a pawl.
+  release: Operate the release to disengage the pawl and unwind.
+  recipe: buckle-ratchet
+  feature: Ratchet lever
+- name: Gated hook
+  group: buckle
+  definition: A spring gate closes the opening of a hook to retain an attached loop.
+  release: Press or swing the gate open.
+  recipe: gate
+  feature: Spring gate
+- name: Screw-gate carabiner
+  group: buckle
+  definition: A threaded sleeve prevents a hinged carabiner gate from opening.
+  release: Unscrew the sleeve and press the gate.
+  recipe: gate-screw
+  feature: Threaded gate sleeve
+- name: Twist-lock carabiner
+  group: buckle
+  definition: A spring-return sleeve must rotate before a hinged gate can open.
+  release: Rotate the sleeve and press the gate.
+  recipe: gate-twist
+  feature: Rotating gate sleeve
+- name: Ball-lock coupling
+  group: coupling
+  definition: Balls engage a plug groove and are held there by a sliding outer sleeve.
+  release: Move the sleeve to let the balls retract and withdraw the plug.
+  recipe: coupling-ball
+  feature: Sleeve-controlled balls
+- name: Cam-and-groove coupling
+  group: coupling
+  definition: Pivoting cam arms engage a circumferential groove to draw connector halves together.
+  release: Open both cam arms and separate the connector halves.
+  recipe: coupling-cam
+  feature: Paired cam arms
+- name: Push-fit tube collet
+  group: coupling
+  definition: A toothed collet grips an inserted tube and releases when its collar is pressed.
+  release: Depress the collar and withdraw the tube as specified.
+  recipe: tube-collet
+  feature: Release collar
+- name: Locking sleeve connector
+  group: coupling
+  definition: A movable sleeve prevents a connector's retention elements from disengaging.
+  release: Move the sleeve to its release position before separating.
+  recipe: coupling-sleeve
+  feature: Blocking outer sleeve
+- name: Slide-lock connector
+  group: coupling
+  definition: A sliding secondary element prevents a primary connector latch from releasing.
+  release: Move the slide to unlock, then operate the primary latch.
+  recipe: slide-secondary
+  feature: Secondary slider
+- name: Ball catch
+  group: catch
+  definition: A spring-loaded ball engages a shallow keeper recess to hold a closure.
+  release: Pull the closure until the ball leaves the recess.
+  recipe: ball-catch
+  feature: Spring-loaded ball
+- name: Roller catch
+  group: catch
+  definition: Spring-loaded rollers grip a mating striker to retain a closure.
+  release: Pull the striker out against roller spring force.
+  recipe: roller-catch
+  feature: Opposed rollers
+- name: Bullet catch
+  group: catch
+  definition: A rounded spring plunger engages a receiving depression.
+  release: Pull the closure to retract the plunger along the keeper ramp.
+  recipe: bullet
+  feature: Rounded plunger
+- name: Magnetic catch
+  group: catch
+  definition: A permanent magnet attracts a steel keeper to hold a closure.
+  release: Pull the keeper away from the magnet.
+  recipe: magnet
+  feature: Magnet and keeper
+- name: Friction catch
+  group: catch
+  definition: Interference or compliant contact provides frictional closure retention.
+  release: Pull apart to overcome the designed friction.
+  recipe: friction
+  feature: Compliant gripping jaws
+- name: Detent hinge
+  group: catch
+  definition: A hinge incorporates a detent to hold selected angular positions.
+  release: Apply the intended torque to move past the detent.
+  recipe: hinge-detent
+  feature: Angular detent
+- name: Deadbolt lock
+  group: security
+  definition: A positively actuated bolt enters a keeper and does not retract merely from striker contact.
+  release: Operate the authorised key or thumbturn to withdraw the bolt.
+  recipe: deadbolt
+  feature: Non-sprung bolt
+- name: Mortise lock
+  group: security
+  definition: A lock case fits into a pocket in a door edge and operates its latch or bolt.
+  release: Operate the authorised key, handle or thumbturn.
+  recipe: mortise
+  feature: Recessed lock case
+- name: Rim lock
+  group: security
+  definition: A surface-mounted lock case retains a closure through a latch or bolt.
+  release: Operate the authorised release mechanism.
+  recipe: rim
+  feature: Surface-mounted case
+- name: Pin-tumbler lock
+  group: security
+  definition: Paired spring-loaded pins permit cylinder rotation when an authorised key aligns their splits.
+  release: Insert the authorised key and rotate the cylinder.
+  recipe: pin-cylinder
+  feature: Paired pin stacks
+- name: Wafer-tumbler lock
+  group: security
+  definition: Flat wafers must align within a cylinder for an authorised key to permit rotation.
+  release: Insert the authorised key and rotate the cylinder.
+  recipe: wafer
+  feature: Flat wafer stack
+- name: Lever-tumbler lock
+  group: security
+  definition: An authorised key positions pivoting levers so a bolt can move through their gates.
+  release: Turn the authorised key to position levers and move the bolt.
+  recipe: lever-lock
+  feature: Pivoting levers
+- name: Disc-detainer lock
+  group: security
+  definition: An authorised key aligns gates in rotating discs so the locking element can release.
+  release: Insert and rotate the authorised key.
+  recipe: disc-lock
+  feature: Rotating disc stack
+- name: Tubular pin-tumbler lock
+  group: security
+  definition: Pins arranged around a circular keyway control rotation of a lock cylinder.
+  release: Insert the authorised tubular key and turn.
+  recipe: tubular
+  feature: Circular pin arrangement
+- name: Combination dial lock
+  group: security
+  definition: A dial positions internal wheels to permit release at the correct combination.
+  release: Enter the authorised combination and operate the release.
+  recipe: dial-lock
+  feature: Dial and wheel stack
+- name: Push-button combination lock
+  group: security
+  definition: A button sequence controls whether a locking actuator can operate.
+  release: Enter the authorised sequence and operate the actuator.
+  recipe: keypad
+  feature: Mechanical buttons
+- name: Padlock
+  group: security
+  definition: A portable lock retains a shackle or equivalent loop around a hasp or link.
+  release: Use the authorised key or combination to release the shackle.
+  recipe: padlock
+  feature: Retained shackle
+- name: Keyed cam latch
+  group: security
+  definition: A key-controlled cylinder rotates a cam behind a keeper to retain a panel.
+  release: Use the authorised key to rotate the cam clear.
+  recipe: key-cam
+  feature: Cylinder-driven cam
+- name: Electromagnetic lock
+  group: electronic
+  definition: An energised electromagnet attracts an armature plate to retain a closure.
+  release: Interrupt the holding circuit through its authorised control.
+  recipe: electromagnet
+  feature: Coil and armature
+- name: Electric strike
+  group: electronic
+  definition: An electrically controlled keeper releases a latch bolt when authorised.
+  release: Trigger the strike, then move the closure.
+  recipe: strike
+  feature: Movable keeper
+- name: Solenoid bolt
+  group: electronic
+  definition: An electromagnetic actuator moves a bolt into or out of a keeper.
+  release: Use the authorised control to move the bolt to its release state.
+  recipe: solenoid
+  feature: Coil-driven bolt
+- name: Motorised deadbolt
+  group: electronic
+  definition: A geared motor drives a deadbolt under electrical control.
+  release: Issue an authorised release or use the provided manual override.
+  recipe: motor-bolt
+  feature: Geared bolt actuator
+- name: Electronic cabinet latch
+  group: electronic
+  definition: An electronically controlled actuator releases a cabinet's retaining latch.
+  release: Provide an authorised electronic release command.
+  recipe: electronic-latch
+  feature: Controlled actuator
+- name: RFID-controlled lock
+  group: electronic
+  definition: An electronic reader authorises a lock actuator after accepting a configured contactless credential.
+  release: Present an authorised credential and operate the closure.
+  recipe: rfid
+  feature: Credential reader
+- name: Hirth coupling
+  group: position
+  definition: Mating radial face teeth engage axially to hold discrete angular positions and transmit torque.
+  release: Separate the toothed faces axially before reindexing.
+  recipe: hirth
+  feature: Radial face teeth
+- name: Face-tooth indexing lock
+  group: position
+  definition: Axially engaged face teeth hold a rotary member at indexed angles.
+  release: Release the axial clamp and separate the teeth.
+  recipe: face-teeth
+  feature: Indexed face teeth
+- name: Sliding dovetail lock
+  group: position
+  definition: A wedge or clamp secures a sliding dovetail after adjustment.
+  release: Release the clamping element and slide the member.
+  recipe: dovetail-clamp
+  feature: Dovetail clamp gib
+- name: Locking hinge
+  group: position
+  definition: A hinge includes a positive locking element to hold one or more angles.
+  release: Disengage its pin, pawl or latch before rotating.
+  recipe: hinge-pin
+  feature: Angular locking pin
+- name: Friction brake lock
+  group: position
+  definition: A clamped friction surface resists movement of a shaft or slide.
+  release: Release the brake preload.
+  recipe: brake
+  feature: Friction pad
+- name: Pawl parking lock
+  group: position
+  definition: A pawl enters a toothed wheel to block rotation at a selected position.
+  release: Retract the pawl before moving the wheel.
+  recipe: parking
+  feature: Parking pawl
+- name: Barrel clasp
+  group: clasp
+  definition: Two small cylindrical closure halves join through a threaded or latched interface.
+  release: Operate its specified threaded or push release.
+  recipe: clasp-barrel
+  feature: Cylindrical closure halves
+- name: Box clasp
+  group: clasp
+  definition: A flexible tongue enters a box and catches behind an internal retaining edge.
+  release: Press the tongue release and withdraw it from the box.
+  recipe: clasp-box
+  feature: Captured tongue
+- name: Spring-ring clasp
+  group: clasp
+  definition: A spring-loaded sliding segment opens and closes a ring around a mating loop.
+  release: Pull the small lever to retract the sliding segment.
+  recipe: clasp-ring
+  feature: Sliding ring segment
+- name: Fold-over clasp
+  group: clasp
+  definition: A hinged plate folds over a keeper and snaps into a retained position.
+  release: Lift the plate to release its snap feature.
+  recipe: hinge-latch
+  feature: Folding closure plate
+- name: Magnetic clasp
+  group: clasp
+  definition: Mating magnets or a magnet and keeper retain a small accessory closure.
+  release: Separate the magnetic faces using the provided grip.
+  recipe: magnet
+  feature: Magnetic closure faces
+- name: Screw clasp
+  group: clasp
+  definition: Threaded mating closure halves retain a strap, necklace or accessory link.
+  release: Unscrew the mating halves.
+  recipe: clasp-barrel
+  feature: Threaded closure halves
+- name: Gravity latch
+  group: rotary
+  definition: A weighted or freely pivoting latch drops into a keeper under gravity.
+  release: Lift the latch above the keeper before opening.
+  recipe: gravity
+  feature: Dropping latch arm
+- name: Gate latch
+  group: rotary
+  definition: A latch retains a gate against its post through a striker and keeper interface.
+  release: Operate the installed latch's release lever or handle.
+  recipe: slam
+  feature: Gate striker and keeper
+- name: Hook bolt
+  group: bolt
+  definition: A sliding or rotating hooked bolt captures a keeper to resist pulling separation.
+  release: Retract or rotate the hook clear of the keeper.
+  recipe: hook-bolt
+  feature: Hooked bolt end
+- name: Hasp-and-staple lock
+  group: bolt
+  definition: A hinged hasp fits over a staple and is retained by a separate padlock or pin.
+  release: Release the separate lock and lift the hasp off the staple.
+  recipe: hasp
+  feature: Hasp over staple
+- name: Hook-and-eye latch
+  group: rotary
+  definition: A pivoting hook passes into an eye to retain a light closure.
+  release: Lift and swing the hook out of the eye.
+  recipe: hook-eye
+  feature: Hook in eye
+- name: Breakaway seal
+  group: tamper
+  definition: A sacrificial seal must break before a retained closure can open.
+  release: Break and replace the seal.
+  recipe: seal
+  feature: Sacrificial bridge
+- name: Tamper-evident locking tab
+  group: tamper
+  definition: A retaining tab includes a breakable witness that changes visibly when released.
+  release: Break the witness feature and disengage the tab.
+  recipe: tear-tab
+  feature: Breakable witness tab

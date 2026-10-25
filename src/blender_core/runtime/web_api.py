@@ -14,7 +14,7 @@ import sys
 import threading
 import time
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from .capabilities import CapabilityRegistry
 from .benchmarks import DEFAULT_BENCHMARKS, run_benchmark, run_all_benchmarks
@@ -777,6 +777,9 @@ def generate_lithophane_job(
     repo_root: Path,
     *,
     run_blender: bool = False,
+    task_id: Optional[str] = None,
+    on_stage: Optional[Callable[[str], None]] = None,
+    allow_experimental_shapes: bool = False,
 ) -> Dict[str, Any]:
     """Execute a validated monochrome panel job and audit the published STL."""
     import base64
@@ -786,11 +789,13 @@ def generate_lithophane_job(
     import io
     import numpy as np
     import uuid
+    import re
     from ..lithophane import (
         ColorMode,
         LithophaneSpec,
         MountType,
         ShapeType,
+        audit_3mf,
         audit_mesh,
         audit_stl,
         build_3mf_package,
@@ -802,15 +807,21 @@ def generate_lithophane_job(
     from PIL import Image, UnidentifiedImageError
 
     repo_root = Path(repo_root).resolve()
+    def stage(name: str) -> None:
+        if on_stage is not None:
+            on_stage(name)
     if not image_data:
         raise ValueError("A source photograph is required; no placeholder model was generated")
     spec = LithophaneSpec.from_dict(spec_dict)
     if spec.lamp_adapter_id is not None and not run_blender:
         raise ValueError("The lamp adapter requires Blender assembly validation; enable run_blender or --blender")
-    if spec.shape not in (ShapeType.FLAT, ShapeType.CURVED_ARC):
+    experimental_shape = spec.shape not in (ShapeType.FLAT, ShapeType.CURVED_ARC)
+    if experimental_shape and not allow_experimental_shapes:
         raise ValueError(
             f"Shape '{spec.shape.value}' is gated until its seam/opening geometry passes release checks"
         )
+    if experimental_shape and run_blender:
+        raise ValueError("Experimental shapes require the mesh-only path until Blender validation is implemented")
     if spec.color_mode != ColorMode.MONOCHROME:
         raise ValueError("Color mode is gated until non-overlapping material bodies pass QA")
     if spec.mount_type not in (MountType.NONE, MountType.FRAME_BORDER):
@@ -854,33 +865,89 @@ def generate_lithophane_job(
         raise ValueError("Uploaded data is not a recognized image") from exc
 
     suffix = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp"}[source_format]
-    task_id = f"litho_{uuid.uuid4().hex[:8]}"
+    if task_id is None:
+        task_id = f"litho_{uuid.uuid4().hex[:8]}"
+    elif re.fullmatch(r"litho_[0-9a-f]{8,32}", task_id) is None:
+        raise ValueError("Invalid lithophane task ID")
     task_dir = repo_root / "artifacts" / task_id
     outdir = task_dir / "rev1"
     outdir.mkdir(parents=True, exist_ok=False)
     img_path = outdir / f"source_image{suffix}"
     img_path.write_bytes(raw_bytes)
 
+    stage("processing_image")
     filament = get_filament_profile(spec.filament_id, strict=True)
-    thickness_grid, rgb_grid, image_meta = process_image_to_thickness(
-        img_path, spec, filament, return_metadata=True
+    thickness_grid, rgb_grid, image_meta, processed_lum = process_image_to_thickness(
+        img_path, spec, filament, return_metadata=True, return_luminance=True,
     )
     image_meta["source_sha256"] = sha256(raw_bytes).hexdigest()
     image_meta["normalized_rgb_sha256"] = sha256(rgb_grid.tobytes()).hexdigest()
     image_meta["thickness_field_sha256"] = sha256(thickness_grid.tobytes()).hexdigest()
     normalized_path = outdir / "normalized_image.png"
     Image.fromarray((np.clip(rgb_grid, 0.0, 1.0) * 255.0).round().astype("uint8"), mode="RGB").save(normalized_path)
+    # A fixed-exposure approximation from the exact export thickness field.
+    # Absolute transmission is provisional until this filament/process/light
+    # combination has been measured; no per-image auto-leveling is applied.
+    preview_path = outdir / "backlit_thickness_preview.png"
+    if spec.calibration_profile:
+        from ..lithophane.calibration import calibrated_transmission
+        transmission = calibrated_transmission(thickness_grid, spec.calibration_profile)
+    else:
+        transmission = np.exp(-filament.extinction_coeff_mu * thickness_grid)
+    Image.fromarray(np.rint(255.0 * transmission).astype("uint8"), mode="L").save(preview_path)
+    gray_path = outdir / "normalized_grayscale.png"
+    Image.fromarray(np.rint(np.clip(processed_lum, 0, 1) * 255).astype("uint8"), mode="L").save(gray_path)
+    fraction = np.clip((thickness_grid - spec.min_thickness_mm) /
+                       (spec.max_thickness_mm - spec.min_thickness_mm), 0, 1)
+    heatmap_rgb = np.stack((fraction, 1.0 - np.abs(2 * fraction - 1.0), 1.0 - fraction), axis=-1)
+    heatmap_path = outdir / "thickness_heatmap.png"
+    Image.fromarray(np.rint(255 * heatmap_rgb).astype("uint8"), mode="RGB").save(heatmap_path)
+    # Neutral directional relief shading visualizes local slopes only. It is
+    # independent of the optical model and does not represent a slicer render.
+    dz, dx = np.gradient(thickness_grid.astype(np.float64), spec.pitch_mm, spec.pitch_mm)
+    relief_normal = np.stack((-dx, -dz, np.ones_like(dx)), axis=-1)
+    relief_normal /= np.linalg.norm(relief_normal, axis=-1, keepdims=True)
+    light_direction = np.array([-0.4, -0.5, 1.0], dtype=np.float64)
+    light_direction /= np.linalg.norm(light_direction)
+    neutral_shading = np.clip(0.25 + 0.75 * np.maximum(0, relief_normal @ light_direction), 0, 1)
+    shaded_path = outdir / "neutral_relief_shading.png"
+    Image.fromarray(np.rint(255 * neutral_shading).astype("uint8"), mode="L").save(shaded_path)
 
     # The pure mesh generator produces the photo panel; the Blender worker
     # assembles an explicitly requested adapter before any export is published.
     panel_spec = replace(spec, lamp_adapter_id=None) if spec.lamp_adapter_id else spec
-    verts, faces = generate_lithophane_mesh(thickness_grid, panel_spec)
+    stage("generating_mesh")
+    adaptive_report = None
+    if spec.adaptive_max_thickness_error_mm is not None:
+        if spec.shape not in (ShapeType.FLAT, ShapeType.CURVED_ARC):
+            raise ValueError("Adaptive sampling currently supports only flat and curved-arc panels")
+        from ..lithophane.mesh_engine import apply_frame_border, generate_flat_mesh, generate_curved_arc_mesh
+        from ..lithophane.adaptive import sample_conforming_grid
+        framed = apply_frame_border(thickness_grid, panel_spec)
+        sampled, row_ids, col_ids, adaptive_report = sample_conforming_grid(
+            framed, spec.adaptive_max_thickness_error_mm,
+            preserve_columns=spec.shape == ShapeType.CURVED_ARC,
+        )
+        total_width = spec.width_mm + (2 * spec.border_width_mm if spec.mount_type == MountType.FRAME_BORDER else 0)
+        total_height = spec.height_mm + (2 * spec.border_width_mm if spec.mount_type == MountType.FRAME_BORDER else 0)
+        x_fraction = (framed.shape[1] - 1 - col_ids[::-1]) / (framed.shape[1] - 1)
+        x_coords = total_width * x_fraction
+        z_coords = total_height * (1 - row_ids / (framed.shape[0] - 1))
+        if spec.shape == ShapeType.FLAT:
+            verts, faces = generate_flat_mesh(sampled, panel_spec, mesh_x_mm=x_coords,
+                                              mesh_z_mm=z_coords, preframed=True)
+        else:
+            theta = (x_fraction - 0.5) * np.deg2rad(spec.arc_angle_deg)
+            verts, faces = generate_curved_arc_mesh(sampled, panel_spec, mesh_theta_rad=theta,
+                                                    mesh_z_mm=z_coords, preframed=True)
+    else:
+        verts, faces = generate_lithophane_mesh(thickness_grid, panel_spec)
     expected_width = None
-    if spec.shape == ShapeType.FLAT:
+    if spec.shape in (ShapeType.FLAT, ShapeType.CIRCULAR_FLAT):
         expected_width = spec.width_mm + (
             2.0 * spec.border_width_mm if spec.mount_type == MountType.FRAME_BORDER else 0.0
         )
-    expected_height = spec.height_mm + (
+    expected_height = None if spec.shape == ShapeType.GLOBE else spec.height_mm + (
         2.0 * spec.border_width_mm if spec.mount_type == MountType.FRAME_BORDER else 0.0
     )
     memory_qa = audit_mesh(
@@ -901,11 +968,13 @@ def generate_lithophane_job(
         (outdir / "state.json").write_text(state_text, encoding="utf-8")
         (task_dir / "state.json").write_text(state_text, encoding="utf-8")
         raise ValueError("Generated mesh failed geometry QA: " + "; ".join(memory_qa["errors"]))
+    from ..lithophane.print_handoff import evaluate_print_fit, slicing_guidance
 
     blender_report = None
     blender_mesh_qa = None
     adapter_report = None
     if run_blender:
+        stage("validating_blender")
         blender_bin = os.environ.get("BLENDER_BIN", "/opt/homebrew/bin/blender")
         worker_script = repo_root / "scripts" / "blender_lithophane_validate.py"
         if not Path(blender_bin).is_file():
@@ -962,6 +1031,7 @@ def generate_lithophane_job(
                 raise ValueError("Lamp adapter failed fitted-collar preservation or assembly checks")
 
     p_stl = outdir / "lithophane_model.stl"
+    stage("exporting")
     export_binary_stl(verts, faces, p_stl)
     export_qa = audit_stl(
         p_stl,
@@ -970,18 +1040,46 @@ def generate_lithophane_job(
     )
     if export_qa["status"] != "PASS":
         raise ValueError("Published STL failed reload QA: " + "; ".join(export_qa.get("errors", [])))
+    print_fit = evaluate_print_fit(export_qa, spec.printer_volume_mm, spec.brim_width_mm)
 
     p_3mf = outdir / "lithophane_geometry.3mf"
     build_3mf_package({"lithophane": (verts, faces)}, p_3mf, layer_height=spec.layer_height_mm)
+    threemf_qa = audit_3mf(
+        p_3mf,
+        expected_vertex_count=len(verts),
+        expected_face_count=len(faces),
+        expected_bounds_mm=np.array([verts.min(axis=0), verts.max(axis=0)]),
+    )
+    if threemf_qa["status"] != "PASS":
+        raise ValueError("Published 3MF failed geometry round-trip QA: " + "; ".join(threemf_qa["errors"]))
     stl_rel = str(p_stl.relative_to(repo_root))
     threemf_rel = str(p_3mf.relative_to(repo_root))
-    threemf_bytes = p_3mf.read_bytes()
+    recipe = {
+        "schema_version": 1,
+        "status": "generic_unverified",
+        "units": "millimeter",
+        "shape": spec.shape.value,
+        "image_area_mm": [spec.width_mm, spec.height_mm],
+        "total_thickness_mm": [spec.min_thickness_mm, spec.max_thickness_mm],
+        "filament": filament.to_dict(),
+        "calibration_status": "user_calibrated" if spec.calibration_profile else "generic_uncalibrated",
+        "printer_fit": print_fit,
+        "guidance": slicing_guidance(spec.layer_height_mm, spec.nozzle_diameter_mm),
+        "slicer_import": "BLOCKED",
+        "physical_print": "BLOCKED",
+    }
+    recipe_path = outdir / "print_recipe.json"
+    recipe_path.write_text(json.dumps(recipe, indent=2), encoding="utf-8")
+    recipe_bytes = recipe_path.read_bytes()
 
     state = {
         "task_id": task_id,
         "revision": "rev1",
         "status": "COMPLETED",
         "spec": spec.to_dict(),
+        "resource_estimate": spec.estimate_panel_resources(),
+        "adaptive_sampling": adaptive_report,
+        "experimental_shape": experimental_shape,
         "filament": filament.to_dict(),
         "image": image_meta,
         "vertex_count": len(verts),
@@ -999,10 +1097,18 @@ def generate_lithophane_job(
             {
                 "kind": "geometry_3mf",
                 "path": threemf_rel,
-                "bytes": len(threemf_bytes),
-                "sha256": sha256(threemf_bytes).hexdigest(),
-                "gate": "BLOCKED",
-                "note": "Geometry package generated; target-slicer import was not executed",
+                "bytes": threemf_qa["artifact_bytes"],
+                "sha256": threemf_qa["sha256"],
+                "gate": "PASS",
+                "note": "Geometry round trip passed; target-slicer import was not executed",
+            },
+            {
+                "kind": "print_recipe",
+                "path": str(recipe_path.relative_to(repo_root)),
+                "bytes": len(recipe_bytes),
+                "sha256": sha256(recipe_bytes).hexdigest(),
+                "gate": "PASS",
+                "note": "Generic slicer handoff; settings and toolpaths are not validated",
             },
         ],
         "qa": {
@@ -1010,25 +1116,49 @@ def generate_lithophane_job(
             "blender_audit": blender_report,
             "blender_evaluated_mesh": blender_mesh_qa,
             "published_stl": export_qa,
+            "published_3mf": threemf_qa,
+            "print_fit": print_fit,
         },
+        "print_guidance": slicing_guidance(spec.layer_height_mm, spec.nozzle_diameter_mm),
         "gates": {
             "specification": "PASS",
             "image_normalization": "PASS",
             "topology_and_dimensions": "PASS",
             "geometry": "BLOCKED",
             "stl_reload": "PASS",
+            "3mf_geometry_reload": "PASS",
             "blender_evaluated_export": "PASS" if run_blender else "BLOCKED",
             "self_intersection": "BLOCKED",
             "slicer_import": "BLOCKED",
+            "printer_envelope": print_fit["status"],
             "physical_optics": "BLOCKED",
+            "advanced_shape_release": "BLOCKED" if experimental_shape else "NOT_APPLICABLE",
         },
         "limitations": [
+            "User calibration still needs a physical tone-verification print" if spec.calibration_profile else
             "Filament optical coefficients are uncalibrated for the user's spool",
             *([] if run_blender else ["No Blender evaluated-mesh run was requested for this job"]),
             "3MF slicer interpretation and physical print quality remain unverified",
+            *(["Experimental shape: seam, opening, support and optical mapping require independent validation"] if experimental_shape else []),
         ],
     }
     normalized_bytes = normalized_path.read_bytes()
+    preview_bytes = preview_path.read_bytes()
+    state["artifacts"].append({
+        "kind": "backlit_thickness_preview",
+        "path": str(preview_path.relative_to(repo_root)),
+        "bytes": len(preview_bytes),
+        "sha256": sha256(preview_bytes).hexdigest(),
+        "gate": "PASS",
+        "note": "Fixed-exposure illustration from the export thickness field; physical print response unverified",
+    })
+    for kind, path in (("normalized_grayscale", gray_path), ("thickness_heatmap", heatmap_path),
+                       ("neutral_relief_shading", shaded_path)):
+        payload = path.read_bytes()
+        state["artifacts"].append({
+            "kind": kind, "path": str(path.relative_to(repo_root)),
+            "bytes": len(payload), "sha256": sha256(payload).hexdigest(), "gate": "PASS",
+        })
     if adapter_report is not None:
         state["lamp_adapter"] = {
             "id": spec.lamp_adapter_id,

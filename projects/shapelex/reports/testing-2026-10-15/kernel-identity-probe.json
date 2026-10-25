@@ -1,0 +1,9 @@
+{
+  "fixture": "Active kernel distribution version changes; all source and sample inputs fixed",
+  "installedKernelDistribution": "cadquery-ocp-novtk",
+  "installedVersion": "7.9.3.1.1",
+  "originalSourceHash": "b05d8cc95db0231bedd3b2a468f3f80b7640e37c4e332834f64a6cc86e61d4f5",
+  "changedKernelSourceHash": "b05d8cc95db0231bedd3b2a468f3f80b7640e37c4e332834f64a6cc86e61d4f5",
+  "expected": "Source fingerprint changes with the active CAD kernel version",
+  "status": "FAIL"
+}

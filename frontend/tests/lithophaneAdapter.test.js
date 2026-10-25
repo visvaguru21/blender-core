@@ -15,11 +15,31 @@ test('ordinary generation keeps the existing default request with no adapter', (
     preset_id: 'portrait_classic_90x120', preset_version: 1,
     shape: 'flat', width_mm: 90, height_mm: 120, radius_mm: 60, arc_angle_deg: 90,
     min_thickness_mm: 0.8, max_thickness_mm: 3, layer_height_mm: 0.08, pitch_mm: 0.25,
+    adaptive_max_thickness_error_mm: null,
     filament_id: 'generic_lithophane_pla_white', optical_gamma: 2, aspect_mode: 'preserve',
+    photo_treatment: 'neutral', exposure_ev: 0, black_point: 0, white_point: 1, tone_gamma: 1,
+    calibration_profile: null,
+    rotation_deg: 0, mirror_horizontal: false,
     enable_deconvolution: false, enable_dithering: false, color_mode: 'monochrome',
     mount_type: 'frame_border', border_width_mm: 3, frame_thickness_mm: 3,
     lamp_adapter_id: null, buttress: { enabled: false }, add_mouse_ears: false,
+    printer_volume_mm: null, brim_width_mm: 0, nozzle_diameter_mm: 0.4,
   })
+})
+
+test('photo rotation and mirror are recorded in the generation spec', () => {
+  const spec = buildLithophaneSpec({ ...ordinary, rotationDeg: 270, mirrorHorizontal: true })
+  assert.equal(spec.rotation_deg, 270)
+  assert.equal(spec.mirror_horizontal, true)
+})
+
+test('advanced geometry and bounded adaptive sampling stay explicit in the spec', () => {
+  const circular = buildLithophaneSpec({ ...ordinary, shape: 'circular_flat', widthMm: 80,
+    heightMm: 80, mountType: 'none', adaptiveMaxThicknessError: 0.02 })
+  assert.equal(circular.radius_mm, 40)
+  assert.equal(circular.adaptive_max_thickness_error_mm, 0.02)
+  const cylinder = buildLithophaneSpec({ ...ordinary, shape: 'cylinder', radiusMm: 20 })
+  assert.equal(cylinder.radius_mm, 20)
 })
 
 test('enabling adapter selects its supported envelope and retains photo processing choices', () => {

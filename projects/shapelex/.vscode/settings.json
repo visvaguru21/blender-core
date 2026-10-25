@@ -1,0 +1,5 @@
+{
+  "yaml.schemas": {
+    "schema/entries.schema.json": "content/entries.yaml"
+  }
+}

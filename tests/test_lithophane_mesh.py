@@ -13,6 +13,7 @@ from blender_core.lithophane import (
     LithophaneSpec,
     MountType,
     ShapeType,
+    audit_3mf,
     build_3mf_package,
     export_binary_stl,
     export_calibration_card_stl,
@@ -63,6 +64,21 @@ class TestLithophaneMesh(unittest.TestCase):
         self.assertAlmostEqual(dx, 66.0, delta=0.05)
         self.assertAlmostEqual(dz, 46.0, delta=0.05)
         self.assertGreaterEqual(dy, 2.4)
+
+    def test_resource_estimate_matches_generated_regular_grid(self):
+        spec = LithophaneSpec(
+            width_mm=20.0, height_mm=30.0, pitch_mm=0.5,
+            mount_type=MountType.FRAME_BORDER, border_width_mm=3.0,
+            buttress=ButtressSpec(enabled=False), add_mouse_ears=False,
+        )
+        estimate = spec.estimate_panel_resources()
+        grid = np.full((estimate["image_rows"], estimate["image_cols"]), 1.5, dtype=np.float32)
+        vertices, faces = generate_flat_mesh(grid, spec)
+        self.assertEqual(len(vertices), estimate["vertices"])
+        self.assertEqual(len(faces), estimate["triangles"])
+        output = self.tmp_path / "estimated.stl"
+        export_binary_stl(vertices, faces, output)
+        self.assertEqual(output.stat().st_size, estimate["binary_stl_bytes"])
 
     def test_curved_arc_mesh_watertightness(self):
         spec = LithophaneSpec(
@@ -156,7 +172,7 @@ class TestLithophaneMesh(unittest.TestCase):
         self.assertTrue(reloaded.is_winding_consistent)
         self.assertGreater(reloaded.volume, 0.0)
 
-    def test_bambu_3mf_packaging(self):
+    def test_generic_3mf_packaging(self):
         spec = LithophaneSpec(shape=ShapeType.FLAT, width_mm=40.0, height_mm=40.0, add_mouse_ears=False, buttress=ButtressSpec(enabled=False))
         verts, faces = generate_flat_mesh(self.grid, spec)
 
@@ -168,9 +184,34 @@ class TestLithophaneMesh(unittest.TestCase):
         with zipfile.ZipFile(threemf_path, "r") as zf:
             names = zf.namelist()
             self.assertIn("3D/3dmodel.model", names)
-            self.assertIn("Metadata/BambuStudio_Project.json", names)
+            self.assertNotIn("Metadata/BambuStudio_Project.json", names)
             self.assertIn("[Content_Types].xml", names)
             self.assertIn("_rels/.rels", names)
+
+        report = audit_3mf(
+            threemf_path,
+            expected_vertex_count=len(verts),
+            expected_face_count=len(faces),
+            expected_bounds_mm=np.array([verts.min(axis=0), verts.max(axis=0)]),
+        )
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["slicer_import"], "BLOCKED")
+
+        damaged = self.tmp_path / "wrong-units.3mf"
+        with zipfile.ZipFile(threemf_path) as source, zipfile.ZipFile(damaged, "w") as target:
+            for member in source.namelist():
+                payload = source.read(member)
+                if member == "3D/3dmodel.model":
+                    payload = payload.replace(b'unit="millimeter"', b'unit="inch"')
+                target.writestr(member, payload)
+        damaged_report = audit_3mf(
+            damaged,
+            expected_vertex_count=len(verts),
+            expected_face_count=len(faces),
+            expected_bounds_mm=np.array([verts.min(axis=0), verts.max(axis=0)]),
+        )
+        self.assertEqual(damaged_report["status"], "FAIL")
+        self.assertIn("unit", " ".join(damaged_report["errors"]))
 
     def test_calibration_card_generation(self):
         verts, faces = generate_step_wedge_card()

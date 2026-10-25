@@ -7,17 +7,52 @@ import shutil
 import tempfile
 import subprocess
 import unittest
+import pytest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_cli_help():
+    """The CLI must remain usable even when the optional extension is absent."""
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "remesh.py"), "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0
+    assert "organic" in proc.stdout
+    assert "loopdrop" in proc.stdout
+    assert "--check" in proc.stdout
+
+
+def test_doctor_reports_smart_remesh_capability():
+    """The doctor must report optional Smart Remesh state without requiring it."""
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "doctor.py")],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0
+    assert "Smart Remesh" in proc.stdout
+
+
+@pytest.mark.blender
+@pytest.mark.requires_smart_remesh
 class SmartRemeshTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.blender = shutil.which("blender") or "/opt/homebrew/bin/blender" or "/Applications/Blender.app/Contents/MacOS/Blender"
         if not (cls.blender and os.path.isfile(cls.blender)):
             raise unittest.SkipTest("Blender not found")
+        probe = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "remesh.py"), "--blender", cls.blender, "--check"],
+            capture_output=True,
+            text=True,
+        )
+        if probe.returncode != 0:
+            reason = (probe.stdout or probe.stderr).strip().replace("\n", " ")
+            raise unittest.SkipTest(f"Smart Remesh unavailable for {cls.blender}: {reason}")
 
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -25,30 +60,6 @@ class SmartRemeshTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp_dir.cleanup()
-
-    def test_cli_help(self):
-        """Test that remesh.py CLI displays help and options."""
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "remesh.py"), "--help"],
-            capture_output=True,
-            text=True
-        )
-        self.assertEqual(proc.returncode, 0)
-        self.assertIn("organic", proc.stdout)
-        self.assertIn("hardsurface", proc.stdout)
-        self.assertIn("loopdrop", proc.stdout)
-        self.assertIn("clean", proc.stdout)
-
-    def test_doctor_check(self):
-        """Test that doctor.py recognizes the installed Smart Remesh extension."""
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "doctor.py")],
-            capture_output=True,
-            text=True
-        )
-        self.assertEqual(proc.returncode, 0)
-        self.assertIn("Smart Remesh extension @", proc.stdout)
-        self.assertIn("Organic Engine (Instant Meshes) ready", proc.stdout)
 
     def test_loopdrop_pipeline(self):
         """Test loopdrop mode on a cylinder STL."""

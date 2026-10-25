@@ -1,0 +1,45 @@
+{
+  "updatedAt": "2026-10-15T06:30:43.732366+00:00",
+  "results": [
+    {
+      "name": "portable-fonts",
+      "command": [
+        "node",
+        "tests/browser_portable_fonts.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.22,
+      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/portable-fonts.log"
+    },
+    {
+      "name": "browser-main",
+      "command": [
+        "node",
+        "tests/browser_quality.mjs"
+      ],
+      "exitCode": 1,
+      "seconds": 4.12,
+      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-main.log"
+    },
+    {
+      "name": "browser-routes",
+      "command": [
+        "node",
+        "tests/browser_routes_quality.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 12.73,
+      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-routes.log"
+    },
+    {
+      "name": "browser-offline",
+      "command": [
+        "node",
+        "tests/browser_offline_quality.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.85,
+      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-offline.log"
+    }
+  ]
+}

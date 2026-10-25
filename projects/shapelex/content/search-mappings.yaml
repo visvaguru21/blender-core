@@ -1,0 +1,95 @@
+- query: rounded edge
+  ids:
+  - fillet
+- query: slanted edge
+  ids:
+  - chamfer
+- query: pill shape
+  ids:
+  - stadium
+  - capsule
+- query: screw head flush cone
+  ids:
+  - countersink
+- query: stepped hole
+  ids:
+  - counterbore
+  - stepped-hole
+- query: raised text
+  ids:
+  - emboss
+- query: hollow out
+  ids:
+  - shell
+- query: taper for mould
+  ids:
+  - draft-angle
+- query: s curve edge
+  ids:
+  - ogee
+- query: rim around screen
+  ids:
+  - bezel
+- query: cone gear
+  ids:
+  - bevel-gear
+- query: allen
+  ids:
+  - hex-socket-drive
+  - socket-head-cap-screw
+- query: skirting
+  ids:
+  - baseboard
+- query: rebate
+  ids:
+  - rabbet
+- query: soccer ball
+  ids:
+  - truncated-icosahedron
+- query: cooling tower
+  ids:
+  - hyperboloid
+- query: snap lock
+  ids:
+  - snap-fit
+  - cantilever-snap-fit
+  - double-cantilever-snap-fit
+  - squeeze-release-latch
+- query: twist lock
+  ids:
+  - bayonet-mount
+  - bayonet-coupling
+  - helical-ramp-twist-lock
+  - push-and-turn-lock
+  - twist-lock-container-latch
+- query: quarter turn lock
+  ids:
+  - quarter-turn-fastener
+  - quarter-turn-compression-latch
+  - cam-latch
+- query: quick release lock
+  ids:
+  - ball-lock-pin
+  - ball-lock-coupling
+  - side-release-buckle
+- query: push lock
+  ids:
+  - push-to-close-latch
+  - push-push-latch
+  - push-to-release-snap-latch
+- query: over centre lock
+  ids:
+  - over-center-latch
+  - over-center-toggle-clamp
+- query: cabinet lock
+  ids:
+  - cam-latch
+  - keyed-cam-latch
+  - electronic-cabinet-latch
+- query: key lock
+  ids:
+  - pin-tumbler-lock
+  - wafer-tumbler-lock
+  - lever-tumbler-lock
+  - disc-detainer-lock
+  - padlock

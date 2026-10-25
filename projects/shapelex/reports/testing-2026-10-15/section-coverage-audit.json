@@ -1,0 +1,30 @@
+{
+  "missingRequiredSections": [
+    {
+      "id": "eye-bolt",
+      "rendererKind": "blender",
+      "sourceStlSha256": "c9bed14b084b63660083540be9cc0c360ea19ae1f378bcc8b8b430586468c885"
+    },
+    {
+      "id": "parallel-pipe-thread",
+      "rendererKind": "blender",
+      "sourceStlSha256": "d5abbdaed650ebbc638b249cdee44b9e5ffb8b92dd0b930ad4dae83403caa26c"
+    },
+    {
+      "id": "round-thread",
+      "rendererKind": "blender",
+      "sourceStlSha256": "adc8deeb22581d3eb2465e37386aacf97d8a3cd3c5b24476f1d023c50e208e9b"
+    },
+    {
+      "id": "thumb-screw",
+      "rendererKind": "blender",
+      "sourceStlSha256": "aa2cf8d1639225db96f73363f72d9a1dac68d216308f919d0e0cac3cbd542947"
+    },
+    {
+      "id": "u-bolt",
+      "rendererKind": "blender",
+      "sourceStlSha256": "add3b68b413c7c43afd443ede797a2005235691265bf3f815f4322866fdfe7ec"
+    }
+  ],
+  "count": 5
+}

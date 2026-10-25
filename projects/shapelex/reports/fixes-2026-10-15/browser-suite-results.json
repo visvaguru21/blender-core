@@ -1,0 +1,44 @@
+[
+  {
+    "suite": "portable_fonts",
+    "exitCode": 0,
+    "seconds": 1.05,
+    "log": "browser-portable_fonts.log"
+  },
+  {
+    "suite": "quality",
+    "exitCode": 0,
+    "seconds": 38.23,
+    "log": "browser-quality.log"
+  },
+  {
+    "suite": "routes_quality",
+    "exitCode": 0,
+    "seconds": 14.22,
+    "log": "browser-routes_quality.log"
+  },
+  {
+    "suite": "offline_quality",
+    "exitCode": 0,
+    "seconds": 3.48,
+    "log": "browser-offline_quality.log"
+  },
+  {
+    "suite": "responsive_quality",
+    "exitCode": 0,
+    "seconds": 16.42,
+    "log": "browser-responsive_quality.log"
+  },
+  {
+    "suite": "accessibility_controls",
+    "exitCode": 0,
+    "seconds": 2.14,
+    "log": "browser-accessibility_controls.log"
+  },
+  {
+    "suite": "image_delivery",
+    "exitCode": 0,
+    "seconds": 0.99,
+    "log": "browser-image_delivery.log"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "route": "home",
+    "viewport": 320,
+    "documentWidth": 320
+  },
+  {
+    "route": "c/locking",
+    "viewport": 320,
+    "documentWidth": 320
+  },
+  {
+    "route": "i/cotter-pin",
+    "viewport": 320,
+    "documentWidth": 320
+  }
+]

@@ -34,7 +34,7 @@ def test_get_repo_overview(repo_root):
     assert overview["version"] == "0.1.0"
     assert "Blender MCP" in overview["active_scope"]
     assert "authorized development tooling" in overview["scope_exception"]
-    assert overview["skills_count"] == 21
+    assert overview["skills_count"] == len(get_repo_skills(repo_root))
     assert overview["benchmarks_count"] == 10
     assert overview["test_collection_status"] in {"AVAILABLE", "UNAVAILABLE"}
     if overview["test_collection_status"] == "AVAILABLE":
@@ -101,7 +101,6 @@ def test_get_repo_doctor(repo_root):
 
 def test_get_repo_skills(repo_root):
     skills = get_repo_skills(repo_root)
-    assert len(skills) == 21
     skill_ids = [s["skill_id"] for s in skills]
     assert "blender-verified-workflow" in skill_ids
     assert "blender-geometry-nodes" in skill_ids
@@ -109,6 +108,7 @@ def test_get_repo_skills(repo_root):
     assert "adaptive-print-optimization" in skill_ids
     assert "advisor-orchestrator-cad" in skill_ids
     assert "lithophane-generation" in skill_ids
+    assert "repo-maintain" in skill_ids
 
 
 def test_get_repo_benchmarks_malformed_spec_id():

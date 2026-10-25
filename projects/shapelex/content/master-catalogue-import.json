@@ -1,0 +1,44 @@
+sourceFile: 3d-shape-vocabulary-library-IMPLEMENTATION-PLAN-v2.md
+sourceSha256: e9785b73c1e8877386251c486e8ab3c6ccd4166bcb506249ba2923cd505042b2
+planMasterRows: 1163
+draftRowsImported: 1010
+authoredTermsOutsideMasterList: 10
+totalEntries: 1173
+rowsBySectionCode:
+  ARC: 62
+  CNT: 12
+  CON: 24
+  CRN: 22
+  CRV: 32
+  DEF: 22
+  DIM: 40
+  EDG: 38
+  ENC: 46
+  FIT: 28
+  FRE: 24
+  FST: 81
+  FUR: 36
+  HDL: 22
+  HNG: 22
+  HOL: 30
+  JNT: 32
+  JWL: 20
+  MCH: 22
+  MLD: 26
+  PAT: 24
+  PLY: 22
+  PRN: 28
+  PRO: 34
+  PTX: 44
+  REC: 34
+  S2D: 60
+  SEC: 26
+  SHM: 30
+  SLT: 26
+  SOL: 42
+  SPR: 14
+  SRF: 24
+  TEX: 34
+  TOP: 36
+  VEW: 26
+  WLD: 18
