@@ -39,6 +39,7 @@ jobs:
             tests/test_task_runtime.py \
             tests/test_package_resources.py \
             tests/test_web_ui_security.py \
+            tests/test_launcher.py \
             tests/test_evaluators.py \
             tests/test_benchmark_execution.py \
             tests/test_skill_workflow.py \

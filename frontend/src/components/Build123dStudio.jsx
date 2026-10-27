@@ -7,29 +7,31 @@ import {
 import ModelPreview from "./ModelPreview";
 import "./modeling.css";
 
+import firstPart from "../../../examples/first-part.json";
+
 const initialDimensions = [20, 20, 30];
 
-export default function Build123dStudio() {
+export default function Build123dStudio({ guidedExample = false }) {
   const [scene, setScene] = useState(null);
   const [taskId, setTaskId] = useState("");
   const [technique, setTechnique] = useState("box");
-  const [dimensions, setDimensions] = useState(initialDimensions);
-  const [description, setDescription] = useState("Dimensioned build123d part");
+  const [dimensions, setDimensions] = useState(guidedExample ? firstPart.dimensions_mm : initialDimensions);
+  const [description, setDescription] = useState(guidedExample ? firstPart.description : "My part");
   const [pin, setPin] = useState(null);
   const [instruction, setInstruction] = useState("");
   const [radius, setRadius] = useState(5);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("Define a part to start the build123d viewer.");
+  const [status, setStatus] = useState("Choose a shape and dimensions, then generate your part.");
 
   const run = async (action, payload, done) => {
     setBusy(true);
     setError("");
-    setStatus(`Running build123d ${action}…`);
+    setStatus(action === "build" ? "Creating your part…" : "Saving your comment…");
     try {
       const data = await build123dRequest(action, payload);
       done(data);
-      setStatus(`Completed build123d ${action}.`);
+      setStatus(action === "build" ? "Your part is ready. Inspect it below, then download the STL." : "Comment saved.");
     } catch (exception) {
       setError(exception.message);
       setStatus("Blocked or failed — no geometry change claimed.");
@@ -88,14 +90,19 @@ export default function Build123dStudio() {
   const modelObjects = visibleModelObjects(scene);
   return (
     <div className="modeling-studio">
-      <h2>CAD viewer · build123d · Comment & regenerate later</h2>
-      <p>
-        This is the Blender-independent CAD path. build123d creates a
-        dimensioned solid, then the portal lets you point at a surface and save
-        a revision-bound comment for the next parametric edit.
-      </p>
+      <h2>Create a part</h2>
+      <p>Choose a box, cylinder, or sphere and set its dimensions in millimetres. No open Blender scene is needed. The description names your part; it does not generate arbitrary shapes.</p>
+      {guidedExample && <section className="first-part-guide" aria-label="Beginner walkthrough">
+        <h3>Your first part: a 40 × 30 × 10 mm block</h3>
+        <ol>
+          <li>The example values are filled in below. Keep them for your first run.</li>
+          <li>Choose <strong>Generate part</strong> and inspect the model that appears.</li>
+          <li>Choose <strong>Download STL</strong>. Open it in your slicer using millimetres and check that it measures 40 × 30 × 10 mm.</li>
+        </ol>
+        <p>You can finish this walkthrough without a printer. Exporting a model does not verify a physical print.</p>
+      </section>}
       <section className="build123d-card">
-        <h3>Generate a parametric solid</h3>
+        <h3>Shape and size</h3>
         <label>
           Part description
           <textarea
@@ -105,7 +112,7 @@ export default function Build123dStudio() {
           />
         </label>
         <label>
-          Technique
+          Shape
           <select
             value={technique}
             disabled={busy}
@@ -140,7 +147,7 @@ export default function Build123dStudio() {
           </label>
         ))}
         <button disabled={busy || !description.trim()} onClick={build}>
-          Generate build123d artifact
+          Generate part
         </button>
       </section>
       <p role="status" aria-live="polite">{status}</p>
@@ -166,7 +173,7 @@ export default function Build123dStudio() {
                   href={scene.artifact.url}
                   download
                 >
-                  Download evaluated STL
+                  Download STL
                 </a>
               )}
             </div>

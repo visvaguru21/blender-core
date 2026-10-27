@@ -1,12 +1,35 @@
-# Blender Core Automation Pipeline
+# Blender Core
 
-> 📌 **Active scope:** Blender-first scene creation and modification through a configured Blender MCP connection. See [Supported Scope](docs/SCOPE.md).
+A local workspace for measured CAD parts, uploaded meshes, and connected Blender scenes.
+Start with **Create a part**, **Edit a model**, or the experimental **Make a lithophane** workflow.
+See [Supported Scope](docs/SCOPE.md) for boundaries and retained legacy tools.
 
-This repository contains Blender scene helpers, reusable assets, geometry checks,
-and artifact evidence for a Blender-MCP-centered workflow. Historical OpenSCAD,
-Fusion, ParamaCraft, and print-optimization code remains available for reference
-but is not part of the supported product path.
+## Start the app
 
+Prerequisites: Python 3.11 or newer and Node.js with npm (Node 22 is tested).
+Run these commands from this repository's folder. First-time setup creates a local
+`.venv`, installs the app dependencies, builds the interface, and opens your browser:
+
+```bash
+python3 scripts/launch.py --setup
+```
+
+On subsequent visits:
+
+```bash
+python3 scripts/launch.py
+```
+
+Keep the terminal open; press Ctrl+C to stop the app. The launcher opens a local
+connection link so you do not need to copy a key. Use `--no-browser` to open the
+printed link yourself, `--port 8081` if the default port is busy, or `--check` to
+check dependencies without starting the app. Setup needs internet access;
+normal startup uses the installed dependencies.
+
+**First visit:** choose **Try the beginner example** for a ready-filled part and
+follow the [first-part walkthrough](docs/GETTING_STARTED.md) through download.
+Blender is not required for this example. Editing a live Blender scene requires
+the separate bridge setup below.
 
 ## Repository Structure
 
@@ -55,8 +78,9 @@ separate mutation token when one is not supplied:
 python scripts/web_ui.py
 ```
 
-Paste the printed token into the dashboard footer before starting a mutation
-job. Set `BLENDER_CORE_DASHBOARD_TOKEN` or pass `--auth-token` for a stable
+For this manual server route, build the interface first with `npm ci` and
+`npm run build` in `frontend/`. Paste the printed token into the connection-key
+field before creating or editing a model. Set `BLENDER_CORE_DASHBOARD_TOKEN` or pass `--auth-token` for a stable
 development token.
 
 User-model uploads accept up to 128 MB by default. Set
@@ -69,6 +93,8 @@ tracked in [Implementation Status](docs/IMPLEMENTATION_STATUS.md).
 
 ## Supported usage
 
+- **Measured CAD parts**: Create a box, cylinder, or sphere with build123d and download its STL.
+- **Uploaded meshes**: Inspect and apply supported spatial edits in the local interface.
 - **Blender workflow helpers**: Execute reviewed scripts in `scripts/blender/` via `blender -b -P script_name.py`.
 - **Blender MCP**: Use the configured MCP connection as the authoritative interface for scene creation and modification.
 

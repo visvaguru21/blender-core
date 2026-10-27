@@ -18,6 +18,11 @@ STL artifacts plus revision-bound spatial comments. Comments do not silently
 mutate a build123d model; the next parametric regeneration must map them to a
 named feature or dimension.
 
+The local launcher (`python3 scripts/launch.py`) opens a task-based start screen.
+Its beginner example uses the existing build123d path. Lithophanes remain
+experimental, and advanced diagnostics and legacy tools remain separate from
+the three entry points. The launcher does not configure the live Blender bridge.
+
 ## In scope
 
 - Blender scene and mesh creation/modification.

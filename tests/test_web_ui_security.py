@@ -244,3 +244,13 @@ def test_user_model_upload_route_requires_auth_and_returns_viewer_scene(dashboar
     assert request("GET", artifact_path, headers=headers)[0] == 200
     assert request("POST", "/api/user-model/upload", body=b"{}", headers={})[0] == 401
     assert request("POST", "/api/user-model/unknown", body=b"{}", headers=headers)[0] == 404
+
+
+def test_launch_session_requires_valid_local_auth(dashboard_roots):
+    assert request('GET', '/api/session')[0] == 401
+    assert request('GET', '/api/session', headers={'X-Blender-Core-Token': 'wrong'})[0] == 401
+    status, body = request('GET', '/api/session', headers={'X-Blender-Core-Token': 'test-token'})
+    assert status == 200
+    assert json.loads(body) == {'application': 'blender-core', 'authenticated': True}
+    assert b'test-token' not in body
+    assert request('GET', '/api/session', headers={'Host': 'example.com', 'X-Blender-Core-Token': 'test-token'})[0] == 403

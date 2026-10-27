@@ -19,14 +19,15 @@ import {
 export default function Header({ activeTab, setActiveTab, overview, doctorStatus }) {
   const [showAdvanced, setShowAdvanced] = useState(false)
   const tabs = [
+    { id: 'home', label: 'Start here', icon: Compass },
     { id: 'modeling', label: '3D Viewer & Comments', icon: Compass },
-    { id: 'build123d', label: 'CAD / build123d', icon: Box },
-    { id: 'user-model', label: 'User Model / Spatial Edit', icon: Upload },
+    { id: 'build123d', label: 'Create a part', icon: Box },
+    { id: 'user-model', label: 'Edit a model', icon: Upload },
     { id: 'overview', label: 'Overview & Scope', icon: Compass },
     { id: 'features', label: 'Feature Matrix', icon: LayoutGrid, count: '27' },
     { id: 'doctor', label: 'System Doctor', icon: Activity, badge: doctorStatus },
     { id: 'skills', label: 'Skills', icon: Cpu, count: overview?.skills_count },
-    { id: 'lithophane', label: 'Lithophane Studio', icon: Sparkles, tag: 'v2.0' },
+    { id: 'lithophane', label: 'Make a lithophane', icon: Sparkles, tag: 'Experimental' },
     { id: 'benchmarks', label: 'Benchmarks', icon: Gauge, count: '10' },
     { id: 'artifacts', label: 'Artifacts', icon: FolderGit2 },
     { id: 'blender', label: 'Blender MCP', icon: Terminal },
@@ -87,7 +88,7 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                Dev Hub
+                Local workspace
               </span>
               <span style={{
                 background: 'rgba(16, 185, 129, 0.15)',
@@ -102,18 +103,18 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
                 gap: 5
               }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981' }}></span>
-                Blender-MCP First Scope
+                Blender & CAD
               </span>
             </div>
             <p style={{ margin: '2px 0 0', color: '#94a3b8', fontSize: 12 }}>
-              6-Stage Lifecycle Runtime, Independent QA Evaluators, & Automated Benchmarks
+              Create a part, edit a model, or turn a photo into relief.
             </p>
           </div>
         </div>
 
         {/* Global Stats Pills */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {overview?.git_revision && (
+          {showAdvanced && overview?.git_revision && (
             <div style={{
               display: 'flex',
               alignItems: 'center',
@@ -132,7 +133,7 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
             </div>
           )}
 
-          <div style={{
+          {showAdvanced && <div style={{
             display: 'flex',
             alignItems: 'center',
             gap: 6,
@@ -148,7 +149,7 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
               {overview?.test_collection_count ?? '—'}
             </span>
             <span style={{ color: '#94a3b8' }}>tests collected</span>
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -161,8 +162,7 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
         gap: 6,
         overflowX: 'auto'
       }}>
-        <button aria-expanded={showAdvanced} onClick={() => setShowAdvanced(value => !value)} style={{color:'#cbd5e1',background:'transparent',border:'1px solid #334155',borderRadius:6,padding:'8px 12px'}}>Advanced diagnostics & legacy tools</button>
-        {tabs.filter(tab => showAdvanced || tab.id === 'modeling' || tab.id === 'build123d' || tab.id === 'user-model' || tab.id === activeTab).map((tab) => {
+        {tabs.filter(tab => showAdvanced || ['home', 'build123d', 'user-model', 'lithophane', activeTab].includes(tab.id)).map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
           return (
@@ -216,6 +216,7 @@ export default function Header({ activeTab, setActiveTab, overview, doctorStatus
             </button>
           )
         })}
+        <button aria-expanded={showAdvanced} onClick={() => setShowAdvanced(value => !value)} style={{color:'#cbd5e1',background:'transparent',border:'1px solid #334155',borderRadius:6,padding:'8px 12px'}}>Advanced diagnostics & legacy tools</button>
       </nav>
     </header>
   )

@@ -1,3 +1,6 @@
+import Welcome from './components/Welcome'
+import { consumeLaunchToken } from './launchSession'
+import { apiFetch } from './api'
 import React, { useState, useEffect } from 'react'
 import ModelingStudio from './components/ModelingStudio'
 import Build123dStudio from './components/Build123dStudio'
@@ -14,12 +17,24 @@ import OptimizerStudioTab from './components/OptimizerStudioTab'
 import LithophaneStudioTab from './components/LithophaneStudioTab'
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('modeling')
+  const [activeTab, setActiveTab] = useState('home')
   const [overview, setOverview] = useState(null)
   const [doctorStatus, setDoctorStatus] = useState('UNKNOWN')
   const [apiToken, setApiToken] = useState(
-    () => window.localStorage.getItem('blender_core_token') || ''
+    () => consumeLaunchToken()
   )
+
+  const [guidedExample, setGuidedExample] = useState(false)
+  const [connection, setConnection] = useState('Checking connection…')
+  useEffect(() => {
+    let active = true
+    apiFetch('/api/session').then(async response => {
+      const session = response.ok ? await response.json() : null
+      const authenticated = session?.application === 'blender-core' && session?.authenticated === true
+      if (active) setConnection(authenticated ? 'Connected to the local app' : 'Open the connection link printed by the launcher, or enter its connection key below.')
+    }).catch(() => { if (active) setConnection('Cannot reach the local app. Start the launcher and try again.') })
+    return () => { active = false }
+  }, [apiToken])
 
   useEffect(() => {
     fetchOverview()
@@ -58,8 +73,10 @@ export default function App() {
 
       {/* Main Tab Content Container */}
       <main style={{ maxWidth: 1400, width: '100%', margin: '24px auto', padding: '0 24px', flex: 1 }}>
+        <p role="status" className="connection-status">{connection}</p>
+        {activeTab === 'home' && <Welcome onChoose={(tab, example = false) => { setGuidedExample(example); setActiveTab(tab) }} />}
         {activeTab === 'modeling' && <ModelingStudio />}
-        {activeTab === 'build123d' && <Build123dStudio />}
+        {activeTab === 'build123d' && <Build123dStudio guidedExample={guidedExample} />}
         {activeTab === 'user-model' && <UserModelStudio />}
         {activeTab === 'overview' && <OverviewTab overview={overview} setActiveTab={setActiveTab} />}
         {activeTab === 'features' && <FeatureMatrixTab />}
@@ -83,23 +100,20 @@ export default function App() {
       }}>
         <div style={{ maxWidth: 1400, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <strong style={{ color: '#94a3b8' }}>blender-core</strong> • Autonomous 3D Modeling Automation & Verification Engine
+            <strong style={{ color: '#94a3b8' }}>blender-core</strong> • Local modeling workspace
           </div>
           <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              API token
+              Connection key
               <input
                 type="password"
                 value={apiToken}
                 onChange={(event) => updateApiToken(event.target.value)}
-                placeholder="Paste startup token"
+                placeholder="Paste launcher key"
                 aria-label="Dashboard mutation API token"
                 style={{ width: 180, padding: '5px 8px', margin: 0 }}
               />
             </label>
-            <span>Authoritative Scope: <span style={{ color: '#38bdf8' }}>Blender MCP</span></span>
-            <span>CLI: <code style={{ color: '#cbd5e1' }}>scripts/cad.py</code></span>
-            <span>Environment: <code style={{ color: '#cbd5e1' }}>scripts/doctor.py</code></span>
           </div>
         </div>
       </footer>

@@ -204,7 +204,11 @@ class Handler(BaseHTTPRequestHandler):
         query = urllib.parse.parse_qs(parsed.query)
 
         # Developer & Repository Endpoints
-        if path == "/api/repo/overview":
+        if path == "/api/session":
+            if not self._authorized():
+                return self._json({"error": "Open the connection link printed by the launcher"}, 401)
+            return self._json({"application": "blender-core", "authenticated": True})
+        elif path == "/api/repo/overview":
             self._json(get_repo_overview(WORKSPACE_ROOT))
         elif path == "/api/repo/features":
             self._json({"features": get_repo_features(WORKSPACE_ROOT)})

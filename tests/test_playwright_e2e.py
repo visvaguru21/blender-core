@@ -58,7 +58,7 @@ def test_recovered_lithophane_completion_cannot_replace_edited_settings():
             page.route(f"**/api/lithophane/jobs/{job_id}", lambda route: pending.append(route))
             page.goto(FRONTEND_URL, wait_until="domcontentloaded")
             page.locator('header nav button:has-text("Advanced diagnostics & legacy tools")').click()
-            page.locator('header nav button:has-text("Lithophane Studio")').click()
+            page.locator('header nav button:has-text("Make a lithophane")').click()
             page.wait_for_timeout(50)
             expect(page.get_by_label("Image width (mm)")).to_be_visible()
             expect(page.get_by_role("button", name="Cancel generation", exact=True)).to_be_visible()
@@ -102,8 +102,8 @@ def test_full_localhost_e2e():
 
         # Verify Developer Header
         expect(page.locator("header h1")).to_contain_text("blender-core")
-        expect(page.locator("text=Blender-MCP First Scope")).to_be_visible()
-        expect(page.locator("header").get_by_text("tests collected")).to_be_visible()
+        expect(page.locator("text=Blender & CAD")).to_be_visible()
+        expect(page.get_by_role("heading", name="What would you like to make?")).to_be_visible()
         page.screenshot(path=os.path.join(SCREENSHOT_DIR, "01_developer_overview.png"))
         print("✓ Tab 1: Overview loaded with live test collection badge and scope definition.")
 
@@ -155,7 +155,7 @@ def test_full_localhost_e2e():
         print("✓ Tab 6: Blender MCP schemas and procedural scripts verified.")
 
         # 7. Test Lithophane Studio Tab
-        page.locator('header nav button:has-text("Lithophane Studio")').click()
+        page.locator('header nav button:has-text("Make a lithophane")').click()
         page.wait_for_timeout(500)
         expect(page.locator("h1:has-text('Lithophane Studio')")).to_be_visible()
         expect(page.locator("select option[value='arc_portrait_classic_90x120']")).to_be_attached()
