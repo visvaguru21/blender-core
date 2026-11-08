@@ -13,6 +13,7 @@ const initialDimensions = [20, 20, 30];
 
 export default function Build123dStudio({ guidedExample = false }) {
   const [scene, setScene] = useState(null);
+  const [builtParameters, setBuiltParameters] = useState(null);
   const [taskId, setTaskId] = useState("");
   const [technique, setTechnique] = useState("box");
   const [dimensions, setDimensions] = useState(guidedExample ? firstPart.dimensions_mm : initialDimensions);
@@ -40,22 +41,38 @@ export default function Build123dStudio({ guidedExample = false }) {
     }
   };
 
-  const build = () =>
+  const fields = technique === "box"
+    ? [{ label: "Width (X, mm)", index: 0 }, { label: "Depth (Y, mm)", index: 1 }, { label: "Height (Z, mm)", index: 2 }]
+    : technique === "cylinder"
+      ? [{ label: "Diameter (mm)", index: 0 }, { label: "Height (mm)", index: 2 }]
+      : [{ label: "Diameter (mm)", index: 0 }];
+  const invalid = (value) => value === "" || !Number.isFinite(Number(value)) || Number(value) <= 0 || Number(value) > 1_000_000;
+  const hasInvalidDimensions = fields.some(({ index }) => invalid(dimensions[index]));
+  const shapeDimensions = technique === "box" ? dimensions.map(Number)
+    : technique === "cylinder" ? [Number(dimensions[0]), Number(dimensions[0]), Number(dimensions[2])]
+    : [Number(dimensions[0]), Number(dimensions[0]), Number(dimensions[0])];
+  const parameters = JSON.stringify({ technique, dimensions: shapeDimensions, description });
+  const previewOutdated = scene && builtParameters !== parameters;
+
+  const build = () => {
+    if (busy || hasInvalidDimensions || !description.trim() || description.trim().length > 2000) return;
     run(
       "build",
       {
         technique,
-        dimensions_mm: dimensions.map(Number),
+        dimensions_mm: shapeDimensions,
         description,
         name: description || "build123d model",
       },
       (data) => {
         setScene(data.scene);
+        setBuiltParameters(parameters);
         setTaskId(data.task_id);
         setPin(null);
         setInstruction("");
       },
     );
+  };
 
   const select = (hit) => {
     const result = selectableSurfaceHit(scene, hit, false);
@@ -95,7 +112,7 @@ export default function Build123dStudio({ guidedExample = false }) {
       {guidedExample && <section className="first-part-guide" aria-label="Beginner walkthrough">
         <h3>Your first part: a 40 × 30 × 10 mm block</h3>
         <ol>
-          <li>The example values are filled in below. Keep them for your first run.</li>
+          <li>For this example, choose Box and set the width to 40, depth to 30, and height to 10 mm.</li>
           <li>Choose <strong>Generate part</strong> and inspect the model that appears.</li>
           <li>Choose <strong>Download STL</strong>. Open it in your slicer using millimetres and check that it measures 40 × 30 × 10 mm.</li>
         </ol>
@@ -114,6 +131,7 @@ export default function Build123dStudio({ guidedExample = false }) {
         <label>
           Shape
           <select
+            aria-label="Shape"
             value={technique}
             disabled={busy}
             onChange={(event) => setTechnique(event.target.value)}
@@ -123,30 +141,33 @@ export default function Build123dStudio({ guidedExample = false }) {
             <option value="sphere">Sphere</option>
           </select>
         </label>
-        {[
-          "X / diameter (mm)",
-          "Y / diameter (mm)",
-          "Z / height (mm)",
-        ].map((label, index) => (
-          <label key={label}>
-            {label}
-            <input
-              type="number"
-              min="0.001"
-              step="0.1"
-              value={dimensions[index]}
-              disabled={busy}
-              onChange={(event) =>
-                setDimensions((current) =>
-                  current.map((value, item) =>
-                    item === index ? Number(event.target.value) : value,
-                  ),
-                )
-              }
-            />
-          </label>
-        ))}
-        <button disabled={busy || !description.trim()} onClick={build}>
+        {fields.map(({ label, index }) => {
+          const isInvalid = invalid(dimensions[index]);
+          const errorId = `dimension-error-${index}`;
+          return (
+            <label key={label}>
+              {label}
+              <input
+                type="number"
+                aria-label={label}
+                min="0.000001"
+                max="1000000"
+                step="any"
+                value={dimensions[index]}
+                disabled={busy}
+                aria-invalid={isInvalid}
+                aria-describedby={isInvalid ? errorId : undefined}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setDimensions((current) => current.map((item, position) => position === index ? value : item));
+                }}
+              />
+              {isInvalid && <span id={errorId} style={{ color: "#fca5a5" }}>Enter a number greater than 0 and no more than 1,000,000 mm.</span>}
+            </label>
+          );
+        })}
+        {description.trim().length > 2000 && <p role="alert">Part description must be at most 2,000 characters.</p>}
+        <button disabled={busy || !description.trim() || description.trim().length > 2000 || hasInvalidDimensions} onClick={build}>
           Generate part
         </button>
       </section>
@@ -154,6 +175,7 @@ export default function Build123dStudio({ guidedExample = false }) {
       {error && <p role="alert" style={{ color: "#fca5a5" }}>{error}</p>}
       {scene && (
         <>
+          {previewOutdated && <p role="status">The preview and download show the last generated part, not the current settings. Generate again to update them.</p>}
           <p>
             Revision <code>{scene.revision.slice(0, 12)}</code> · build123d ·
             world millimetres · {modelObjects.length} model object
@@ -167,6 +189,7 @@ export default function Build123dStudio({ guidedExample = false }) {
                 backendLabel="Actual build123d geometry"
                 onPick={busy ? () => {} : select}
               />
+              {scene.artifact?.topology_status === "REVIEW" && <p role="alert" style={{ color: "#fca5a5" }}>The exported mesh needs review: it is not watertight. Inspect or repair it before using it for printing.</p>}
               {scene.artifact && (
                 <a
                   className="build123d-download"

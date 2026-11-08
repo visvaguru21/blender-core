@@ -69,12 +69,12 @@ Synthesized from **`obra/superpowers`**, **`addyosmani/agent-skills`**, and **`S
 ```
 
 ### 🧠 Core Agent Skills in `.agents/skills/`
-1. [`cad-spec-driven-design`](file:///Users/visva/blender-core/.agents/skills/cad-spec-driven-design/SKILL.md) — 5-axis requirements interrogation (Envelope, Fit & Tolerances, Mechanical Shear Vectors, Overhangs, Parameter Schemas) before writing a single line of CAD.
-2. [`parametric-tdd-and-qa`](file:///Users/visva/blender-core/.agents/skills/parametric-tdd-and-qa/SKILL.md) — 3D Test-Driven Development with closed-loop geometry verification, manifold integrity gates, and headless Bambu Studio proof.
-3. [`advisor-orchestrator-cad`](file:///Users/visva/blender-core/.agents/skills/advisor-orchestrator-cad/SKILL.md) — 3-tier multi-agent coordination loop (Advisor $\to$ Orchestrator $\to$ Worker) for complex multi-component 3D assemblies.
-4. [`print-performance-audit`](file:///Users/visva/blender-core/.agents/skills/print-performance-audit/SKILL.md) — Automated manufacturing performance audit measuring exact print time, filament mass ($g$), layer count, and cost.
-5. [`blueprint-to-3d-model`](file:///Users/visva/blender-core/.agents/skills/blueprint-to-3d-model/SKILL.md) — Converts 2D drawings and technical blueprints into validated 3D STEP/3MF models.
-6. [`adaptive-print-optimization`](file:///Users/visva/blender-core/.agents/skills/adaptive-print-optimization/SKILL.md) — 9-zone reinforcement & speed optimizer for Bambu Lab P1S.
+1. [`cad-spec-driven-design`](../.agents/skills/cad-spec-driven-design/SKILL.md) — 5-axis requirements interrogation (Envelope, Fit & Tolerances, Mechanical Shear Vectors, Overhangs, Parameter Schemas) before writing a single line of CAD.
+2. [`parametric-tdd-and-qa`](../.agents/skills/parametric-tdd-and-qa/SKILL.md) — 3D Test-Driven Development with closed-loop geometry verification, manifold integrity gates, and headless Bambu Studio proof.
+3. [`advisor-orchestrator-cad`](../.agents/skills/advisor-orchestrator-cad/SKILL.md) — 3-tier multi-agent coordination loop (Advisor $\to$ Orchestrator $\to$ Worker) for complex multi-component 3D assemblies.
+4. [`print-performance-audit`](../.agents/skills/print-performance-audit/SKILL.md) — Automated manufacturing performance audit measuring exact print time, filament mass ($g$), layer count, and cost.
+5. [`blueprint-to-3d-model`](../.agents/skills/blueprint-to-3d-model/SKILL.md) — Converts 2D drawings and technical blueprints into validated 3D STEP/3MF models.
+6. [`adaptive-print-optimization`](../.agents/skills/adaptive-print-optimization/SKILL.md) — 9-zone reinforcement & speed optimizer for Bambu Lab P1S.
 
 ---
 
@@ -82,7 +82,7 @@ Synthesized from **`obra/superpowers`**, **`addyosmani/agent-skills`**, and **`S
 * **What is it?** A system that takes an image, technical drawing, or blueprint and builds a real, solid CAD model (`.step`, `.stl`, `.3mf`).
 * **Kid Metaphor:** Like giving a sketch of a castle to a master LEGO builder who turns it into real, interlocking precision bricks!
 * **Key Files:**
-  - Skill: [`.agents/skills/blueprint-to-3d-model/SKILL.md`](file:///Users/visva/blender-core/.agents/skills/blueprint-to-3d-model/SKILL.md)
+  - Skill: [`.agents/skills/blueprint-to-3d-model/SKILL.md`](../.agents/skills/blueprint-to-3d-model/SKILL.md)
   - Scripts: `scripts/build_part.py`, `scripts/validate_spec.py`, `scripts/inspect_mesh.py`
 
 #### How to use it:
@@ -96,9 +96,9 @@ Synthesized from **`obra/superpowers`**, **`addyosmani/agent-skills`**, and **`S
 * **What is it?** Normal slicers fill the entire inside of a print with the exact same density. Our optimizer creates **9 different zones** in the model: it makes bolt holes and necks super strong (5 walls, 60% infill), but makes big bulky middles light (2 walls, 8% lightning/gyroid infill).
 * **Kid Metaphor:** Like giving a superhero heavy titanium armor on their chest and shield arm, but lightweight running shoes on their feet so they can run super fast!
 * **Key Files:**
-  - Skill: [`.agents/skills/adaptive-print-optimization/SKILL.md`](file:///Users/visva/blender-core/.agents/skills/adaptive-print-optimization/SKILL.md)
-  - Pipeline: [`tools/print_opt/pipeline.py`](file:///Users/visva/blender-core/tools/print_opt/pipeline.py)
-  - Playbook: [`.agents/skills/adaptive-print-optimization/resources/master-playbook.md`](file:///Users/visva/blender-core/.agents/skills/adaptive-print-optimization/resources/master-playbook.md)
+  - Skill: [`.agents/skills/adaptive-print-optimization/SKILL.md`](../.agents/skills/adaptive-print-optimization/SKILL.md)
+  - Pipeline: [`tools/print_opt/pipeline.py`](../tools/print_opt/pipeline.py)
+  - Playbook: [`.agents/skills/adaptive-print-optimization/resources/master-playbook.md`](../.agents/skills/adaptive-print-optimization/resources/master-playbook.md)
 
 #### How to use it (One-Line CLI):
 ```bash
@@ -112,9 +112,9 @@ python tools/print_opt/pipeline.py path/to/my_model.stl artifacts/task-01/ --int
 * **What is it?** A system that writes 3D models using pure mathematical code (`.scad`). You can change the height, width, hole diameter, or wall thickness with simple sliders or chat prompts.
 * **Kid Metaphor:** Like a recipe for cookies where you can type *"make it 2 times taller and add 3 chocolate chips"*, and the oven bakes it immediately!
 * **Key Files:**
-  - Orchestrator: [`src/blender_core/openscad/openscad_workflow.py`](file:///Users/visva/blender-core/src/blender_core/openscad/openscad_workflow.py)
-  - Parser & AI Bridge: [`src/blender_core/openscad/openscad_ai_bridge.py`](file:///Users/visva/blender-core/src/blender_core/openscad/openscad_ai_bridge.py)
-  - Renderer: [`src/blender_core/openscad/openscad_renderer.py`](file:///Users/visva/blender-core/src/blender_core/openscad/openscad_renderer.py)
+  - Orchestrator: [`src/blender_core/openscad/openscad_workflow.py`](../src/blender_core/openscad/openscad_workflow.py)
+  - Parser & AI Bridge: [`src/blender_core/openscad/openscad_ai_bridge.py`](../src/blender_core/openscad/openscad_ai_bridge.py)
+  - Renderer: [`src/blender_core/openscad/openscad_renderer.py`](../src/blender_core/openscad/openscad_renderer.py)
 
 #### How to use it:
 ```python
@@ -132,8 +132,8 @@ flow.render_stl()
 * **What is it?** A background controller that runs **Bambu Studio** automatically without opening any windows. It calculates print time, filament grams, layer speeds, and warns you if overhangs will droop.
 * **Kid Metaphor:** A master chef who looks at your recipe, calculates how long it will bake down to the exact second, and tells you if your cake might collapse before putting it in the oven!
 * **Key Files:**
-  - Slicer Script: [`src/blender_core/slicer/bambu_ai_slicer.py`](file:///Users/visva/blender-core/src/blender_core/slicer/bambu_ai_slicer.py)
-  - Prompts Guide: [`docs/mcp_slicer_prompts.md`](file:///Users/visva/blender-core/docs/mcp_slicer_prompts.md)
+  - Slicer Script: [`src/blender_core/slicer/bambu_ai_slicer.py`](../src/blender_core/slicer/bambu_ai_slicer.py)
+  - Prompts Guide: [`docs/mcp_slicer_prompts.md`](../docs/mcp_slicer_prompts.md)
 
 #### How to use it:
 ```bash
@@ -147,8 +147,8 @@ python src/blender_core/slicer/bambu_ai_slicer.py my_model.stl
 * **What is it?** Direct communication between this AI assistant and **Autodesk Fusion 360**. You type what you want in chat, and it draws sketches, extrudes shapes, and fillets corners live on your screen in Fusion 360!
 * **Kid Metaphor:** Remote-controlled robot hands that take control of Fusion 360 and build 3D models while you watch!
 * **Key Files:**
-  - Python Client: [`src/blender_core/mcp/fusion_mcp_client.py`](file:///Users/visva/blender-core/src/blender_core/mcp/fusion_mcp_client.py)
-  - Setup Guide: [`docs/FUSION_MCP_GUIDE.md`](file:///Users/visva/blender-core/docs/FUSION_MCP_GUIDE.md)
+  - Python Client: [`src/blender_core/mcp/fusion_mcp_client.py`](../src/blender_core/mcp/fusion_mcp_client.py)
+  - Setup Guide: [`docs/FUSION_MCP_GUIDE.md`](../docs/FUSION_MCP_GUIDE.md)
 
 #### How to use it:
 ```python
@@ -167,13 +167,13 @@ client.fillet_edges(radius=3.0)
 * **AI Scene Decomposition & Exclusion**: When Antigravity receives the image, its **Pro Vision Model** automatically detects all objects in the scene (separating the target part from scale props like pens, coins, hands, and background clutter) and interactively confirms exclusions before generating CAD!
 * **Kid Metaphor:** A magic camera on your browser where you click on any picture on the internet, and your 3D workshop builds it instantly!
 * **Key Files:**
-  - Chrome Extension (Manifest V3): [`tools/chrome_extension/`](file:///Users/visva/blender-core/tools/chrome_extension/)
-  - Bridge Daemon: [`scripts/bridge/antigravity_bridge.py`](file:///Users/visva/blender-core/scripts/bridge/antigravity_bridge.py)
+  - Chrome Extension (Manifest V3): [`tools/chrome_extension/`](../tools/chrome_extension/)
+  - Bridge Daemon: [`scripts/bridge/antigravity_bridge.py`](../scripts/bridge/antigravity_bridge.py)
   - Incoming Task Target: `blueprints/incoming_task.json`
 
 #### How to install the Chrome Extension:
 1. Open Chrome $\to$ `chrome://extensions/` $\to$ Enable **Developer mode**.
-2. Click **Load unpacked** $\to$ Select `/Users/visva/blender-core/tools/chrome_extension`.
+2. Click **Load unpacked** $\to$ Select `<repo-root>/tools/chrome_extension`.
 
 #### How to start the Bridge Daemon:
 ```bash
@@ -188,12 +188,12 @@ python3 scripts/paramacraft.py bridge
 * **What is it?** A collection of ready-to-run Python scripts that instantly generate practical everyday objects or manipulate complex meshes in Blender.
 * **Kid Metaphor:** A toy box full of pre-made templates you can build in 2 seconds!
 * **Included Generators:**
-  - 🗄️ **Desk Organizers:** [`scripts/generators/generate_desk_organizer.py`](file:///Users/visva/blender-core/scripts/generators/generate_desk_organizer.py)
-  - 🔑 **Keychains:** [`scripts/generators/generate_keychain.py`](file:///Users/visva/blender-core/scripts/generators/generate_keychain.py)
-  - 🗑️ **Trash Bins:** [`scripts/generators/generate_trash_bin.py`](file:///Users/visva/blender-core/scripts/generators/generate_trash_bin.py)
-  - 🌵 **Cactus Stands:** [`scripts/generators/generate_cactus_stand.py`](file:///Users/visva/blender-core/scripts/generators/generate_cactus_stand.py)
-  - 🖼️ **Photo Stands:** [`scripts/blender/make_photo_stand.py`](file:///Users/visva/blender-core/scripts/blender/make_photo_stand.py)
-  - ✂️ **Multi-Part Model Splitter:** [`scripts/utils/separate_model_parts.py`](file:///Users/visva/blender-core/scripts/utils/separate_model_parts.py)
+  - 🗄️ **Desk Organizers:** [`scripts/generators/generate_desk_organizer.py`](../scripts/generators/generate_desk_organizer.py)
+  - 🔑 **Keychains:** [`scripts/generators/generate_keychain.py`](../scripts/generators/generate_keychain.py)
+  - 🗑️ **Trash Bins:** [`scripts/generators/generate_trash_bin.py`](../scripts/generators/generate_trash_bin.py)
+  - 🌵 **Cactus Stands:** [`scripts/generators/generate_cactus_stand.py`](../scripts/generators/generate_cactus_stand.py)
+  - 🖼️ **Photo Stands:** [`scripts/blender/make_photo_stand.py`](../scripts/blender/make_photo_stand.py)
+  - ✂️ **Multi-Part Model Splitter:** [`scripts/utils/separate_model_parts.py`](../scripts/utils/separate_model_parts.py)
 
 ---
 
@@ -201,9 +201,9 @@ python3 scripts/paramacraft.py bridge
 * **What is it?** A local visual parametric 3D customizer web studio mirroring MakerWorld MakerLab ParamaCraft. It gives you an interactive 3D WebGL viewport on a Bambu Lab P1S build plate, live slider controls, collapsible section accordions, search & filter bars, quick preset profiles, dual Customizer vs Editor (`/edit`) modes, manifold quality gates, **21 built-in parametric templates** across 7 categories, and direct **Headless Bambu Slicing verification** with print time, layer count, and filament metrics!
 * **Kid Metaphor:** A video game customizer screen where you slide bars to customize your 3D parts, pick quick presets like "Medium Toolbox" or "AA Battery Caddy", preview them in 3D on your Bambu bed, test slicing metrics in seconds, and download ready-to-print 3MF / STL / STEP files!
 * **Key Files:**
-  - Guide: [`docs/PARAMACRAFT_GUIDE.md`](file:///Users/visva/blender-core/docs/PARAMACRAFT_GUIDE.md)
-  - CLI & Server: [`scripts/paramacraft.py`](file:///Users/visva/blender-core/scripts/paramacraft.py)
-  - Core Package: [`src/blender_core/paramacraft/`](file:///Users/visva/blender-core/src/blender_core/paramacraft/)
+  - Guide: [`docs/PARAMACRAFT_GUIDE.md`](../docs/PARAMACRAFT_GUIDE.md)
+  - CLI & Server: [`scripts/paramacraft.py`](../scripts/paramacraft.py)
+  - Core Package: [`src/blender_core/paramacraft/`](../src/blender_core/paramacraft/)
 
 #### How to start the Web Studio:
 ```bash

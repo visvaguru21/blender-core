@@ -1,3 +1,4 @@
+import os
 import bpy
 
 # Reset scene
@@ -6,7 +7,7 @@ for obj in bpy.data.objects:
     bpy.data.objects.remove(obj, do_unlink=True)
 
 # Import STL
-stl_path = '/Users/visva/Downloads/Kunkum Chivil.stl'
+stl_path = os.path.expanduser('~/Downloads/Kunkum Chivil.stl')
 bpy.ops.wm.stl_import(filepath=stl_path)
 container = bpy.context.selected_objects[0]
 container.name = 'Kunkum_Chivil'
@@ -67,11 +68,11 @@ else:
     container.data.materials[0] = mat
 
 # Export final STL
-export_path = '/Users/visva/blender-core/Kunkum_Chivil_Partitioned.stl'
+export_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Kunkum_Chivil_Partitioned.stl'))
 bpy.ops.wm.stl_export(filepath=export_path, export_selected_objects=False)
 
 # Save blend file
-blend_path = '/Users/visva/blender-core/Kunkum_Chivil_Partitioned.blend'
+blend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Kunkum_Chivil_Partitioned.blend'))
 bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 
 print('PARTITION REMESH AND UNION COMPLETE - GAPLESS')

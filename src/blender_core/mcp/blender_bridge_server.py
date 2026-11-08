@@ -199,62 +199,113 @@ class BridgeServer:
                 exec(code, namespace, namespace)
                 return {"status": "success"}
         elif method == "blender_call":
-            # Wave 1 & 2: Operator calling with context override.
+            from blender_core.mcp.context_guard import execute_operator_safe
             name = params.get("name")
             args = params.get("args", {})
-            
-            if not isinstance(name, str) or not _OPERATOR_NAME.fullmatch(name):
-                raise ValueError("Operator name must be '<category>.<operator>'")
-            category, operator = name.split(".", 1)
-            try:
-                op = getattr(getattr(bpy.ops, category), operator)
-            except AttributeError as exc:
-                raise ValueError("Operator not found: {0}".format(name)) from exc
-                
-            # Basic context resolution based on operator name
-            required_area = None
-            if name.startswith("node."):
-                required_area = "NODE_EDITOR"
-            elif name.startswith("uv."):
-                required_area = "IMAGE_EDITOR"
-            elif name.startswith("sequencer."):
-                required_area = "SEQUENCE_EDITOR"
-            elif name.startswith("graph."):
-                required_area = "GRAPH_EDITOR"
-            
-            res = None
-            if required_area:
-                # Find area and override context
-                override_success = False
-                for window in bpy.context.window_manager.windows:
-                    for area in window.screen.areas:
-                        if area.type == required_area:
-                            for region in area.regions:
-                                if region.type == "WINDOW":
-                                    with bpy.context.temp_override(
-                                        window=window, area=area, region=region
-                                    ):
-                                        res = op(**args)
-                                    override_success = True
-                                    break
-                            if override_success:
-                                break
-                    if override_success:
-                        break
-                if not override_success:
-                    # Fallback if area not found
-                    res = op(**args)
-            else:
-                res = op(**args)
-
-            result_values = set(res or {"FINISHED"})
-            if "CANCELLED" in result_values:
-                raise BridgeCancelledError("Blender operator was cancelled", "OPERATOR_CANCELLED")
-            if "FINISHED" not in result_values:
-                raise RuntimeError(
-                    "Blender operator did not finish: {0}".format(sorted(result_values))
+            active_obj = params.get("active_object")
+            mode = params.get("mode")
+            outcome = execute_operator_safe(
+                bpy, name, args, active_object_name=active_obj, mode=mode
+            )
+            status = outcome.get("status")
+            if status == "cancelled":
+                raise BridgeCancelledError(
+                    outcome.get("message", "Blender operator was cancelled"),
+                    "OPERATOR_CANCELLED",
                 )
-            return {"status": "success", "result": sorted(result_values)}
+            if status == "error":
+                raise RuntimeError(
+                    outcome.get(
+                        "message",
+                        "Blender operator did not finish: {0}".format(outcome.get("result")),
+                    )
+                )
+            return outcome
+        elif method == "verify_mesh":
+            from blender_core.diagnostics.oracle import verify_mesh_in_blender
+            object_name = params.get("object_name", "")
+            assertions = params.get("assertions", {})
+            return verify_mesh_in_blender(object_name, assertions)
+        elif method == "render_inspect":
+            from blender_core.vision.inspector import render_multiview_sheet
+            return render_multiview_sheet(
+                object_name=params.get("object_name"),
+                resolution=params.get("resolution", 512),
+                wireframe=params.get("wireframe", True),
+            )
+        elif method == "cad_primitive":
+            from blender_core.cad.csg import cad_primitive_add
+            return cad_primitive_add(
+                shape=params.get("shape", "box"),
+                name=params.get("name", "CAD_Part"),
+                dimensions_mm=params.get("dimensions_mm", [10, 10, 10]),
+                location_mm=params.get("location_mm"),
+                rotation_deg=params.get("rotation_deg"),
+                align_z0=params.get("align_z0", True),
+            )
+        elif method == "cad_boolean":
+            from blender_core.cad.csg import cad_boolean
+            return cad_boolean(
+                target_name=params.get("target_name"),
+                tool_name=params.get("tool_name"),
+                operation=params.get("operation", "DIFFERENCE"),
+                solver=params.get("solver", "EXACT"),
+                delete_tool=params.get("delete_tool", True),
+            )
+        elif method == "cad_hole":
+            from blender_core.cad.csg import cad_hole
+            return cad_hole(
+                target_name=params.get("target_name"),
+                location_mm=params.get("location_mm", [0, 0, 0]),
+                axis=params.get("axis", "Z"),
+                diameter_mm=params.get("diameter_mm", 5.0),
+                depth_mm=params.get("depth_mm", 20.0),
+                counterbore_diameter_mm=params.get("counterbore_diameter_mm"),
+                counterbore_depth_mm=params.get("counterbore_depth_mm"),
+            )
+        elif method == "cad_fillet_chamfer":
+            from blender_core.cad.csg import cad_fillet_chamfer
+            return cad_fillet_chamfer(
+                target_name=params.get("target_name"),
+                edge_filter=params.get("edge_filter", "VERTICAL"),
+                radius_mm=params.get("radius_mm", 2.0),
+                mode=params.get("mode", "FILLET"),
+                segments=params.get("segments", 4),
+            )
+        elif method == "cad_align":
+            from blender_core.cad.csg import cad_align
+            return cad_align(
+                source_name=params.get("source_name"),
+                target_name=params.get("target_name"),
+                mode=params.get("mode", "CENTER_XY"),
+            )
+        elif method == "import_stl":
+            import os
+            from pathlib import Path
+            filepath = params.get("filepath", "")
+            object_name = params.get("object_name", "")
+            path_obj = Path(filepath)
+            if not path_obj.is_absolute():
+                repo_root = Path(__file__).resolve().parents[3]
+                path_obj = repo_root / filepath
+            if not path_obj.exists():
+                raise FileNotFoundError(f"STL file not found: {path_obj}")
+
+            if hasattr(bpy.ops.wm, "stl_import"):
+                bpy.ops.wm.stl_import(filepath=str(path_obj))
+            elif hasattr(bpy.ops.import_mesh, "stl"):
+                bpy.ops.import_mesh.stl(filepath=str(path_obj))
+            else:
+                raise RuntimeError("No Blender STL importer operator available")
+
+            imported = bpy.context.active_object
+            if imported and object_name:
+                imported.name = object_name
+            return {
+                "success": True,
+                "object_name": imported.name if imported else "",
+                "filepath": str(path_obj),
+            }
         elif method == "get_scene":
             objects = [{"name": obj.name, "type": obj.type} for obj in bpy.data.objects]
             return {"objects": objects}

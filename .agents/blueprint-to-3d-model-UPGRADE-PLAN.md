@@ -52,7 +52,7 @@ The upgrade converts it into a bundled skill where gates are **executable script
 | Antigravity guidance | Treat scripts as **black boxes** (run `--help`, don't read source); **include decision trees** |
 | MCP server key | `blender` |
 | MCP server package | `djeada/blender-mcp-server` v0.1.3 (MIT) — **not** `ahujasid/blender-mcp` |
-| MCP binary | `/Users/visva/blender-mcp-server/.venv/bin/blender-mcp-server` |
+| MCP binary | `~/blender-mcp-server/.venv/bin/blender-mcp-server` |
 | OS | macOS (Apple Silicon assumed — **no CUDA**) |
 | Tool count | 27 tools across 7 namespaces — **verified against the live server 2026-08-13** |
 | Tool loading mode | **Lazy** — Antigravity reads tool schemas on demand and invokes via `call_mcp_tool` |

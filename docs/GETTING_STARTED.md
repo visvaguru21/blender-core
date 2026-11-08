@@ -24,7 +24,7 @@ A restarted launcher creates a new key, so use its new link.
 ## 2. Load the example
 
 On **Start here**, choose **Try the beginner example**. You will see a box with
-X = 40, Y = 30, and Z = 10, all in millimetres. Keep these values for this run.
+Width (X) = 40, Depth (Y) = 30, and Height (Z) = 10, all in millimetres. Keep these values for this run.
 The part description is a name, not an instruction to generate arbitrary shapes.
 
 ## 3. Generate and inspect

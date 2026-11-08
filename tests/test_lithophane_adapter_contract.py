@@ -27,7 +27,7 @@ def test_adapter_is_opt_in_and_preset_round_trips():
     assert spec.lamp_adapter_id == "philips_joyvision_27_32_v1"
     assert LithophaneSpec.from_dict(spec.to_dict()) == spec
     for preset in get_preset_catalog():
-        if preset.get("kind") == "photo_panel" and preset["id"] != "joyvision_arc_90x120":
+        if preset.get("kind") == "photo_panel" and preset["id"] not in ("joyvision_arc_90x120", "joyvision_arc_120x80"):
             assert preset["spec"]["lamp_adapter_id"] is None
 
 

@@ -1,3 +1,4 @@
+import os
 import bpy
 import bmesh
 import math
@@ -42,7 +43,7 @@ bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={"value":(0, 0.015, 0)})
 bpy.ops.object.mode_set(mode='OBJECT')
 
 # Export STL
-output_path = "/Users/visva/Downloads/Low_Poly_Cat.stl"
+output_path = os.path.expanduser("~/Downloads/Low_Poly_Cat.stl")
 try:
     bpy.ops.export_mesh.stl(filepath=output_path, check_existing=False, use_selection=False, global_scale=1000.0)
 except Exception:

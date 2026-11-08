@@ -2,7 +2,21 @@
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["playwright", "mcp", "--headless"]
+      "args": [
+        "playwright",
+        "mcp",
+        "--headless"
+      ]
+    },
+    "gemini-bridge": {
+      "command": "node",
+      "args": [
+        "./mcp-servers/gemini-bridge/src/server.mjs"
+      ],
+      "env": {
+        "GOOGLE_CLOUD_PROJECT": "<YOUR_GOOGLE_CLOUD_PROJECT>",
+        "GOOGLE_CLOUD_LOCATION": "global"
+      }
     }
   }
 }

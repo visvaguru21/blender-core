@@ -1002,10 +1002,21 @@ export default function LithophaneStudioTab() {
             <option value="">None — panel only</option>
             <option value={JOYVISION_ADAPTER_ID}>Philips JoyVision — 27 / 32 mm collar</option>
           </select>
-          {hasLampAdapter && <p style={{ color: '#94a3b8', fontSize: 12, lineHeight: 1.5, marginBottom: 0 }}>
-            Uses the previously fitted 27 / 32 mm collar with a 3 mm collar height. This profile fixes the image at 90 × 120 mm, a 120° curve, and a 3 mm frame.
-            The panel, base, and collar are one piece, so changing the photo requires reprinting the base. The new assembly still needs a physical print and lamp-fit check.
-          </p>}
+          {hasLampAdapter && <div style={{ marginTop: 10 }}>
+            <p style={{ color: '#94a3b8', fontSize: 12, lineHeight: 1.5, marginBottom: 8 }}>
+              Uses the fitted 27 / 32 mm collar (3 mm height) with a 120° curve and 3 mm frame.
+              The panel, base, and collar are fused into one piece.
+            </p>
+            <label style={label}>Adapter panel orientation</label>
+            <select value={`${widthMm}x${heightMm}`} onChange={e => {
+              if (e.target.value === '120x80') { setWidthMm(120); setHeightMm(80); }
+              else { setWidthMm(90); setHeightMm(120); }
+              setActivePreset(null);
+            }} style={field}>
+              <option value="90x120">Portrait — 90 × 120 mm</option>
+              <option value="120x80">Landscape — 120 × 80 mm (fits 3:2 photos, no empty margin)</option>
+            </select>
+          </div>}
           <label style={{ ...label, display: 'block', marginTop: 12 }}>Photo fit</label>
           <select value={aspectMode} onChange={e => { setAspectMode(e.target.value); setActivePreset(null) }} style={field}>
             <option value="preserve">Preserve entire photo (pad if needed)</option>

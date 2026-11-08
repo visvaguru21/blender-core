@@ -1,7 +1,8 @@
+import os
 import bpy
 
 # Open the existing partitioned file
-bpy.ops.wm.open_mainfile(filepath='/Users/visva/blender-core/Kunkum_Chivil_Partitioned.blend')
+bpy.ops.wm.open_mainfile(filepath=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Kunkum_Chivil_Partitioned.blend')))
 
 container = bpy.data.objects.get('Kunkum_Chivil')
 if container:
@@ -21,11 +22,11 @@ if container:
     bpy.ops.object.modifier_apply(modifier='Voxel_Remesh')
     
     # Export final STL
-    export_path = '/Users/visva/blender-core/Kunkum_Chivil_Partitioned_Remeshed.stl'
+    export_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Kunkum_Chivil_Partitioned_Remeshed.stl'))
     bpy.ops.wm.stl_export(filepath=export_path, export_selected_objects=True)
     
     # Save blend file
-    blend_path = '/Users/visva/blender-core/Kunkum_Chivil_Partitioned.blend'
+    blend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Kunkum_Chivil_Partitioned.blend'))
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     
     print('REMESH COMPLETE')

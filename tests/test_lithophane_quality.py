@@ -48,8 +48,8 @@ class TestLithophaneQuality(unittest.TestCase):
         catalog = get_preset_catalog()
         planned = [p for p in catalog if p["kind"] != "legacy"]
         active = [p for p in catalog if p["availability"] == "available"]
-        self.assertEqual(len(planned), 21)
-        self.assertEqual(len(active), 13)
+        self.assertEqual(len(planned), 22)
+        self.assertEqual(len(active), 14)
         for preset in active:
             resolved = LithophaneSpec.from_dict(preset["spec"])
             self.assertEqual(resolved.to_dict(), preset["spec"])

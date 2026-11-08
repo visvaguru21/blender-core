@@ -48,7 +48,7 @@ The rebuilt round-thread raster was visually inspected: its mesh-derived hatched
 
 ## Reproduction
 
-Run `node --test tests/*.test.js`, `python3 -m unittest discover -s tests -p "test_*.py" -v`, and `SHAPELEX_URL=http://127.0.0.1:4174/ npm run test:browser` from the project directory. The final Python coverage was executed in three disjoint groups, as shown above. The no-change build ran in the task-owned copy `/Users/visva/blender-core/scratch/shapelex-full-test-20261015` using `python3 scripts/assert_incremental_build.py`.
+Run `node --test tests/*.test.js`, `python3 -m unittest discover -s tests -p "test_*.py" -v`, and `SHAPELEX_URL=http://127.0.0.1:4174/ npm run test:browser` from the project directory. The final Python coverage was executed in three disjoint groups, as shown above. The no-change build ran in the task-owned copy `<repo-root>/scratch/shapelex-full-test-20261015` using `python3 scripts/assert_incremental_build.py`.
 
 Catalogue SHA-256: `cab94becf6d8cbf3fa3858d2cdec4f83a6b59488cb78282a6b310f3f33010d8f`. The live site is [ShapeLex](http://127.0.0.1:4174/).
 

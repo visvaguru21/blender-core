@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { searchScore } from 'file:///Users/visva/blender-core/projects/shapelex/search.js'
+import { searchScore } from '../../search.js'
 import { readFile } from 'node:fs/promises'
 
-const catalogue = JSON.parse(await readFile(new URL('../public/data/catalogue.json', new URL('file:///Users/visva/blender-core/projects/shapelex/tests/search.test.js')), 'utf8'))
+const catalogue = JSON.parse(await readFile(new URL('../public/data/catalogue.json', new URL('../../tests/search.test.js', import.meta.url)), 'utf8'))
 const find = id => catalogue.entries.find(entry => entry.id === id)
 const results = query => catalogue.entries.map((entry, index) => ({ entry, score: searchScore(entry, query), index })).filter(item => item.score).sort((a, b) => b.score - a.score || a.index - b.index).map(item => item.entry.id)
 

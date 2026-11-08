@@ -1,7 +1,7 @@
 # ShapeLex implementation plan v2 status
 
 This is an evidence-based status audit of
-`/Users/visva/Downloads/3d-shape-vocabulary-library-IMPLEMENTATION-PLAN-v2.md`.
+`~/Downloads/3d-shape-vocabulary-library-IMPLEMENTATION-PLAN-v2.md`.
 “Adapted” means the requirement is met by the local static web editor using a
 different implementation than the plan's example stack. “Partial” means
 implementation or evidence remains outstanding. The imported catalogue rows
@@ -32,7 +32,7 @@ remain drafts until a qualified person reviews their content.
 | 19. Optional backend | Intentionally omitted | No remote “describe it” or image-identification service; the local review API is loopback-only. |
 | 20. Implementation phases | Implementation and regression complete; review pending | Local app, authoring, geometry, rendering, plate composition, raster delivery and resumable commands are implemented. Imported content review remains. |
 | 21. Workflows | Implemented | Copy/search, adding a term, local review, comparison and category print flows exist. |
-| 22. Testing and quality gates | PASS for executed automated gates | All 229 Python checks, 12 JavaScript checks and seven browser suites pass. Every supported default gets a fresh export check; all delivered models, images and downloads pass integrity checks. All 11 discovered issue groups are resolved in [the fix report](/Users/visva/blender-core/projects/shapelex/reports/fixes-2026-10-15/REPORT.md). |
+| 22. Testing and quality gates | PASS for executed automated gates | All 229 Python checks, 12 JavaScript checks and seven browser suites pass. Every supported default gets a fresh export check; all delivered models, images and downloads pass integrity checks. All 11 discovered issue groups are resolved in [the fix report](../reports/fixes-2026-10-15/REPORT.md). |
 | 23. Security | Implemented | Local review server is loopback-bound; validation, escaping and security regressions are included. |
 | 24. Performance, accessibility, offline | PASS for executed gates | Quiet Lighthouse scores are 94/100/100/100. All 20 responsive route/width checks, accessible controls and offline checks pass. Category collages use 83% fewer image bytes; the local server handles request bursts without dropped images. |
 | 25. Deployment and asset storage | Implemented for selected local option | Static assets, local serving and CI workflow exist. Public hosting and shared cloud storage are optional. |
@@ -81,4 +81,4 @@ Automated regression success does not close the human-review requirement or prov
 
 ## Latest QA
 
-[Current fixes and passing regression results](/Users/visva/blender-core/projects/shapelex/reports/fixes-2026-10-15/REPORT.md). The [original audit](/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/REPORT.md) is preserved as baseline evidence.
+[Current fixes and passing regression results](../reports/fixes-2026-10-15/REPORT.md). The [original audit](../reports/testing-2026-10-15/REPORT.md) is preserved as baseline evidence.

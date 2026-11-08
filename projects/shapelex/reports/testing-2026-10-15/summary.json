@@ -22,7 +22,7 @@
       ],
       "exitCode": 0,
       "seconds": 1.22,
-      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/portable-fonts.log"
+      "log": "<repo-root>/projects/shapelex/reports/testing-2026-10-15/portable-fonts.log"
     },
     {
       "name": "browser-main",
@@ -32,7 +32,7 @@
       ],
       "exitCode": 1,
       "seconds": 4.12,
-      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-main.log"
+      "log": "<repo-root>/projects/shapelex/reports/testing-2026-10-15/browser-main.log"
     },
     {
       "name": "browser-routes",
@@ -42,7 +42,7 @@
       ],
       "exitCode": 0,
       "seconds": 12.73,
-      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-routes.log"
+      "log": "<repo-root>/projects/shapelex/reports/testing-2026-10-15/browser-routes.log"
     },
     {
       "name": "browser-offline",
@@ -52,7 +52,7 @@
       ],
       "exitCode": 0,
       "seconds": 1.85,
-      "log": "/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/browser-offline.log"
+      "log": "<repo-root>/projects/shapelex/reports/testing-2026-10-15/browser-offline.log"
     }
   ],
   "deliveredGeometryAudit": {

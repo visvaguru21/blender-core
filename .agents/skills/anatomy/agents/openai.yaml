@@ -1,0 +1,4 @@
+interface:
+  display_name: "Anatomy for Blender Core"
+  short_description: "Detailed Blender scenes and interactive isometric figures"
+  default_prompt: "Use $anatomy to plan and build a detailed Blender scene with named parts and verified output."

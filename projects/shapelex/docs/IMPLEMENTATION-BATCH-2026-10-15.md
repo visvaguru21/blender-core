@@ -68,4 +68,4 @@ Aggregate catalogue SHA-256: `fe86dafe27aa5570ca67cf95221e157b41b7ad0dd389d98646
 
 ## Subsequent automated QA
 
-[Automated QA and prioritized fix queue](/Users/visva/blender-core/projects/shapelex/reports/testing-2026-10-15/REPORT.md) was produced after this build. Its failures and limitations supersede any inference that successful production alone establishes a release pass.
+[Automated QA and prioritized fix queue](../reports/testing-2026-10-15/REPORT.md) was produced after this build. Its failures and limitations supersede any inference that successful production alone establishes a release pass.

@@ -10,7 +10,8 @@ if [ -n "$PID" ]; then
     echo "🔴 Antigravity Bridge Stopped!"
 else
     echo "Starting Antigravity Bridge Daemon on port 8765..."
-    python3 /Users/visva/blender-core/scripts/bridge/antigravity_bridge.py > /dev/null 2>&1 &
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    python3 "$SCRIPT_DIR/scripts/bridge/antigravity_bridge.py" > /dev/null 2>&1 &
     sleep 1
     NEW_PID=$(pgrep -f "antigravity_bridge.py")
     if [ -n "$NEW_PID" ]; then

@@ -3,7 +3,7 @@
 Antigravity 3D Snip Bridge Daemon for Blender Core
 Listens on http://localhost:8765/build (and /snip) for incoming reference snips
 from the ImgPrompt Chrome extension with zero external API key requirements.
-Saves reference images and task metadata into /Users/visva/blender-core/blueprints/
+Saves reference images and task metadata into <repo-root>/blueprints/
 """
 
 import os
@@ -13,7 +13,8 @@ import time
 import subprocess
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
-BLUEPRINTS_DIR = "/Users/visva/blender-core/blueprints"
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+BLUEPRINTS_DIR = os.path.join(REPO_ROOT, "blueprints")
 
 
 def send_system_notification(task_data):
@@ -60,7 +61,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
         response = {
             "status": "online",
             "service": "Antigravity 3D Snip Bridge",
-            "workspace": "/Users/visva/blender-core",
+            "workspace": REPO_ROOT,
             "blueprintsDir": BLUEPRINTS_DIR,
             "proVisionEnabled": True,
             "apiKeyRequired": False,

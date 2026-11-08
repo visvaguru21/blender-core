@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 const { readFile } = await import('node:fs/promises')
-const expectedCatalogue = JSON.parse(await readFile(new URL('../public/data/catalogue.json', new URL('file:///Users/visva/blender-core/projects/shapelex/tests/browser_quality.mjs')), 'utf8'))
+const expectedCatalogue = JSON.parse(await readFile(new URL('../public/data/catalogue.json', new URL('../../tests/browser_quality.mjs', import.meta.url)), 'utf8'))
 const baseUrl = process.env.SHAPELEX_URL || 'http://127.0.0.1:4173/'
 const browser = await chromium.launch({
   headless: true,

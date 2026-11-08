@@ -1,3 +1,4 @@
+import os
 import bpy
 
 # Reset scene
@@ -6,7 +7,7 @@ for obj in bpy.data.objects:
     bpy.data.objects.remove(obj, do_unlink=True)
 
 # Import STL
-stl_path = '/Users/visva/Downloads/Knitted_Heart.stl'
+stl_path = os.path.expanduser('~/Downloads/Knitted_Heart.stl')
 bpy.ops.wm.stl_import(filepath=stl_path)
 heart = bpy.context.selected_objects[0]
 heart.name = 'Heart_Photo_Stand_Flat'
@@ -70,9 +71,9 @@ if bsdf:
 heart.data.materials.append(mat)
 
 # Export and Save
-export_path = '/Users/visva/blender-core/Heart_Photo_Stand_Flat.stl'
+export_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Heart_Photo_Stand_Flat.stl'))
 bpy.ops.wm.stl_export(filepath=export_path, export_selected_objects=False)
-blend_path = '/Users/visva/blender-core/Heart_Photo_Stand_Flat.blend'
+blend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Heart_Photo_Stand_Flat.blend'))
 bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 
 print('FLAT HEART PHOTO STAND COMPLETE')

@@ -1,8 +1,9 @@
+import os
 import bpy
 import numpy as np
 
 bpy.ops.wm.read_factory_settings(use_empty=False)
-stl_path = '/Users/visva/Downloads/Kunkum Chivil.stl'
+stl_path = os.path.expanduser('~/Downloads/Kunkum Chivil.stl')
 bpy.ops.wm.stl_import(filepath=stl_path)
 obj = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
 

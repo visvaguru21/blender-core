@@ -151,9 +151,20 @@ def test_async_benchmark_job_lifecycle(repo_root):
 
 def test_get_repo_tools_blender(repo_root):
     tools = get_repo_tools_blender(repo_root)
-    assert tools["mcp_tools_count"] == 5
+    assert tools["mcp_tools_count"] == 13
     assert {item["tool_name"] for item in tools["mcp_tools"]} == {
-        "blender_call", "blender_python", "blender_scene", "blender_modeling",
+        "blender_call",
+        "blender_python",
+        "blender_scene",
+        "blender_verify_mesh",
+        "blender_render_inspect",
+        "blender_cad_primitive",
+        "blender_cad_boolean",
+        "blender_cad_hole",
+        "blender_cad_fillet_chamfer",
+        "blender_cad_align",
+        "blender_import_stl",
+        "blender_modeling",
         "build123d_modeling",
     }
     assert tools["mcp_schemas_source"] == "src/blender_core/mcp/blender_server.py"
@@ -181,7 +192,7 @@ def test_lithophane_api(repo_root, tmp_path):
     assert len(presets) >= 20
     assert any(p["id"] == "flat_framed_100" for p in presets)
     available = [p for p in presets if p["availability"] == "available"]
-    assert len(available) == 13
+    assert len(available) == 14
     assert all("spec" in p for p in available)
 
     # Test a small real encoded image; missing images must not fabricate output.

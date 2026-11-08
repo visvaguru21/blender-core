@@ -11,9 +11,12 @@ export function selectLampAdapter(settings, lampAdapterId) {
   const minimum = Number(settings.minThick)
   const minThick = Number.isFinite(minimum) && minimum >= 0.4 && minimum < maxThick
     ? minimum : Math.min(0.8, maxThick - 0.1)
+  const isLandscape = Number(settings.widthMm) >= 120 || Number(settings.widthMm) > Number(settings.heightMm)
+  const widthMm = isLandscape ? 120 : 90
+  const heightMm = isLandscape ? 80 : 120
   return {
     ...settings, lampAdapterId, activePreset: null,
-    shape: 'curved_arc', widthMm: 90, heightMm: 120, arcAngleDeg: 120,
+    shape: 'curved_arc', widthMm, heightMm, arcAngleDeg: 120,
     mountType: 'frame_border', borderWidth: 3, minThick, maxThick,
     pitchMm: ADAPTER_PITCHES.includes(Number(settings.pitchMm)) ? Number(settings.pitchMm) : 0.25,
   }

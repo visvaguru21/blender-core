@@ -52,7 +52,7 @@ bpy.ops.object.modifier_apply(modifier="CutInner")
 bpy.data.objects.remove(inner_box)
 
 # 4. Export STL
-output_path = "/Users/visva/Downloads/Projector_Cap_Simple.stl"
+output_path = os.path.expanduser("~/Downloads/Projector_Cap_Simple.stl")
 
 try:
     bpy.ops.export_mesh.stl(filepath=output_path, check_existing=False, use_selection=False, global_scale=1000.0)

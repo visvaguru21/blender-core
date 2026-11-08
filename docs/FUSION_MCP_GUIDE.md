@@ -10,16 +10,16 @@ This guide explains how to use Fusion 360 MCP integration directly within `blend
 ## 1. Overview & Location of Components
 
 1. **MCP Schemas**:
-   - Registered in Antigravity IDE: `/Users/visva/.gemini/antigravity-ide/mcp/fusion-cad/`
+   - Registered in Antigravity IDE: `~/.gemini/antigravity-ide/mcp/fusion-cad/`
    - Configured tools: `create_rectangle`, `sketch_circle`, `sketch_line`, `sketch_polyline`, `extrude_profile`, `extrude_cut`, `fillet_edges`, `chamfer_edges`, `clear_all`.
 
 2. **Fusion MCP Server**:
-   - Codebase location: `/Users/visva/gemini-projects/Fusion-Mcp-Server/`
-   - Stdio MCP Server: `/Users/visva/gemini-projects/Fusion-Mcp-Server/server.py`
-   - Fusion 360 HTTP Add-in Script: `/Users/visva/gemini-projects/Fusion-Mcp-Server/Scripts/fusion_http_server/`
+   - Codebase location: `~/gemini-projects/Fusion-Mcp-Server/`
+   - Stdio MCP Server: `~/gemini-projects/Fusion-Mcp-Server/server.py`
+   - Fusion 360 HTTP Add-in Script: `~/gemini-projects/Fusion-Mcp-Server/Scripts/fusion_http_server/`
 
 3. **Python Client Module in `blender-core`**:
-   - [fusion_mcp_client.py](file:///Users/visva/blender-core/fusion_mcp_client.py)
+   - [fusion_mcp_client.py](../fusion_mcp_client.py)
 
 ---
 
@@ -29,7 +29,7 @@ To perform live CAD modeling in Autodesk Fusion 360:
 
 1. Open **Autodesk Fusion 360**.
 2. Press **Shift + S** (or go to **Utilities** -> **Scripts and Add-Ins**).
-3. Under **My Scripts**, ensure `fusion_http_server` is present (if missing, click `+` and choose `/Users/visva/gemini-projects/Fusion-Mcp-Server/Scripts/fusion_http_server`).
+3. Under **My Scripts**, ensure `fusion_http_server` is present (if missing, click `+` and choose `~/gemini-projects/Fusion-Mcp-Server/Scripts/fusion_http_server`).
 4. Select `fusion_http_server` and click **Run**.
 5. The message `Fusion HTTP Server started on port 8080!` will confirm it is active.
 

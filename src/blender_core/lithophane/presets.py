@@ -95,6 +95,10 @@ PHOTO_PRESETS: List[Dict[str, Any]] = [
            shape=ShapeType.CURVED_ARC, angle=120,
            lamp_adapter_id="philips_joyvision_27_32_v1",
            description="120° panel fused to the fitted 27/32 mm lamp collar. Reprint the whole assembly for each photo."),
+    _photo("joyvision_arc_120x80", "Philips JoyVision landscape lamp panel", 120, 80,
+           shape=ShapeType.CURVED_ARC, angle=120,
+           lamp_adapter_id="philips_joyvision_27_32_v1",
+           description="120° landscape panel fused to the fitted 27/32 mm lamp collar. Proportioned for 3:2 landscape photos."),
 ]
 
 

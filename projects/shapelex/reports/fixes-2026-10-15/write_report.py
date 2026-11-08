@@ -62,7 +62,7 @@ lines+=['','## Final validation','', '| Check | Result | Evidence |','|---|---|-
  f'- {inventory["importedDrafts"]:,} imported entries still need human terminology, dimension and illustration review. No bulk approvals were made.',
  '- This is the selected local illustrative dictionary. No physical print qualification, optional cloud identification or AI styling is claimed.',
  '', '## Reproduction','',
- 'Run `node --test tests/*.test.js`, `python3 -m unittest discover -s tests -p "test_*.py" -v`, and `SHAPELEX_URL=http://127.0.0.1:4174/ npm run test:browser` from the project directory. The final Python coverage was executed in three disjoint groups, as shown above. The no-change build ran in the task-owned copy `/Users/visva/blender-core/scratch/shapelex-full-test-20261015` using `python3 scripts/assert_incremental_build.py`.',
+ 'Run `node --test tests/*.test.js`, `python3 -m unittest discover -s tests -p "test_*.py" -v`, and `SHAPELEX_URL=http://127.0.0.1:4174/ npm run test:browser` from the project directory. The final Python coverage was executed in three disjoint groups, as shown above. The no-change build ran in the task-owned copy `<repo-root>/scratch/shapelex-full-test-20261015` using `python3 scripts/assert_incremental_build.py`.',
  '', f'Catalogue SHA-256: `{summary["catalogueSha256"]}`. The live site is [ShapeLex](http://127.0.0.1:4174/).',
  '', 'Machine-readable results: [summary](summary.json), [resolved issues](issues.csv). The [original QA report](../testing-2026-10-15/REPORT.md) records the baseline.']
 (OUT/'REPORT.md').write_text('\n'.join(lines)+'\n')

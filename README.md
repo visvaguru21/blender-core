@@ -105,3 +105,5 @@ The new [Print Assembly Framework](docs/PRINT_ASSEMBLY_FRAMEWORK.md) is an
 experimental local extension for previewing planar splits, removable connectors,
 color-separated solids and measured slice comparisons. Its limits and approval
 workflow are documented separately from the supported product paths.
+
+For optional agent-assisted application investigation, see the [REA workflow](docs/REA_WORKFLOW.md).

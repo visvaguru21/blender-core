@@ -314,7 +314,7 @@ class LithophaneSpec:
             # collar must never be scaled to accommodate another panel or lamp.
             supported = (
                 self.shape == ShapeType.CURVED_ARC
-                and self.width_mm == 90.0 and self.height_mm == 120.0
+                and ((self.width_mm == 90.0 and self.height_mm == 120.0) or (self.width_mm == 120.0 and self.height_mm == 80.0))
                 and self.arc_angle_deg == 120.0
                 and self.mount_type == MountType.FRAME_BORDER
                 and self.border_width_mm == 3.0 and self.frame_thickness_mm == 3.0
@@ -325,7 +325,7 @@ class LithophaneSpec:
             )
             if not supported:
                 raise ValueError(
-                    "Philips JoyVision adapter v1 requires a 90 x 120 mm monochrome panel, "
+                    "Philips JoyVision adapter v1 requires a 90 x 120 mm portrait or 120 x 80 mm landscape monochrome panel, "
                     "120 degree curved arc, 3 mm external frame and frame thickness, "
                     "maximum relief thickness <= 3 mm, 0.25 or 0.35 mm sampling, "
                     "and no modeled fins or mouse ears"

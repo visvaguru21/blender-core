@@ -1,0 +1,4 @@
+interface:
+  display_name: "Keyboard Clicker Design"
+  short_description: "Fit clicker parts around mechanical keyboard switches"
+  default_prompt: "Use $keyboard-clicker-design to adapt my supplied top and bottom around my keyboard switch while preserving their exterior design."

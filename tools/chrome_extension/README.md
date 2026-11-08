@@ -31,7 +31,7 @@ A zero-API-key Chrome extension that lets you snip blueprints, CAD technical dra
 3. Click **Load unpacked** (top-left).
 4. Select the directory:
    ```
-   /Users/visva/blender-core/tools/chrome_extension
+   <repo-root>/tools/chrome_extension
    ```
 5. The **ImgPrompt 3D** icon will appear in your Chrome toolbar!
 

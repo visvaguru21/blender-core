@@ -1,6 +1,7 @@
+import os
 import bpy
 
-bpy.ops.wm.open_mainfile(filepath='/Users/visva/blender-core/knitted_heart.blend')
+bpy.ops.wm.open_mainfile(filepath=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'knitted_heart.blend')))
 obj = bpy.data.objects.get('Knitted_Heart')
 
 if obj:

@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import re
+import struct
 import tempfile
 import uuid
 from pathlib import Path
@@ -77,6 +78,33 @@ class Build123dBackend:
         if loaded.vertices.size == 0 or loaded.faces.size == 0:
             raise ValueError("Generated STL contains no mesh faces")
         return loaded
+
+    @staticmethod
+    def _remove_collapsed_sphere_triangles(path: Path) -> None:
+        """Drop pole triangles with repeated vertices, preserving other STL records.
+
+        OpenCascade can emit zero-area pole triangles for a sphere. They add no
+        surface but create spurious edge incidence in the exported mesh. Use
+        exact equality on the exported float coordinates: no welding, movement,
+        or tolerance-based removal is performed.
+        """
+        data = path.read_bytes()
+        if len(data) < 84:
+            raise ValueError("Generated binary STL is truncated")
+        count = struct.unpack_from("<I", data, 80)[0]
+        if len(data) != 84 + count * 50:
+            raise ValueError("Generated binary STL has an invalid triangle count")
+        records = []
+        for offset in range(84, len(data), 50):
+            record = data[offset : offset + 50]
+            coordinates = struct.unpack_from("<9f", record, 12)
+            a, b, c = coordinates[:3], coordinates[3:6], coordinates[6:]
+            if a != b and b != c and a != c:
+                records.append(record)
+        if not records:
+            raise ValueError("Generated sphere STL contains no non-collapsed triangles")
+        if len(records) != count:
+            path.write_bytes(data[:80] + struct.pack("<I", len(records)) + b"".join(records))
 
     def _manifest(self, task_id: str) -> Path:
         return self._task_dir(task_id) / "manifest.json"
@@ -150,28 +178,158 @@ class Build123dBackend:
             "artifact": artifact,
         }
 
+    def _compile_recipe(self, steps: list[dict[str, Any]]):
+        try:
+            from build123d import Box, Cylinder, Sphere, Pos, Rotation, Axis, fillet, chamfer
+        except ImportError as exc:
+            raise RuntimeError("build123d package is required to compile recipes") from exc
+
+        parts = {}
+        last_part = None
+
+        for step in steps:
+            op = str(step.get("op", "")).lower().strip()
+            name = str(step.get("name", "part")).strip()
+
+            if op == "box":
+                dims = [float(x) for x in step.get("dimensions_mm", [10, 10, 10])]
+                p = Box(dims[0], dims[1], dims[2])
+                rot = step.get("rotation_deg")
+                if rot:
+                    p = Rotation(float(rot[0]), float(rot[1]), float(rot[2])) * p
+                loc = step.get("location_mm")
+                if loc:
+                    p = Pos(float(loc[0]), float(loc[1]), float(loc[2])) * p
+                parts[name] = p
+                last_part = p
+
+            elif op == "cylinder":
+                dia = float(step.get("diameter_mm", 10.0))
+                height = float(step.get("height_mm", 10.0))
+                p = Cylinder(radius=dia / 2.0, height=height)
+                rot = step.get("rotation_deg")
+                if rot:
+                    p = Rotation(float(rot[0]), float(rot[1]), float(rot[2])) * p
+                loc = step.get("location_mm")
+                if loc:
+                    p = Pos(float(loc[0]), float(loc[1]), float(loc[2])) * p
+                parts[name] = p
+                last_part = p
+
+            elif op == "sphere":
+                dia = float(step.get("diameter_mm", 10.0))
+                p = Sphere(radius=dia / 2.0)
+                loc = step.get("location_mm")
+                if loc:
+                    p = Pos(float(loc[0]), float(loc[1]), float(loc[2])) * p
+                parts[name] = p
+                last_part = p
+
+            elif op == "fillet":
+                target_name = step.get("target") or step.get("target_name")
+                target = parts.get(target_name, last_part)
+                if not target:
+                    raise ValueError(f"Target '{target_name}' not found for fillet")
+                r = float(step.get("radius_mm", 1.0))
+                edge_filter = str(step.get("filter", "Z")).upper()
+                if edge_filter == "Z":
+                    target = fillet(target.edges().filter_by(Axis.Z), r)
+                elif edge_filter == "X":
+                    target = fillet(target.edges().filter_by(Axis.X), r)
+                elif edge_filter == "Y":
+                    target = fillet(target.edges().filter_by(Axis.Y), r)
+                else:
+                    target = fillet(target.edges(), r)
+                if target_name:
+                    parts[target_name] = target
+                last_part = target
+
+            elif op == "chamfer":
+                target_name = step.get("target") or step.get("target_name")
+                target = parts.get(target_name, last_part)
+                if not target:
+                    raise ValueError(f"Target '{target_name}' not found for chamfer")
+                r = float(step.get("radius_mm") or step.get("length_mm", 1.0))
+                edge_filter = str(step.get("filter", "Z")).upper()
+                if edge_filter == "Z":
+                    target = chamfer(target.edges().filter_by(Axis.Z), r)
+                elif edge_filter == "X":
+                    target = chamfer(target.edges().filter_by(Axis.X), r)
+                elif edge_filter == "Y":
+                    target = chamfer(target.edges().filter_by(Axis.Y), r)
+                else:
+                    target = chamfer(target.edges(), r)
+                if target_name:
+                    parts[target_name] = target
+                last_part = target
+
+            elif op in ("cut", "difference"):
+                target_name = step.get("target") or step.get("target_name")
+                tool_name = step.get("tool") or step.get("tool_name")
+                target = parts.get(target_name, last_part)
+                tool = parts.get(tool_name)
+                if not target or not tool:
+                    raise ValueError(f"Target or tool not found for cut: '{target_name}', '{tool_name}'")
+                target = target - tool
+                if target_name:
+                    parts[target_name] = target
+                last_part = target
+
+            elif op in ("fuse", "union"):
+                target_name = step.get("target") or step.get("target_name")
+                tool_name = step.get("tool") or step.get("tool_name")
+                target = parts.get(target_name, last_part)
+                tool = parts.get(tool_name)
+                if not target or not tool:
+                    raise ValueError(f"Target or tool not found for fuse: '{target_name}', '{tool_name}'")
+                target = target + tool
+                if target_name:
+                    parts[target_name] = target
+                last_part = target
+
+            else:
+                raise ValueError(f"Unsupported recipe operation '{op}'")
+
+        if not last_part:
+            raise ValueError("Recipe produced no solids")
+        return last_part
+
     def build(self, request: dict[str, Any]) -> dict[str, Any]:
-        technique = self._technique(request)
-        dimensions = self._dimensions(request)
         description = str(request.get("description", "")).strip()
         if len(description) > 2000:
             raise ValueError("description must be at most 2,000 characters")
-        if technique == "cylinder" and abs(dimensions[0] - dimensions[1]) > 1e-6:
-            raise ValueError("cylinder requires equal X/Y diameters")
-        if technique == "sphere" and max(dimensions) - min(dimensions) > 1e-6:
-            raise ValueError("sphere requires equal X/Y/Z diameters")
 
-        try:
-            from build123d import Box, Cylinder, Sphere, export_stl
-        except ImportError as exc:  # pragma: no cover - environment dependent
-            raise RuntimeError("build123d portal mode requires the build123d package") from exc
-
-        if technique == "box":
-            part = Box(*dimensions)
-        elif technique == "cylinder":
-            part = Cylinder(dimensions[0] / 2, dimensions[2])
+        if "recipe" in request:
+            recipe_steps = request["recipe"]
+            if not isinstance(recipe_steps, list) or len(recipe_steps) == 0:
+                raise ValueError("recipe must be a non-empty list of operation dictionaries")
+            try:
+                from build123d import export_stl
+            except ImportError as exc:
+                raise RuntimeError("build123d portal mode requires the build123d package") from exc
+            part = self._compile_recipe(recipe_steps)
+            technique = "recipe"
+            bbox = part.bounding_box()
+            dimensions = [round(float(bbox.size.X), 4), round(float(bbox.size.Y), 4), round(float(bbox.size.Z), 4)]
         else:
-            part = Sphere(dimensions[0] / 2)
+            technique = self._technique(request)
+            dimensions = self._dimensions(request)
+            if technique == "cylinder" and abs(dimensions[0] - dimensions[1]) > 1e-6:
+                raise ValueError("cylinder requires equal X/Y diameters")
+            if technique == "sphere" and max(dimensions) - min(dimensions) > 1e-6:
+                raise ValueError("sphere requires equal X/Y/Z diameters")
+
+            try:
+                from build123d import Box, Cylinder, Sphere, export_stl
+            except ImportError as exc:  # pragma: no cover - environment dependent
+                raise RuntimeError("build123d portal mode requires the build123d package") from exc
+
+            if technique == "box":
+                part = Box(*dimensions)
+            elif technique == "cylinder":
+                part = Cylinder(dimensions[0] / 2, dimensions[2])
+            else:
+                part = Sphere(dimensions[0] / 2)
 
         task_id = str(request.get("task_id") or uuid.uuid4().hex)
         directory = self._task_dir(task_id)
@@ -180,6 +338,8 @@ class Build123dBackend:
         export_stl(part, str(stl))
         if not stl.is_file() or stl.stat().st_size == 0:
             raise RuntimeError("build123d did not produce a non-empty STL")
+        if technique == "sphere":
+            self._remove_collapsed_sphere_triangles(stl)
         mesh = self._load_mesh(stl)
 
         artifact = {
@@ -201,6 +361,8 @@ class Build123dBackend:
             "technique": technique,
             "dimensions_mm": dimensions,
         }
+        if "recipe" in request:
+            spec["recipe"] = request["recipe"]
         manifest = {
             "task_id": task_id,
             "backend": "build123d",
@@ -280,7 +442,7 @@ class Build123dBackend:
         }
 
     def dispatch(self, action: str, request: dict[str, Any]) -> dict[str, Any]:
-        if action == "build":
+        if action in ("build", "recipe"):
             return self.build(request)
         if action == "snapshot":
             return self.snapshot(request)
