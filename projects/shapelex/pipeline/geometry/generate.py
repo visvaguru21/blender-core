@@ -1904,10 +1904,6 @@ def _measure_and_export(entry: dict, destination: Path) -> dict:
     from build123d import export_stl
     if is_surface:
         export_stl(shape, str(stl_path), tolerance=0.01, angular_tolerance=0.05)
-    elif entry["variant"] == "draft-pebble-form":
-        # Non-uniformly scaled BSpline sphere needs tighter tessellation so
-        # STL bounds stay well within 0.02 mm across OpenCascade platforms.
-        export_stl(shape, str(stl_path), tolerance=0.0005, angular_tolerance=0.03)
     elif 'mesh tolerance' in parameters or entry['category'] in {'freeform-lattice','handle','spring-flexure','jewelry'}:
         tolerance=float(parameters.get('mesh tolerance',.002 if entry['category']=='jewelry' else .001))
         angular=float(parameters.get('mesh angular tolerance',.08 if entry['category']=='jewelry' else .05))

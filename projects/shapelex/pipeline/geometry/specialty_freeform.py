@@ -14,7 +14,24 @@ def fused(parts):
 
 
 def ellipsoid(rx,ry,rz):
-    return Sphere(1).transform_geometry(Matrix([[rx,0,0,0],[0,ry,0,0],[0,0,rz,0],[0,0,0,1]]))
+    # Split the unit sphere into 8 octants before non-uniform scaling so all
+    # six extrema (±rx, ±ry, ±rz) are explicit BREP vertices. This avoids an
+    # OpenCascade BRepBndLib::AddOptimal underestimation on single-face
+    # rational BSpline ellipsoids on Linux x86_64.
+    from build123d import Keep, split
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_Sewing
+    parts=[Sphere(1)]
+    for pl in (Plane.XY,Plane.YZ,Plane.XZ):
+        nxt=[]
+        for p in parts:nxt.extend(split(p,pl,keep=Keep.BOTH))
+        parts=nxt
+    sewer=BRepBuilderAPI_Sewing()
+    for p in parts:
+        for f in p.faces():
+            if str(f.geom_type)=='GeomType.SPHERE':sewer.Add(f.wrapped)
+    sewer.Perform()
+    return Solid(Shell(sewer.SewedShape())).transform_geometry(
+        Matrix([[rx,0,0,0],[0,ry,0,0],[0,0,rz,0],[0,0,0,1]]))
 
 
 def tube(points,radius,closed=False):
