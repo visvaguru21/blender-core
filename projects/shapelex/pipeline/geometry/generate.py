@@ -1904,6 +1904,10 @@ def _measure_and_export(entry: dict, destination: Path) -> dict:
     from build123d import export_stl
     if is_surface:
         export_stl(shape, str(stl_path), tolerance=0.01, angular_tolerance=0.05)
+    elif entry["variant"] == "draft-pebble-form":
+        # Non-uniformly scaled BSpline sphere needs tighter tessellation so
+        # STL bounds stay well within 0.02 mm across OpenCascade platforms.
+        export_stl(shape, str(stl_path), tolerance=0.0005, angular_tolerance=0.03)
     elif 'mesh tolerance' in parameters or entry['category'] in {'freeform-lattice','handle','spring-flexure','jewelry'}:
         tolerance=float(parameters.get('mesh tolerance',.002 if entry['category']=='jewelry' else .001))
         angular=float(parameters.get('mesh angular tolerance',.08 if entry['category']=='jewelry' else .05))
@@ -1922,7 +1926,7 @@ def _measure_and_export(entry: dict, destination: Path) -> dict:
         # Deep/inflected Bezier profiles need finer tessellation to keep
         # independent STL volume within the standard 0.3% bound.
         export_stl(shape, str(stl_path), tolerance=0.001, angular_tolerance=0.03)
-    elif entry["variant"] in SOLID_VARIANTS | {"draft-prolate-spheroid", "draft-oblate-spheroid", "draft-oblique-cone", "draft-lens", "draft-barrel", "draft-pebble-form"}:
+    elif entry["variant"] in SOLID_VARIANTS | {"draft-prolate-spheroid", "draft-oblate-spheroid", "draft-oblique-cone", "draft-lens", "draft-barrel"}:
         # These lofted/revolved curved faces need a finer mesh to keep STL volume error low.
         export_stl(shape, str(stl_path), tolerance=0.001, angular_tolerance=0.03)
     else:
@@ -1967,8 +1971,12 @@ def _measure_and_export(entry: dict, destination: Path) -> dict:
             raise ValueError(f"{entry['id']}: STL surface area exceeds the allowed tessellation difference from the BREP")
     elif not math.isfinite(mesh.volume) or mesh.volume <= 0:
         raise ValueError(f"{entry['id']}: independent STL signed volume is invalid")
-    if np.max(np.abs(mesh.bounds - np.asarray(brep_bounds))) > 0.02:
-        raise ValueError(f"{entry['id']}: STL bounds drift more than 0.02 mm from the BREP")
+    bounds_drift = float(np.max(np.abs(mesh.bounds - np.asarray(brep_bounds))))
+    if bounds_drift > 0.02:
+        raise ValueError(
+            f"{entry['id']}: STL bounds drift more than 0.02 mm from the BREP "
+            f"(drift={bounds_drift:.5f} mm, stl={bounds}, brep={brep_bounds})"
+        )
     volume_tolerance = 0.005 if entry["variant"] in {"helix", "spring", "draft-compression-spring", "draft-helical-coil"} else 0.003
     if not is_surface and abs(mesh.volume - volume) > max(2.0, volume * volume_tolerance):
         raise ValueError(f"{entry['id']}: STL volume exceeds the allowed tessellation difference from the BREP")
