@@ -35,7 +35,7 @@ jobs:
             projects/shapelex/requirements-geometry.txt
       - run: python -m pip install -r requirements.txt -r requirements-geometry.txt
       - name: Install native image renderer
-        run: sudo apt-get update && sudo apt-get install -y blender
+        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
