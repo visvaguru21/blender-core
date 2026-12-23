@@ -55,6 +55,8 @@
 !pyproject.toml
 !toggle_bridge.sh
 !README.md
+!CONTRIBUTING.md
+!LICENSE
 !PHASE_C_README.md
 !PHASE_D_README.md
 

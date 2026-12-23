@@ -107,3 +107,11 @@ color-separated solids and measured slice comparisons. Its limits and approval
 workflow are documented separately from the supported product paths.
 
 For optional agent-assisted application investigation, see the [REA workflow](docs/REA_WORKFLOW.md).
+
+## Contributing
+
+Open an issue before starting large structural changes, and keep pull requests scoped to the supported workflows (`src/blender_core/`, `scripts/`, and tests). See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, test commands, and PR guidelines.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
