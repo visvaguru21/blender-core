@@ -21,7 +21,9 @@ try {
   assert.ok(result.loaded.includes('ShapeLexPortableSymbols'))
   const metrics = spawnSync('python3', ['-c', "import sys;sys.path.insert(0,'scripts');from portable_fonts import fallback_text_width;print(fallback_text_width('⌴11','JetBrainsMono-Bold.ttf',22))"], { encoding: 'utf8' })
   assert.equal(metrics.status, 0, metrics.stderr)
-  assert.ok(Math.abs(result.width - Number(metrics.stdout)) < 0.1, JSON.stringify(result))
+  // Allow up to 0.5 px for integer-pixel glyph advance rounding on Linux FreeType
+  // (e.g., 42 vs 42.140625 px); missing fallback fonts differ by multiple pixels.
+  assert.ok(Math.abs(result.width - Number(metrics.stdout)) < 0.5, JSON.stringify({ ...result, expected: Number(metrics.stdout) }))
   const documentPixels = await page.locator('svg').screenshot()
   await page.setContent(`<img alt="portable plate" src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}">`)
   await page.locator('img').evaluate(image => image.decode())
