@@ -164,8 +164,8 @@ def main():
     ok &= check_binary("openscad", critical=False)
     ok &= check_binary("blender", critical=False)
 
-    print("\nBambu Studio:")
-    ok &= check_bambu_cli()
+    print("\nBambu Studio (optional):")
+    check_bambu_cli()
 
     print("\nSmart Remesh (Remeshing & Topology Engine):")
     ok &= check_smart_remesh()

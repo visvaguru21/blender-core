@@ -11,7 +11,7 @@ export function selectLampAdapter(settings, lampAdapterId) {
   const minimum = Number(settings.minThick)
   const minThick = Number.isFinite(minimum) && minimum >= 0.4 && minimum < maxThick
     ? minimum : Math.min(0.8, maxThick - 0.1)
-  const isLandscape = Number(settings.widthMm) >= 120 || Number(settings.widthMm) > Number(settings.heightMm)
+  const isLandscape = Number(settings.widthMm) > Number(settings.heightMm)
   const widthMm = isLandscape ? 120 : 90
   const heightMm = isLandscape ? 80 : 120
   return {
