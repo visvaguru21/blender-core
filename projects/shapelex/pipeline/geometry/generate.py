@@ -1918,11 +1918,11 @@ def _measure_and_export(entry: dict, destination: Path) -> dict:
         # The swept wire needs a modestly finer angular mesh than the default;
         # a full .03 tolerance creates unnecessary STL size and QA time.
         export_stl(shape, str(stl_path), tolerance=0.005, angular_tolerance=0.08)
-    elif entry["variant"] in {"draft-scotia", "draft-ogee-arch", "draft-tudor-arch"}:
+    elif entry["variant"] in {"draft-scotia", "draft-ogee-arch", "draft-tudor-arch", "draft-basket-handle-arch"}:
         # Deep/inflected Bezier profiles need finer tessellation to keep
         # independent STL volume within the standard 0.3% bound.
         export_stl(shape, str(stl_path), tolerance=0.001, angular_tolerance=0.03)
-    elif entry["variant"] in SOLID_VARIANTS | {"draft-prolate-spheroid", "draft-oblate-spheroid", "draft-oblique-cone", "draft-lens", "draft-barrel"}:
+    elif entry["variant"] in SOLID_VARIANTS | {"draft-prolate-spheroid", "draft-oblate-spheroid", "draft-oblique-cone", "draft-lens", "draft-barrel", "draft-pebble-form"}:
         # These lofted/revolved curved faces need a finer mesh to keep STL volume error low.
         export_stl(shape, str(stl_path), tolerance=0.001, angular_tolerance=0.03)
     else:
